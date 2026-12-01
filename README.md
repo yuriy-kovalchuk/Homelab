@@ -8,7 +8,7 @@ they belong to.
 
 | | |
 |---|---|
-| Kubernetes | Talos v1.14.2, Kubernetes v1.37.1, Cilium 1.20.1, Flux 2.9.4 |
+| Kubernetes | Talos v1.14.6, Kubernetes v1.37.2, Cilium 1.20.3, Flux 2.9.4 |
 | Nodes | 3 control planes (valefor, ifrit, shiva) + 2 workers (ixion, bahamut) |
 | Network | OPNsense: VLANs 3 storage / 4 k8s-workload / 5 trusted / 6 remote-access, BGP to Cilium, HAProxy API VIP |
 | Remote access | Tailscale subnet router VM on VLAN 6 (no port forwards), tailnet managed by Terraform |
@@ -143,7 +143,7 @@ Chart versions as deployed.
 |-----------|---------|---------|
 | Gateway API CRDs | — | Gateway/HTTPRoute/TCPRoute types |
 | prometheus-operator-crds | 33.0.2 | ServiceMonitor/PodMonitor/PrometheusRule types |
-| cert-manager | v1.21.2 | Let's Encrypt certificates via Cloudflare DNS-01 |
+| cert-manager | v1.21.3 | Let's Encrypt certificates via Cloudflare DNS-01 |
 | external-secrets | 2.15.0 | Vault → Kubernetes Secrets |
 | Kyverno (+ kyverno-policies) | 3.10.0 | Admission policies, baseline Pod Security |
 
@@ -156,7 +156,7 @@ Chart versions as deployed.
 | bgp | — | Cilium BGP peering with OPNsense + LoadBalancer IP pool |
 | Longhorn | 1.13.0 | Replicated block storage on the nodes |
 | democratic-csi (nfs, iscsi) | 0.15.1 | TrueNAS volumes |
-| CloudNativePG | 0.29.1 | Postgres operator; one cluster per app |
+| CloudNativePG | 0.29.2 | Postgres operator; one cluster per app |
 | metrics-server | 3.14.0 | Resource metrics for VPA/HPA |
 | k8s-gpu-dra-driver | v1.0.1 | AMD GPUs as DRA devices (`gpu.amd.com`) |
 | dra-driver-nvidia-gpu | 0.5.1 | NVIDIA GPU as DRA devices: `gpu.nvidia.com` (containers) and `vfio.gpu.nvidia.com` (KubeVirt passthrough) |
@@ -166,18 +166,18 @@ Chart versions as deployed.
 | Component | Version | Purpose |
 |-----------|---------|---------|
 | Multus | v4.3.2 | Meta-CNI: extra NICs from NetworkAttachmentDefinitions; Cilium stays primary |
-| Kube-OVN | v1.17.0 | Secondary CNI (non-primary mode): private virtual networks for VMs |
+| Kube-OVN | v1.17.2 | Secondary CNI (non-primary mode): private virtual networks for VMs |
 | KubeVirt + CDI | — | Virtual machines and disk import |
 
 **platform-ops**
 
 | Component | Version | Purpose |
 |-----------|---------|---------|
-| VPA + Goldilocks | 5.1.0 / 11.2.0 | Resource recommendations |
-| Trivy operator + PolicyReport adapter | 0.36.0 / 0.11.5 | Vulnerability scanning |
-| policy-reporter | 3.10.0 | Kyverno report UI |
+| VPA + Goldilocks | 5.2.1 / 11.3.2 | Resource recommendations |
+| Trivy operator + PolicyReport adapter | 0.38.1 / 0.11.5 | Vulnerability scanning |
+| policy-reporter | 3.11.2 | Kyverno report UI |
 | cloudflared | — | Cloudflare Tunnel for public access |
-| yk-dns-manager | 0.1.1-dev | Writes internal DNS records into OPNsense |
+| yk-dns-manager | 0.2.0 | Writes internal DNS records into OPNsense |
 | hubble, cilium-observability, flux-system | — | Hubble UI, Envoy stats, Flux UI routes |
 | clean-pods | — | CronJob removing failed and stale pods |
 
@@ -185,12 +185,12 @@ Chart versions as deployed.
 
 | Component | Version | Purpose |
 |-----------|---------|---------|
-| Mimir (mimir-distributed) | 6.2.0 | Metrics, ruler |
-| Loki | 7.6.0 | Logs |
+| Mimir (mimir-distributed) | 6.2.3 | Metrics, ruler |
+| Loki | 7.7.0 | Logs |
 | Tempo (tempo, single binary) | 3.2.1 | Traces |
-| k8s-monitoring (Alloy) | 4.5.2 | Collectors for metrics, logs, traces |
+| k8s-monitoring (Alloy) | 4.6.2 | Collectors for metrics, logs, traces |
 | Grafana | 10.5.15 | Dashboards |
-| Alertmanager | 2.5.1 | Alerts to Slack |
+| Alertmanager | 2.5.2 | Alerts to Slack |
 | talos-monitoring | 0.2.0 | Talos node monitoring (direct os:admin talosconfig from Vault, for hwmon/GPU temperatures) |
 
 Mimir, Loki and Tempo store data in RustFS (S3 on TrueNAS). Mimir's
