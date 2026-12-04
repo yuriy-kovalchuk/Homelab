@@ -85,6 +85,16 @@ spec:
                 - delete
                 - list
                 - watch
+            # cleanup-empty-replicasets reads each ReplicaSet's owner Deployment
+            # (resource.Get) to keep its current revision.
+            - apiGroups:
+                - apps
+              resources:
+                - deployments
+              verbs:
+                - get
+                - list
+                - watch
     reportsController:
       # One replica: the controller is leader-elected, so the second pod only
       # stood by. A restart means ~30s without report updates; admission is

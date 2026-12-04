@@ -16,11 +16,17 @@ metadata:
       the specified number of replicas and scales down the current one to zero.
       Consequently, numerous empty ReplicaSets may accumulate in the cluster,
       leading to clutter and potential false positives in policy reports if
-      enabled. This cleanup policy is designed to remove empty ReplicaSets
-      across the cluster. Note: This simplified version cleans up all empty
-      ReplicaSets without a time delay. The schedule runs every minute, so very
-      recent ReplicaSets should survive at least one cycle before deletion."
+      enabled. This cleanup policy removes empty ReplicaSets that are not the
+      current revision of their Deployment, once a day."
 spec:
+  # Runs at 23:00 UTC: midnight in Italy in winter (CET), 01:00 in summer
+  # (CEST). The cleanup controller runs in UTC.
+  # It ran every minute before, and it also deleted the *current* ReplicaSet
+  # of every Deployment scaled to 0 (parked llm engines, forgejo-runner-talos).
+  # The Deployment controller recreated them at once, so six ReplicaSets were
+  # deleted and recreated every minute, each one re-scanned by the Kyverno
+  # reports controller (~1.5 CPU-seconds each). Found 2026-12-04.
+  schedule: "0 23 * * *"
   deletionPropagationPolicy: Background
   matchConstraints:
     resourceRules:
@@ -36,7 +42,24 @@ spec:
           operator: NotIn
           values:
             - kube-system
+  variables:
+    - name: deploymentOwners
+      expression: >-
+        has(object.metadata.ownerReferences)
+        ? object.metadata.ownerReferences.filter(o, o.kind == 'Deployment')
+        : []
   conditions:
     - name: is-empty
       expression: object.spec.replicas == 0
-  schedule: "* * * * *"
+    # Deletes only a ReplicaSet whose revision differs from its Deployment's
+    # current one. resource.Get needs get on deployments (cleanupController
+    # extraResources in core/kyverno). If the lookup fails (no RBAC, Deployment
+    # gone) the condition errors and nothing is deleted.
+    - name: is-old-revision
+      expression: >-
+        size(variables.deploymentOwners) == 1 &&
+        has(object.metadata.annotations) &&
+        'deployment.kubernetes.io/revision' in object.metadata.annotations &&
+        object.metadata.annotations['deployment.kubernetes.io/revision'] !=
+        resource.Get('apps/v1', 'deployments', object.metadata.namespace,
+        variables.deploymentOwners[0].name).metadata.annotations['deployment.kubernetes.io/revision']
