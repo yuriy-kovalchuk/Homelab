@@ -21,6 +21,7 @@ they belong to.
 |------|----------|
 | [docs/NETWORK.md](docs/NETWORK.md) | Topology diagram, VLANs, switch ports, firewall, DNS, API VIP, BGP |
 | [docs/DEVICES.md](docs/DEVICES.md) | Every device: hardware, IPs, MACs, GPUs, Talos schematics |
+| [docs/POWER.md](docs/POWER.md) | Power draw per device and monthly electricity cost |
 | [CLAUDE.md](CLAUDE.md) | Working notes for AI assistants: conventions and pitfalls |
 
 ## Infrastructure at a glance

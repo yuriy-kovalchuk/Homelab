@@ -57,7 +57,10 @@ spec:
 
           tsdb:
             dir: /data/tsdb
-            block_ranges_period: [1h]
+            # 2h (Mimir's default). With 1h every ingester (RF 3) uploaded a
+            # block each hour and the compactor re-downloaded, deduplicated and
+            # rewrote all three: ~900 GB/week of writes on its Longhorn volume.
+            block_ranges_period: [2h]
             # must exceed querier.query_ingesters_within (25h) so the
             # ingester still holds everything it can be queried for
             retention_period: 26h

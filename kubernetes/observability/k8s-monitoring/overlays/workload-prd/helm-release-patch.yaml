@@ -9,7 +9,10 @@ spec:
       name: workload-prd
 
     global:
-      scrapeInterval: 15s
+      # 30s halves the samples (and every Mimir write that follows from them)
+      # against 15s. Alert rules use [5m]/[15m] windows; dashboards use
+      # $__rate_interval, so both still have enough points.
+      scrapeInterval: 30s
 
     destinations:
       loki:
@@ -65,6 +68,33 @@ spec:
           write_relabel_config {
             source_labels = ["__name__"]
             regex = "envoy_cluster_upstream_cx_(connect|length)_ms_bucket"
+            action = "drop"
+          }
+          // Audited 2026-12-04 against every grafana_dashboard ConfigMap and
+          // every PrometheusRule: none of these is queried.
+          // Envoy control-plane histograms (~7k series) and Hubble policy
+          // verdicts (~4k series).
+          write_relabel_config {
+            source_labels = ["__name__"]
+            regex = "envoy_(cluster_upstream_rq_per_cx|sds_update_duration|cluster_update_duration)_bucket|hubble_policy_verdicts_total"
+            action = "drop"
+          }
+          // cadvisor reports container_network_* for every interface a pod can
+          // see. The tunnel/virtual devices below carry no traffic yet cost
+          // ~24k series (238 pods x 8 metrics x several devices). Pod traffic
+          // is on eth0; host-network pods keep their physical NICs.
+          write_relabel_config {
+            source_labels = ["__name__", "interface"]
+            regex = "container_network_.+;(sit0|ip6tnl0|tunl0|dummy0|cilium_.+|siderolink)"
+            action = "drop"
+          }
+          // apiserver_request_duration_seconds_bucket stays (cluster-core p99 > 1s
+          // alert, k8s-api dashboard) but with 10 of its 24 buckets (~25k series
+          // fewer). Kept: 0.1 0.2 0.4 0.8 1 2 5 10 60 +Inf. The 1.0 bucket keeps
+          // the alert threshold exact; quantiles between buckets get coarser.
+          write_relabel_config {
+            source_labels = ["__name__", "le"]
+            regex = "apiserver_request_duration_seconds_bucket;(0\\.005|0\\.025|0\\.05|0\\.6|1\\.25|1\\.5|3\\.0|4\\.0|6\\.0|8\\.0|15\\.0|20\\.0|30\\.0|45\\.0)"
             action = "drop"
           }
       tempo:
@@ -244,7 +274,8 @@ spec:
             - container_fs_io_time_seconds_total
             - container_fs_inodes_total
             - container_fs_inodes_free
-            - container_blkio_device_usage_total
+            # container_blkio_device_usage_total removed 2026-12-04: ~2k series,
+            # used by no dashboard or rule.
 
             # --- Process & Runtime Lifecycle Metrics ---
             - container_processes
@@ -273,6 +304,11 @@ spec:
             - apiserver_watch_events_sizes_bucket
             - apiserver_admission_controller_admission_duration_seconds_bucket
             - apiserver_admission_webhook_admission_duration_seconds_bucket
+            # Added 2026-12-04 (~51k series together; newer Kubernetes
+            # families, also unused by any dashboard or rule):
+            - apiserver_watch_events_dispatch_duration_seconds_bucket
+            - apiserver_storage_list_duration_seconds_bucket
+            - apiserver_watch_cache_initialization_duration_seconds_bucket
       kubeControllerManager:
         enabled: true
       kubeDNS:
