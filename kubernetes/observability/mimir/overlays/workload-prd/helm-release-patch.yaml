@@ -218,10 +218,31 @@ spec:
 
     compactor:
       replicas: 1
+      # Scratch space only: the compactor is stateless, everything it produces
+      # goes to S3. On Longhorn its volume had a second replica, and every
+      # compaction write was copied over WireGuard (~12 MB/s ifrit -> shiva,
+      # ~90% of pod traffic, 2026-12-04). emptyDir: no copy, and it can restart
+      # on any node instead of waiting for the node holding its replica.
       persistentVolume:
-        enabled: true
-        size: 20Gi
-        storageClass: "longhorn-1r"
+        enabled: false
+      # The chart's emptyDir has no sizeLimit; this caps it (plus logs) so a
+      # runaway compaction gets the pod evicted instead of filling the node.
+      resources:
+        requests:
+          ephemeral-storage: 5Gi
+        limits:
+          ephemeral-storage: 25Gi
+      # valefor has the smallest disk (~74 GB free on /var): avoid it.
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - valefor
 
     kafka:
       enabled: false
