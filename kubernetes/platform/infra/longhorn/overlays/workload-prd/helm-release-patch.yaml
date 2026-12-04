@@ -28,6 +28,11 @@ spec:
       # also free blocks held by removed snapshots; otherwise volumes grow past
       # their size (Mimir ingesters: 19 GB on 10 GB volumes).
       removeSnapshotsDuringFilesystemTrim: true
+      # Move volumes to the current engine after each Longhorn upgrade, one
+      # volume per node at a time (live for attached volumes). Without it they
+      # stayed on v1.11.2/v1.12.0/v1.12.1, and every old engine image kept a
+      # DaemonSet on every node (~46m CPU each, measured 2026-12-04).
+      concurrentAutomaticEngineUpgradePerNodeLimit: 1
     persistence:
       defaultClassReplicaCount: 3
       # Replicas of the default class only on Longhorn nodes tagged "system"
