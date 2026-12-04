@@ -22,3 +22,13 @@ https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/resolve/04996a1e2c450
 https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/resolve/04996a1e2c45009b6a04f2af126cb6bdb2ba3587/Inkling-2-Mini-Vision.strata inkling-2-mini/Inkling-2-Mini-Vision.strata 6589eff47f9c20bc3a032faa3d449f10bf4f04a84cc6b2ee8a44d51d2b6fc677
 https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/resolve/04996a1e2c45009b6a04f2af126cb6bdb2ba3587/tokenizer.json inkling-2-mini/tokenizer.json 7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6
 https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/resolve/04996a1e2c45009b6a04f2af126cb6bdb2ba3587/chat_template.jinja inkling-2-mini/chat_template.jinja 53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc
+
+# Qwen4-35B-A3B (35B MoE, 3B active, MTP head built in), Unsloth UD-Q4_K_XL. Needs
+# ggml-org/llama.cpp#33626 (first in b12973's Vulkan image). Every quant is two files; the
+# second holds only the per-layer n-gram table (engram, IQ4_NL in this quant), so we skip
+# it and take the Q8_0 table instead (~6 % lower KLD, same table as UD-Q6_K), loaded with
+# the preset's `ple =`. Both live in the model's folder: the router names the model after
+# the folder and auto-attaches the mmproj there; it ignores .gguf_file. Pinned revision + LFS SHA-256.
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-engram-Q8_0.gguf_file 0d6fdae2bf06db3dc0275cc307f147b2b4f74d0c1406f22713a6ee45ce4e31ec
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-F16.gguf Qwen4-35B-A3B-UD-Q4_K_XL/mmproj-F16.gguf 3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6

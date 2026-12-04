@@ -40,3 +40,33 @@ data:
     top-k = 0
     min-p = 0.00
     presence-penalty = 0.0
+
+    ; Qwen4-35B-A3B UD-Q4_K_XL (Unsloth). 40 layers, only 10 full attention (2 KV
+    ; heads x 256) plus the MTP layer, so q8_0 KV is ~11 KiB/token: ~2.9 GiB at
+    ; 262k. 23 GiB weights (MTP head included) + 0.84 mmproj + KV + compute leave
+    ; ~3 GiB of the R9700's 32 GB free. 524k (~5.8 GiB KV) might fit without
+    ; vision; the native 1M (~12 GiB) does not.
+    ; Not UD-Q5_K_M (25.2 GiB): it would leave too little room for KV and mmproj.
+    ; The engram (Q8_0, 20.3 GiB) stays in system RAM via override-tensor, and
+    ; resident: lazy-mode would read its rows on demand from the iSCSI volume.
+    ; Sampling: the model card's thinking defaults. MTP depth 2 per Unsloth's
+    ; benchmarks (3+ was slower).
+    [Qwen4-35B-A3B-UD-Q4_K_XL]
+    c = 262144
+    cont-batching = true
+    parallel = 1
+    flash-attn = on
+    cache-type-k = q8_0
+    cache-type-v = q8_0
+    ple = /models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-engram-Q8_0.gguf_file
+    override-tensor = per_layer_token_embd=CPU
+    lazy-mode = off
+    spec-type = draft-mtp
+    spec-draft-n-max = 2
+    load-on-startup = false
+    stop-timeout = 60
+    temp = 1.0
+    top-p = 0.95
+    top-k = 20
+    min-p = 0.00
+    presence-penalty = 0.0
