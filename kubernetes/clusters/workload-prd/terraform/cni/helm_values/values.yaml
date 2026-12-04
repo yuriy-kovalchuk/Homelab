@@ -75,9 +75,11 @@ l2announcements:
 externalIPs:
   enabled: true
 
-# Metrics are scraped by Alloy through the prometheus.io annotations the chart
-# puts on the pods. No ServiceMonitors: their CRD does not exist yet when this
-# Terraform unit installs Cilium on a fresh cluster.
+# Metrics are scraped by Alloy through the ServiceMonitors below. Their CRD
+# must exist before this unit runs on a fresh cluster.
+# Every ServiceMonitor here sets interval 30s, the cluster-wide scrape interval
+# (k8s-monitoring global.scrapeInterval). The chart default of 10s made the four
+# Cilium jobs about half of all samples sent to Mimir (2026-12-04).
 envoy:
   enabled: true
   # Gateway streams may stay silent this long (default 300s). Open WebUI's image
@@ -88,6 +90,7 @@ envoy:
     enabled: true
     serviceMonitor:
       enabled: true
+      interval: 30s
 
 hubble:
   relay:
@@ -108,13 +111,17 @@ hubble:
       - "flow:sourceContext=namespace|reserved-identity;destinationContext=namespace|reserved-identity;labelsContext=source_namespace,destination_namespace"
       - port-distribution
       - "icmp:sourceContext=namespace|reserved-identity;destinationContext=namespace|reserved-identity;labelsContext=source_namespace,destination_namespace"
-      - "httpV2:exemplars=true;labelsContext=source_namespace,source_app,destination_namespace,destination_app,traffic_direction"
-      - kafka
-      - "policy:sourceContext=app|workload-name|pod|reserved-identity;destinationContext=app|workload-name|pod|dns|reserved-identity"
-      - flows-to-world:any-drop=true
+      # No exemplars: Mimir keeps none (max_global_exemplars_per_user is 0).
+      - "httpV2:labelsContext=source_namespace,source_app,destination_namespace,destination_app,traffic_direction"
+      # Removed 2026-12-04, each computed by every agent for every flow but used
+      # by no dashboard or rule: kafka (no Kafka here), policy (pod-level
+      # context; its series were already dropped at remote_write),
+      # flows-to-world, and port-distribution (~3.1k series, one panel of the
+      # generic Hubble dashboard).
     enableOpenMetrics: true
     serviceMonitor:
       enabled: true
+      interval: 30s
     dashboards:
       enabled: true
       annotations:
@@ -140,8 +147,10 @@ operator:
     enabled: true
     serviceMonitor:
       enabled: true
+      interval: 30s
 
 prometheus:
   enabled: true
   serviceMonitor:
     enabled: true
+    interval: 30s

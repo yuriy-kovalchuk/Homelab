@@ -44,6 +44,25 @@ spec:
 
         query_scheduler:
           max_outstanding_requests_per_tenant: 10000
+          grpc_client_config:
+            grpc_compression: snappy
+
+        # gRPC between Mimir components was uncompressed (Mimir's default ''):
+        # distributors unpack Alloy's snappy remote-write and sent every sample
+        # raw to 3 ingesters (~14 MB/s on 2026-12-04, about 80% of the traffic
+        # between nodes, all of it through WireGuard). Snappy costs little CPU;
+        # servers decode any registered codec, so a mixed rollout is safe.
+        ingester_client:
+          grpc_client_config:
+            grpc_compression: snappy
+        frontend:
+          grpc_client_config:
+            grpc_compression: snappy
+        frontend_worker:
+          grpc_client_config:
+            grpc_compression: snappy
+          query_scheduler_grpc_client_config:
+            grpc_compression: snappy
 
         blocks_storage:
           backend: s3
@@ -85,9 +104,14 @@ spec:
         ruler:
           alertmanager_url: "http://alertmanager.alertmanager.svc.cluster.local:9093"
           enable_api: true
+          query_frontend:
+            grpc_client_config:
+              grpc_compression: snappy
 
         querier:
           query_store_after: 24h
+          store_gateway_client:
+            grpc_compression: snappy
 
         compactor:
           compaction_interval: 2h
