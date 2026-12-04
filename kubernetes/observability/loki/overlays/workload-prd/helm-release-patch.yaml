@@ -125,12 +125,15 @@ spec:
       allocatedMemory: 256
       allocatedCPU: 50m
 
+    # Off since 2026-12-04: three pods pushed a test line every second each
+    # (~10.8k lines/h, plus ~3.4k/h of their own stdout collected again), about
+    # 7-8% of all log lines, and nothing read the loki_canary_* metrics (no
+    # dashboard, no rule). The chart's Helm test needs the canary, so it is
+    # off too (the chart fails to render otherwise).
     lokiCanary:
-      tolerations:
-        - key: workload
-          operator: Equal
-          value: gpu
-          effect: NoSchedule
+      enabled: false
+    test:
+      enabled: false
 
     monitoring:
       serviceMonitor:
