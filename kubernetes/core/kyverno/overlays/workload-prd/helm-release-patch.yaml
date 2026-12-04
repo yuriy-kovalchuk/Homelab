@@ -86,7 +86,18 @@ spec:
                 - list
                 - watch
     reportsController:
-      replicas: 2
+      # One replica: the controller is leader-elected, so the second pod only
+      # stood by. A restart means ~30s without report updates; admission is
+      # unaffected (that is the admission controller).
+      replicas: 1
+      # Chart default 15m re-delivered all ~1,300 watched resources every 15
+      # minutes, and each one was re-evaluated against every policy: a flat
+      # ~0.7–1.2 cores on the leader around the clock (measured 2026-12-04)
+      # while only ~0.07 new results/s came out. Watches still deliver every
+      # real change; the resync is only a safety net for missed events.
+      resyncPeriod: 12h
+      serviceMonitor:
+        enabled: true
       podSecurityContext:
         seccompProfile:
           type: RuntimeDefault
