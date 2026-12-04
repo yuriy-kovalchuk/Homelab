@@ -124,6 +124,14 @@ spec:
           extraArgs:
             - --disable-reporting
       alloy-singleton:
+        # In chart v4 the collector's name does not make it a singleton: the
+        # preset does (Deployment, 1 replica). Without it the chart's default
+        # made it a DaemonSet: 3 unclustered pods each watched every cluster
+        # event and pushed it to Loki (~665k entries / ~300 MB per pod in 8
+        # days, 2026-12-04). Loki dropped the identical copies, but received
+        # and processed all three.
+        presets:
+          - singleton
         alloy:
           extraArgs:
             - --disable-reporting

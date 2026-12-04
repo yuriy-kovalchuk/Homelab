@@ -42,15 +42,13 @@ spec:
       defaultNodeSelector:
         enable: true
         selector: "system"
+    # Chart 1.13 keys. The nested csi.<sidecar>.replicaCount form used before
+    # is not read by the chart, so all four sidecars ran the default 3.
     csi:
-      attacher:
-        replicaCount: 2
-      provisioner:
-        replicaCount: 2
-      resizer:
-        replicaCount: 2
-      snapshotter:
-        replicaCount: 2
+      attacherReplicaCount: 2
+      provisionerReplicaCount: 2
+      resizerReplicaCount: 2
+      snapshotterReplicaCount: 2
     metrics:
       serviceMonitor:
         enabled: true
