@@ -7,8 +7,8 @@ spec:
   values:
     persistence:
       enabled: true
-      storageClass: longhorn
-      size: 5Gi
+      # Git-managed PVC on TrueNAS (pvc.yaml), not the chart's own.
+      existingClaim: open-webui-data
     extraEnvVars:
       - name: HF_HUB_OFFLINE
         value: "1"

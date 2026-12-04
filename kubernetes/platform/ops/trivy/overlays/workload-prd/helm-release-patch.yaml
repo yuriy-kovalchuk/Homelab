@@ -38,7 +38,9 @@ spec:
             cpu: 200m
             memory: 1Gi
       storageSize: "5Gi"
-      storageClassName: "longhorn-1r"
+      # Vulnerability DB cache, re-downloaded when missing: on TrueNAS so it
+      # takes no Longhorn replica writes or control-plane disk.
+      storageClassName: "truenas-iscsi"
       slow: false
       timeout: "3h"
       ignoreUnfixed: true

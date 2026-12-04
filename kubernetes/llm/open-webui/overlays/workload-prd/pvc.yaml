@@ -1,0 +1,16 @@
+# Open WebUI data (SQLite with all chats, uploads, settings). Lives on TrueNAS
+# iSCSI since 2026-12-04 (copied from the Helm-made Longhorn PVC `open-webui`).
+# Block storage on purpose: SQLite locking is unsafe over NFS.
+# The llm layer prunes: removing this file deletes the volume and every chat.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-webui-data
+  namespace: open-webui
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-iscsi
+  resources:
+    requests:
+      storage: 5Gi
