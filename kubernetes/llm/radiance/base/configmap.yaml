@@ -82,9 +82,11 @@ data:
       qwen4-35b-a3b:
         model: /models/qwen4-35b-a3b-iq4r-v4.rad
         tp: 1
-        # ~20.5 GiB on the card; int8 KV at 200K fits beside it (the build's
-        # tested context; llama.cpp ran 262144 on the GGUF).
-        max-model-len: 200000
+        # Native context is 1048576 (no RoPE scaling); 400K is enough here. int8
+        # KV is 11.77 KiB a token: one 400K sequence ~4.5 GiB + 0.5 GiB of
+        # per-sequence state, ~2.3 GiB more than at 200K, where 9.28 GiB of the
+        # card stayed free (measured). The build itself was tested at 200K.
+        max-model-len: 400000
         kv-cache-dtype: i8
         max-num-seqs: 4
         # The n-gram table (19 GiB E4M3) pinned in host RAM for the card to read.
