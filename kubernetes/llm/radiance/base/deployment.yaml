@@ -31,11 +31,12 @@ spec:
           type: RuntimeDefault
       containers:
         - name: radiance
-          # radiance 2.3.0 (codeberg.org/StillDeadcode/radiance v2.3.0), the
-          # upstream image: kernels for gfx1201. 2.3.0 is the first release that
-          # serves Inkling 2 Mini, and only as the IQR-V4 + DFlash2 container
-          # (other Inkling containers are refused by name).
-          image: docker.io/stilldeadcode/radiance:2.3.0@sha256:7d18847e2ea028de3d9e6306191e05e113c7c5258e3f12026aa14fba91ff2cd7
+          # radiance 2.6.0 (codeberg.org/StillDeadcode/radiance v2.6.0), the
+          # upstream image: kernels for gfx1201. Inkling 2 Mini needs >= 2.3.0,
+          # and only as the IQR-V4 + DFlash2 container (other Inkling containers
+          # are refused by name). Container format is still v2 (same as 2.3.0),
+          # and `radiance --config … --check` accepts the ConfigMap unchanged.
+          image: docker.io/stilldeadcode/radiance:2.6.0@sha256:b613c28243102b0f748582cd52a9bdac086789f50e0d5ff370016fd152a39c4e
           args:
             - --config
             - /etc/radiance/radiance.yaml
@@ -57,12 +58,14 @@ spec:
               cpu: "2"
               # Host side: the container's page cache while it loads, the
               # pinned snapshot store (checkpoint-slots, capped at an eighth of
-              # host memory), staging, and the parked model's RAM copy (Qwen
-              # 18.7 GB or Inkling 14.4 GB: the two do not fit the card together,
-              # so the one not in use parks). Pinned memory is not reclaimable,
-              # so the request covers it; sd-server's 20Gi still fits beside it
-              # on bahamut's 64 GB.
-              memory: 24Gi
+              # host memory), staging, and the parked models' RAM copies (Qwen
+              # 18.7 GB, Inkling 14.4 GB: only one model fits the card at a
+              # time, so the others park). Qwen4-35B-A3B pins its n-gram table
+              # (~19 GiB) plus 32 checkpoint slots (~2 GiB) and a 2 GiB prefix
+              # tier while it is on the card: ~23 GiB that is never reclaimable,
+              # so the request covers it. sd-server's 20Gi still fits beside it
+              # (bahamut allocatable ~60 GiB, ~4.6 GiB requested by the rest).
+              memory: 32Gi
             limits:
               cpu: "8"
               # radiance caps its pinned host memory (parked copies included) at
@@ -70,15 +73,16 @@ spec:
               # room for a RAM copy a swap reloads the container over iSCSI
               # (minutes) instead of restoring from RAM (seconds).
               memory: 40Gi
-          # Loading reads ~19 GB (Qwen) / ~15 GB (Inkling) from the volume and
-          # builds the plan; the 27B took 13.5 s from local disk upstream,
-          # minutes over iSCSI.
+          # Loading reads ~19 GB (Qwen) / ~15 GB (Inkling) / ~43 GB (Qwen4) from
+          # the volume and builds the plan; the 27B took 13.5 s from local disk
+          # upstream, minutes over iSCSI (bahamut's 2.5 GbE caps it near
+          # 280 MB/s: warm-up's ~77 GB is ~5 min at best). 20 min of grace.
           startupProbe:
             httpGet:
               path: /health
               port: 8080
             periodSeconds: 10
-            failureThreshold: 90
+            failureThreshold: 120
           readinessProbe:
             httpGet:
               path: /health

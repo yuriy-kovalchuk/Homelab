@@ -6,12 +6,15 @@ metadata:
 data:
   # The server's whole configuration (radiance takes no other options). Keys are
   # documented in `radiance --help` and docs/GUIDE.md §4.11 of the release in use.
-  # Two models, one card: Qwen (18.7 GB) and Inkling (14.4 GB) do not fit the
-  # R9700 together, so the one a request names comes on and the other parks
-  # (same priority: the least recently used gives way). A parked model keeps a
-  # RAM copy while the pod's memory allows it (see the Deployment's limit), so
-  # a swap is seconds; without one it reloads from iSCSI. Warm-up at start
-  # loads the later entry first, so Qwen ends up on the card.
+  # Three models, one card: Qwen3.8-27B (18.7 GB), Inkling (14.4 GB) and
+  # Qwen4-35B-A3B (~20.5 GiB on the card) do not fit the R9700 together, so the
+  # one a request names comes on and the others park (same priority: the least
+  # recently used gives way). A parked model keeps a RAM copy while the pod's
+  # memory allows it (see the Deployment's limit), so a swap is seconds;
+  # without one it reloads from iSCSI. Qwen4 also pins its ~19 GiB n-gram table
+  # in host RAM while it is on the card, which leaves little room for parked
+  # copies of the others: swaps to and from it can take minutes. Warm-up at
+  # start loads the later entries first, so Qwen3.8-27B ends up on the card.
   radiance.yaml: |
     server:
       host: "0.0.0.0"
@@ -73,3 +76,34 @@ data:
         # no truncation). Its template takes none..max natively, so no map;
         # "low" when a request names none, as Strata's inkling was pinned.
         reasoning-effort: low
+      # Qwen4-35B-A3B IQ4R-V4 (davetha's community build, see models.txt): the
+      # same model llama.cpp serves as UD-Q4_K_XL. Settings from the build's
+      # one-card serve config (tested on an R9700), except checkpoint-slots.
+      qwen4-35b-a3b:
+        model: /models/qwen4-35b-a3b-iq4r-v4.rad
+        tp: 1
+        # ~20.5 GiB on the card; int8 KV at 200K fits beside it (the build's
+        # tested context; llama.cpp ran 262144 on the GGUF).
+        max-model-len: 200000
+        kv-cache-dtype: i8
+        max-num-seqs: 4
+        # The n-gram table (19 GiB E4M3) pinned in host RAM for the card to read.
+        # Explicit instead of auto: if it cannot be pinned the server stops,
+        # rather than auto falling back to reading rows from the iSCSI volume
+        # every token. Card-read pins are not charged to RLIMIT_MEMLOCK (the
+        # container's is 8 MiB), so no IPC_LOCK is needed.
+        ngram-placement: ram
+        # MTP depth 2: 215 tok/s mean decode on one R9700 against 204 at 3 and
+        # 138 without drafting (the build's BetterBench table).
+        num-speculative-tokens: 2
+        # The build ships 0; radiance 2.6.0's guide recommends a small count:
+        # at 0 a repeated prefix is prefilled in full (a 29K prefix: 3.4 s vs
+        # 0.07 s at 32 on one R9700, Qwen4-35B-A3B). 32 slots pin ~2 GiB.
+        checkpoint-slots: 32
+        prefix-cache-mib: 2048
+        # The model card's thinking defaults, as llama.cpp's preset.
+        temp: 1.0
+        top-p: 0.95
+        top-k: 20
+        min-p: 0.0
+        presence-penalty: 0.0

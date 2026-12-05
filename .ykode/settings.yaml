@@ -7,4 +7,3 @@ context:
     safety_margin: 16000
 tools:
     read_lines: 4000
-assume_yes: true
