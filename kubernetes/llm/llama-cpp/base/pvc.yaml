@@ -16,9 +16,7 @@ spec:
   storageClassName: truenas-iscsi
   resources:
     requests:
-      # Inkling-2-Mini UD-Q4_K_XL + mmproj are 18.3 GB, Strata's Inkling pack 18.6 GB,
+      # Inkling-2-Mini UD-Q4_K_XL + mmproj are 18.3 GB,
       # Qwen4-35B-A3B UD-Q4_K_XL + Q8_0 engram + mmproj 47.4 GB; 100Gi filled up.
-      # kubernetes/llm/inkling (Strata) mounts this claim read-only and serves that
-      # same GGUF: keep its file name, or change MODEL_PATH there too.
       # The class allows expansion.
       storage: 150Gi

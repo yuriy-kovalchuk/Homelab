@@ -57,7 +57,7 @@ data:
         # `developer` role is accepted by the server itself.
         reasoning-effort-map: {high: xhigh}
       # Inkling 2 Mini IQ4R-V4 + DFlash2 + vision (needs radiance >= 2.3.0).
-      # Replaces Strata's inkling Deployment in llm (kept parked as a fallback).
+      # Replaces the former Strata-based inkling Deployment in llm.
       inkling-2-mini:
         model: /models/inkling-2-mini-iq4r-v4.rad
         tp: 1
