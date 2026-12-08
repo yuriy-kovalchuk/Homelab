@@ -36,7 +36,7 @@ spec:
             - sh
             - /scripts/download.sh
             - /list/models.txt
-          # Root: the engines (Strata, sd-server) own their volumes as uid 0.
+          # Root: Strata owns its volume (strata-data) as uid 0.
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

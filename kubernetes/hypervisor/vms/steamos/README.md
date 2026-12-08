@@ -10,7 +10,7 @@ Steam Remote Play).
 - GPU: R9700 + its HDMI/DP audio (`amd.com/r9700`, `amd.com/r9700-audio`), only while the card
   is in vfio mode ([`gpu-passthrough/r9700`](../../gpu-passthrough/r9700/README.md))
 - Game disk `steamos-disk`: 150 GiB, `longhorn-gpu` (one replica on bahamut's NVMe). bahamut's
-  disk is nearly fully scheduled (strata 300, forgejo-runner-talos 200, sd-server 50, …): Longhorn
+  disk is nearly fully scheduled (strata 300, forgejo-runner-talos 200, …): Longhorn
   could schedule ~168 GiB more before this volume.
 - Installer `steamos-installer`: 16 GiB on `longhorn` (control planes), filled by upload, deleted
   after the install

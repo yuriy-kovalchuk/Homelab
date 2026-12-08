@@ -33,8 +33,7 @@ kubectl -n llm-strata scale deploy/strata --replicas=1
 ```
 
 The R9700 is exclusive: scale `llama-cpp` (namespace `llm`)
-and `radiance` (namespace `llm-radiance`) to 0 first, or the strata pod stays Pending. sd-server (780M) can't run beside
-it either: Strata's 52Gi memory request leaves no room for sd-server's 20Gi.
+and `radiance` (namespace `llm-radiance`) to 0 first, or the strata pod stays Pending.
 
 ## Check
 

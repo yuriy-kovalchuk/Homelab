@@ -5,7 +5,7 @@ metadata:
   namespace: llm-radiance
 spec:
   # TrueNAS, not longhorn-gpu: bahamut's Longhorn disk is fully scheduled
-  # (strata-data 300, forgejo-runner-talos 200, steamos 158, sd-server 50). The
+  # (strata-data 300, forgejo-runner-talos 200, steamos 158). The
   # engine reads the container once at load (~19 GB, then all of it sits in
   # VRAM), so the network hop only costs load time.
   accessModes:

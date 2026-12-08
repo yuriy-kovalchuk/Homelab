@@ -15,7 +15,7 @@
 # containers. Running a mode twice is safe:
 # a rebind is skipped when the function is already where it belongs.
 #
-# Only the R9700 moves. The 780M (c7:00.0, sd-server) stays on amdgpu. The two
+# Only the R9700 moves. The 780M (c7:00.0) stays on amdgpu. The two
 # PCIe switch ports above the card (01:00.0, 02:00.0, AMD 1478/1479) stay on
 # pcieport. Card and audio are alone in their IOMMU groups (16, 17).
 #

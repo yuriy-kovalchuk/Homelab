@@ -40,11 +40,6 @@ spec:
         - /spec/replicas
       target:
         kind: Deployment
-        namespace: llm-sd-server
-    - paths:
-        - /spec/replicas
-      target:
-        kind: Deployment
         namespace: llm-radiance
     # Strata's model choice (FAMILY, MODEL) is switched live with `kubectl set env`
     # (kubernetes/llm/strata/README.md): env[1] is MODEL, env[3] is FAMILY.

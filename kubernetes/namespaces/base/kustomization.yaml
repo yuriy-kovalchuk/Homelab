@@ -16,7 +16,6 @@ resources:
   - apps-yk-portfolio.yaml
   - apps-yk-update-checker.yaml
   - llm-radiance.yaml
-  - llm-sd-server.yaml
   - llm-strata.yaml
   - core-cert-manager.yaml
   - core-external-secrets.yaml

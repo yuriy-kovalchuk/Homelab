@@ -26,13 +26,6 @@
         namespace: llm-radiance
         app: radiance
         podSelector: app=radiance
-    - Image generation:
-        icon: mdi-palette
-        href: https://sd.yuriykovalchuk.dev
-        description: Qwen-Image-2.1 (sd.cpp) — Radeon 780M
-        namespace: llm-sd-server
-        app: sd-server
-        podSelector: app=sd-server
     - llama.cpp Vulkan:
         icon: mdi-robot-outline
         href: https://llama.yuriykovalchuk.dev

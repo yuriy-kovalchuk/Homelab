@@ -17,7 +17,7 @@ arguments are needed: the AMD IOMMU is on by default (yojimbo's `intel_iommu=on`
 | MT7925 Wi-Fi (SteamOS setup needs Wi-Fi) | `0000:05:00.0` | `14c3:7925` | 19 | none | `mediatek.com/bahamut-wifi` |
 
 The PCIe switch ports above the card (`01:00.0`, `02:00.0`, `1002:1478/1479`) stay on
-`pcieport`, and the 780M (`c7:00.0`, sd-server) is not touched.
+`pcieport`, and the 780M (`c7:00.0`) is not touched.
 
 | Mode | Driver | Offered as | Used by |
 |---|---|---|---|

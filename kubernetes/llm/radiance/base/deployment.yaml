@@ -63,8 +63,7 @@ spec:
               # time, so the others park). Qwen4-35B-A3B pins its n-gram table
               # (~19 GiB) plus 32 checkpoint slots (~2 GiB) and a 2 GiB prefix
               # tier while it is on the card: ~23 GiB that is never reclaimable,
-              # so the request covers it. sd-server's 20Gi still fits beside it
-              # (bahamut allocatable ~60 GiB, ~4.6 GiB requested by the rest).
+              # so the request covers it.
               memory: 32Gi
             limits:
               cpu: "8"
