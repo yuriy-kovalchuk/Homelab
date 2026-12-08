@@ -6,15 +6,10 @@ metadata:
 data:
   # The server's whole configuration (radiance takes no other options). Keys are
   # documented in `radiance --help` and docs/GUIDE.md §4.11 of the release in use.
-  # Three models, one card: Qwen3.8-27B (18.7 GB), Inkling (14.4 GB) and
-  # Qwen4-35B-A3B (~20.5 GiB on the card) do not fit the R9700 together, so the
-  # one a request names comes on and the others park (same priority: the least
-  # recently used gives way). A parked model keeps a RAM copy while the pod's
-  # memory allows it (see the Deployment's limit), so a swap is seconds;
-  # without one it reloads from iSCSI. Qwen4 also pins its ~19 GiB n-gram table
-  # in host RAM while it is on the card, which leaves little room for parked
-  # copies of the others: swaps to and from it can take minutes. Warm-up at
-  # start loads the later entries first, so Qwen3.8-27B ends up on the card.
+  # One model: Qwen4-35B-A3B, loaded at start and the only one served. The
+  # Qwen3.8-27B and Inkling 2 Mini containers are still on the volume (see
+  # model-download/models.txt); to serve them again, add their entries back
+  # (git history) and mind the parked copies' host RAM (Deployment).
   radiance.yaml: |
     server:
       host: "0.0.0.0"
@@ -30,76 +25,39 @@ data:
       # radiance's own one-card setting for the R9700 (deploy/compose/tp1.radiance.yaml)
       gpu-headroom-mib: 160
     scheduler:
-      # A request for the parked model waits for it (SSE keepalives meanwhile);
-      # a cold load reads its container over iSCSI, which takes minutes.
+      # A cold load reads the container over iSCSI (~45 GiB, about 3 min);
+      # a request that arrives meanwhile waits for it (SSE keepalives).
       load-timeout: 600s
     models:
-      # The model id requests name (`model`) and /v1/models lists.
-      qwen3.8-27b:
-        model: /models/qwen3.8-27b-iq4r-l-v4.rad
-        tp: 1
-        # The trained context (the release tested 200K). Weights ~18.7 GB +
-        # int8 KV; the cache gets what the card has left, at least one full
-        # context.
-        max-model-len: 262144
-        kv-cache-dtype: i8
-        # radiance's one-card row runs 8; 4 keeps the pinned host snapshot store
-        # (144 MiB a slot) small next to the other bahamut pods. Single user.
-        max-num-seqs: 4
-        # Qwen's thinking-mode defaults, as llama.cpp served this model before.
-        temp: 1.0
-        top-p: 0.95
-        top-k: 20
-        min-p: 0.0
-        presence-penalty: 0.0
-        # Qwen3.8's template takes xhigh|medium|low; clients send OpenAI's
-        # `high` (the reason llama.cpp needed Unsloth's template). The
-        # `developer` role is accepted by the server itself.
-        reasoning-effort-map: {high: xhigh}
-      # Inkling 2 Mini IQ4R-V4 + DFlash2 + vision (needs radiance >= 2.3.0).
-      # Replaces the former Strata-based inkling Deployment in llm.
-      inkling-2-mini:
-        model: /models/inkling-2-mini-iq4r-v4.rad
-        tp: 1
-        # The container was converted with --max-ctx 200000 (the model's native
-        # context is 1M). Only the 8 full-attention applications keep a full KV;
-        # at int8 that is a few GiB, well inside what the card leaves.
-        max-model-len: 200000
-        kv-cache-dtype: i8
-        max-num-seqs: 4
-        # The model card's serving setup: DFlash2 drafts up to 7 tokens, each
-        # sequence verifies up to its first draft unlikely to be kept. Every draft
-        # is checked by the model (greedy text matches the undrafted run).
-        num-speculative-tokens: 7
-        draft-window: adaptive
-        # Sampling unset: it comes from the container (Inkling's card: temp 1.0,
-        # no truncation). Its template takes none..max natively, so no map;
-        # "low" when a request names none, as Strata's inkling was pinned.
-        reasoning-effort: low
-      # Qwen4-35B-A3B IQ4R-V4 (davetha's community build, see models.txt): the
-      # same model llama.cpp serves as UD-Q4_K_XL. Settings from the build's
-      # one-card serve config (tested on an R9700), except checkpoint-slots.
+      # Qwen4-35B-A3B IQ6R-S-V4 + DFlash2 (StillDeadcode, see models.txt). Routed
+      # experts gate/up 5-bit and down 6-bit trellis (GPTQ on 12.32M tokens of
+      # BF16 Hessians, including ~1M-token agentic traces), 32 outlier experts
+      # BF16; trunk int8 by GPTQ; BF16 hyper-connections, PLE projections and
+      # vision tower; E4M3 n-gram table (19.07 GiB, host RAM). KL 0.0141 against
+      # BF16 on the release's board (top-1 96.07 %), where the 4-bit iq4r-v4
+      # scores 0.0216 and the 8-bit iq8r-v4 (which needs two cards) 0.0122.
+      # ~26.4 GiB on the card before KV.
       qwen4-35b-a3b:
-        model: /models/qwen4-35b-a3b-iq4r-v4.rad
+        model: /models/qwen4-35b-a3b-iq6r-s-v4-df2.rad
         tp: 1
-        # Native context is 1048576 (no RoPE scaling); 400K is enough here. int8
-        # KV is 11.77 KiB a token: one 400K sequence ~4.5 GiB + 0.5 GiB of
-        # per-sequence state, ~2.3 GiB more than at 200K, where 9.28 GiB of the
-        # card stayed free (measured). The build itself was tested at 200K.
-        max-model-len: 400000
+        # Native context is 1048576. int8 KV is ~13.3 KiB a token with the
+        # per-sequence state: 300K ~3.7 GiB, which leaves ~1.7 GiB of the card
+        # free next to the 26.4 GiB of weights (400K would leave ~0.4 GiB).
+        # Clients must compact below this: a longer prompt is refused.
+        max-model-len: 300000
         kv-cache-dtype: i8
         max-num-seqs: 4
-        # The n-gram table (19 GiB E4M3) pinned in host RAM for the card to read.
-        # Explicit instead of auto: if it cannot be pinned the server stops,
-        # rather than auto falling back to reading rows from the iSCSI volume
-        # every token. Card-read pins are not charged to RLIMIT_MEMLOCK (the
+        # The n-gram table pinned in host RAM for the card to read. Explicit:
+        # the build's card suggests `disk`, which here would read rows from the
+        # iSCSI volume every token; with `ram` the server stops instead if it
+        # cannot pin. Card-read pins are not charged to RLIMIT_MEMLOCK (the
         # container's is 8 MiB), so no IPC_LOCK is needed.
         ngram-placement: ram
-        # MTP depth 2: 215 tok/s mean decode on one R9700 against 204 at 3 and
-        # 138 without drafting (the build's BetterBench table).
-        num-speculative-tokens: 2
-        # The build ships 0; radiance 2.6.0's guide recommends a small count:
-        # at 0 a repeated prefix is prefilled in full (a 29K prefix: 3.4 s vs
+        # DFlash2 (MXFP4) drafter; it takes a power-of-two block, 3 or 7. The
+        # build's card recommends 3 (256-expert fan-out and the M=8 tile
+        # boundary make 7 slower).
+        num-speculative-tokens: 3
+        # At 0 a repeated prefix is prefilled in full (a 29K prefix: 3.4 s vs
         # 0.07 s at 32 on one R9700, Qwen4-35B-A3B). 32 slots pin ~2 GiB.
         checkpoint-slots: 32
         prefix-cache-mib: 2048

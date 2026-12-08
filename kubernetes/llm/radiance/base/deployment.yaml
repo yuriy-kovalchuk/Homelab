@@ -56,26 +56,22 @@ spec:
           resources:
             requests:
               cpu: "2"
-              # Host side: the container's page cache while it loads, the
-              # pinned snapshot store (checkpoint-slots, capped at an eighth of
-              # host memory), staging, and the parked models' RAM copies (Qwen
-              # 18.7 GB, Inkling 14.4 GB: only one model fits the card at a
-              # time, so the others park). Qwen4-35B-A3B pins its n-gram table
-              # (~19 GiB) plus 32 checkpoint slots (~2 GiB) and a 2 GiB prefix
-              # tier while it is on the card: ~23 GiB that is never reclaimable,
-              # so the request covers it.
+              # Host side: the container's page cache while it loads, staging,
+              # and what Qwen4-35B-A3B (the only model served) pins for good:
+              # its n-gram table (~19 GiB), 32 checkpoint slots (~2 GiB) and a
+              # 2 GiB prefix tier, ~23 GiB that is never reclaimable, so the
+              # request covers it.
               memory: 32Gi
             limits:
               cpu: "8"
-              # radiance caps its pinned host memory (parked copies included) at
-              # 75% of this limit, 30 GiB, and keeps 8 GiB of it free. Without
-              # room for a RAM copy a swap reloads the container over iSCSI
-              # (minutes) instead of restoring from RAM (seconds).
+              # radiance caps its pinned host memory at 75% of this limit,
+              # 30 GiB, and keeps 8 GiB of it free. The headroom above the
+              # request is for parked RAM copies if more models are served
+              # again (one model alone never parks).
               memory: 40Gi
-          # Loading reads ~19 GB (Qwen) / ~15 GB (Inkling) / ~43 GB (Qwen4) from
-          # the volume and builds the plan; the 27B took 13.5 s from local disk
-          # upstream, minutes over iSCSI (bahamut's 2.5 GbE caps it near
-          # 280 MB/s: warm-up's ~77 GB is ~5 min at best). 20 min of grace.
+          # Loading reads Qwen4's ~49 GB container from the volume and builds
+          # the plan: minutes over iSCSI (bahamut's 2.5 GbE caps it near
+          # 280 MB/s, ~3 min at best). 20 min of grace.
           startupProbe:
             httpGet:
               path: /health

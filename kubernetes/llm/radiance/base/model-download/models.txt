@@ -3,6 +3,7 @@
 # One .rad container holds everything the server needs: weights, tokenizer, chat
 # template, the vision tower and the DFlash2 drafter. Pinned revision + LFS SHA-256.
 #
+# Not served at the moment (radiance-config lists only Qwen4); kept so the file stays on the volume.
 # Qwen3.8-27B IQR-V4 IQ4R-L (4.79 bpw, 18.7 GB): KL 0.0030 against bf16 on
 # radiance's board, where Unsloth's UD-Q4_K_M (same size) scores 0.0082 and
 # UD-Q6_K (6.43 bpw) 0.0019. Needs radiance > 1.16.0.
@@ -10,6 +11,7 @@
 # IQ5R fits one 32 GB card with long context).
 https://huggingface.co/StillDeadcode/qwen3.8-27b-iqr-v4/resolve/e5f1b3ef70741d705a64a28b852acf3fcefcead7/qwen3.8-27b-iq4r-l-v4.rad qwen3.8-27b-iq4r-l-v4.rad d57d1428218e20a4cd578c3e286f30a2e566e589c832bf5004f49e164cb48ae4
 
+# Not served at the moment (radiance-config lists only Qwen4); kept so the file stays on the volume.
 # Inkling 2 Mini IQ4R-V4 + DFlash2 (Thinking Machines; 26.2B MoE, 3.4B active, middle 12
 # layers looped 3x): routed experts in IQR-V4's 4-bit trellis (GPTQ), attention, head and
 # embedding int8, incoai's DFlash2 drafter, vision tower; 14.43 GiB. KL 0.0066 against the
@@ -17,11 +19,13 @@ https://huggingface.co/StillDeadcode/qwen3.8-27b-iqr-v4/resolve/e5f1b3ef70741d70
 # NVFP4, int8 or IQ8R containers are refused by name). Needs radiance >= 2.3.0.
 https://huggingface.co/StillDeadcode/inkling-2-mini-iq4r-v4/resolve/e1eca628d2c9b855d82e0e402a0f1e2d1c54f49e/inkling-2-mini-iq4r-v4.rad inkling-2-mini-iq4r-v4.rad 1522e6d7e0432cd8308ba0478a969d678648d0245983d05e964caecb4b03dcc9
 
-# Qwen4-35B-A3B IQ4R-V4 (davetha, community build; listed in radiance 2.6.0's docs/QWEN4-35B.md
-# under "Calibrated community builds"). Routed experts in IQR-V4's 4-bit trellis (GPTQ on bf16
-# Hessians, 1.06M tokens), the two widest trunk inputs 5-bit trellis, the rest rotated int8; int8
-# head, E4M3 n-gram table (19 GiB, pinned in host RAM), vision tower and MTP head kept; 39.8 GiB.
-# ~20.5 GiB on the card. Built and tested on radiance 2.4.1 + Qwen4 patches, which 2.5.0 merged
-# (qwen4_moe -> qwen4exp, the gqa8 attention rows). No KL against bf16 published yet: the same
-# model llama.cpp serves as Unsloth's UD-Q4_K_XL, so compare the two before retiring that one.
-https://huggingface.co/davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4/resolve/f661a889666224e7e02f352e8ccfa09fbb337a5a/qwen4-35b-a3b-iq4r-v4.rad qwen4-35b-a3b-iq4r-v4.rad 3e76979973a51a92bbe39a61369cee6d894073d73636d90eeea693e4591f70f5
+# Qwen4-35B-A3B IQ6R-S-V4 + DFlash2 (StillDeadcode, all sizes in one repo; needs radiance >= 2.6.0).
+# Routed experts gate/up 5-bit and down 6-bit trellis (GPTQ on 12.32M tokens of BF16 Hessians,
+# including four ~1M-token agentic traces), 32 measured outlier experts BF16, trunk int8 by GPTQ,
+# BF16 hyper-connections, PLE projections and vision tower, E4M3 n-gram table (19.07 GiB, host
+# RAM), RadixArk DFlash2 drafter at MXFP4; 45.51 GiB, ~26.4 GiB on the card. KL 0.0141 against
+# BF16 (top-1 96.07 %) on the repo's board, against 0.0216 for its iq4r-v4. The largest rung that
+# fits one R9700 at 300K context; iq6r-v4 (+1.2 GiB) leaves too little card for prefill.
+# Replaces davetha's IQ4R-V4 (qwen4-35b-a3b-iq4r-v4.rad, 39.8 GiB), which stays on the volume as
+# a fallback until it is deleted by hand (removing a line here deletes nothing).
+https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/resolve/d9d4be884da6da7b7b80cdc77fd3de6c38202bee/qwen4-35b-a3b-iq6r-s-v4-df2.rad qwen4-35b-a3b-iq6r-s-v4-df2.rad adbf8e35c5d5b927c5041366210df95e494acc37f3136cfe563d2805901d6eb3
