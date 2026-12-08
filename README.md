@@ -167,7 +167,7 @@ Chart versions as deployed.
 | Component | Version | Purpose |
 |-----------|---------|---------|
 | Multus | v4.3.2 | Meta-CNI: extra NICs from NetworkAttachmentDefinitions; Cilium stays primary |
-| Kube-OVN | v1.17.2 | Secondary CNI (non-primary mode): private virtual networks for VMs |
+| Kube-OVN | v1.17.3 | Secondary CNI (non-primary mode): private virtual networks for VMs |
 | KubeVirt + CDI | — | Virtual machines and disk import |
 
 **platform-ops**
@@ -175,7 +175,7 @@ Chart versions as deployed.
 | Component | Version | Purpose |
 |-----------|---------|---------|
 | VPA + Goldilocks | 5.2.1 / 11.3.2 | Resource recommendations |
-| Trivy operator + PolicyReport adapter | 0.38.1 / 0.11.5 | Vulnerability scanning |
+| Trivy operator + PolicyReport adapter | 0.39.0 / 0.11.5 | Vulnerability scanning |
 | policy-reporter | 3.11.2 | Kyverno report UI |
 | cloudflared | — | Cloudflare Tunnel for public access |
 | yk-dns-manager | 0.2.0 | Writes internal DNS records into OPNsense |
@@ -191,7 +191,7 @@ Chart versions as deployed.
 | Tempo (tempo, single binary) | 3.2.1 | Traces |
 | k8s-monitoring (Alloy) | 4.6.2 | Collectors for metrics, logs, traces |
 | Grafana | 10.5.15 | Dashboards |
-| Alertmanager | 2.5.2 | Alerts to Slack |
+| Alertmanager | 2.5.3 | Alerts to Slack |
 | talos-monitoring | 0.2.0 | Talos node monitoring (direct os:admin talosconfig from Vault, for hwmon/GPU temperatures) |
 
 Mimir, Loki and Tempo store data in RustFS (S3 on TrueNAS). Mimir's

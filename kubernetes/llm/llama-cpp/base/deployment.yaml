@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: llama-cpp
-          image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13004
+          image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13043
           args:
             - --host
             - "0.0.0.0"
