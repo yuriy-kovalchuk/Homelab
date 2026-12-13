@@ -91,13 +91,3 @@ configMapGenerator:
         grafana_dashboard: "1"
       annotations:
         k8s-sidecar-target-directory: /tmp/dashboards/Energy
-
-  - name: grafana-dashboards-gpu
-    namespace: grafana
-    files:
-      - dashboards/nvidia-gpu.json
-    options:
-      labels:
-        grafana_dashboard: "1"
-      annotations:
-        k8s-sidecar-target-directory: /tmp/dashboards/GPU

@@ -60,5 +60,16 @@
         - { ip: "10.0.4.6", name: ifrit, last: false }
         - { ip: "10.0.4.7", name: shiva, last: false }
         - { ip: "10.0.4.11", name: ixion, last: false }
-        - { ip: "10.0.4.12", name: bahamut, last: false }
-        - { ip: "10.0.4.13", name: yojimbo, last: true }
+        - { ip: "10.0.4.12", name: bahamut, last: true }
+
+    # Nodes that left the cluster. Dropping a neighbor from the loop above does
+    # not delete it in OPNsense; this task does. yojimbo left on 2026-12-13.
+    - name: Remove BGP neighbors of former nodes
+      oxlorg.opnsense.frr_bgp_neighbor:
+        ip: "{{ item.ip }}"
+        description: "{{ item.name }}"
+        match_fields: ["ip"]
+        state: absent
+        reload: true
+      loop:
+        - { ip: "10.0.4.13", name: yojimbo }

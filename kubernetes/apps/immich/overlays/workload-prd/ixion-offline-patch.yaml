@@ -2,9 +2,10 @@
 #
 # The immich-gpu claim can only be met by the 680M on ixion, so with ixion down
 # immich-server and immich-machine-learning stay Pending. This patch drops the
-# claim (both pods run on CPU: no VAAPI transcoding, CPU inference) and lets
-# them run on yojimbo as well as ixion. yojimbo's GTX 1070 is not claimed; it
-# stays with llama-cpp-cuda.
+# claim (both pods run on CPU: no VAAPI transcoding, CPU inference). It also
+# let them run on yojimbo, which has left the cluster: with ixion down there is
+# no node for them, so they stay Pending until ixion is back or another node is
+# added to the list below.
 #
 # Revert when ixion is back: remove this patch from kustomization.yaml (the
 # GPU patches above it stay as they are) and delete this file.
@@ -30,4 +31,3 @@
                 operator: In
                 values:
                   - ixion
-                  - yojimbo

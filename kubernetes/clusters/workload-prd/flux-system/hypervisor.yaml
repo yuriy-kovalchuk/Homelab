@@ -1,9 +1,7 @@
 ---
-# Everything VMs need: Multus, Kube-OVN, KubeVirt, CDI. Runs on the workers
-# only, which are not always on: wait is off so a powered-off worker never
-# fails this layer's health, and only VM layers depend on it (never apps, llm,
-# observability). Kube-OVN vnet objects (Subnet/Vpc/NAD) go in a later layer
-# that depends on this one (their CRDs come from the kube-ovn HelmRelease).
+# Everything VMs need: KubeVirt, CDI. Runs on the workers only, which are not
+# always on: wait is off so a powered-off worker never fails this layer's
+# health, and only VM layers depend on it (never apps, llm, observability).
 # Same dependencies as platform-infra, not platform-infra itself: nothing here
 # needs storage or the gateway to apply, and it keeps this layer reconciling
 # while platform-infra is suspended (a suspended dependency counts as not

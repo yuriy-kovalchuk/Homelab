@@ -2,11 +2,10 @@
 
 bahamut's Radeon AI PRO R9700 belongs either to containers (DRA `gpu.amd.com`: strata,
 radiance, llama-cpp) or to one KubeVirt VM, switched at runtime with
-[`gpu-mode.sh`](gpu-mode.sh). Same approach as the GTX 1070 on yojimbo
-([`vms/ubuntu-test`](../../vms/ubuntu-test/README.md)). bahamut boots with the card on
-`amdgpu`; its Omni patch only loads `vfio_pci` and `vfio_iommu_type1` (`machine.kernel.modules`,
-same as yojimbo), which binds nothing, so a reboot gives the card back to containers. No kernel
-arguments are needed: the AMD IOMMU is on by default (yojimbo's `intel_iommu=on` is Intel-only).
+[`gpu-mode.sh`](gpu-mode.sh). bahamut boots with the card on `amdgpu`; its Omni patch only
+loads `vfio_pci` and `vfio_iommu_type1` (`machine.kernel.modules`), which binds nothing, so a
+reboot gives the card back to containers. No kernel arguments are needed: the AMD IOMMU is on
+by default (an Intel node would need `intel_iommu=on`).
 
 | Function | PCI | ID | IOMMU group | Boot driver | VM resource |
 |---|---|---|---|---|---|
@@ -91,7 +90,7 @@ spec:
 In the guest, `lspci -nn -d 1002:` shows `1002:7551` and `1002:ab40`; a Linux guest needs a
 kernel with gfx1201 support (6.14 or newer, or the ROCm/amdgpu-dkms packages).
 
-Keep the PCI slot note from `vms/ubuntu-test/vm.yaml` in mind: KubeVirt places `gpus` and
+Keep the PCI slot note in `vms/steamos/vm.yaml` in mind: KubeVirt places `gpus` and
 `hostDevices` in list order, so adding a device later moves the others.
 
 ## Caveats (not tried yet)
@@ -105,5 +104,5 @@ Keep the PCI slot note from `vms/ubuntu-test/vm.yaml` in mind: KubeVirt places `
   (the guest sees the card with no memory, or `amdgpu` fails with a BAR error), the BAR can be
   shrunk while the card is unbound (`resource0_resize`). The script does not do that today.
 - **Local display and input.** The monitor follows the card's outputs while the VM holds it.
-  The USB controller `c7:00.3` goes to the VM with the card, like yojimbo's xHCI: whatever is
+  The USB controller `c7:00.3` goes to the VM with the card: whatever is
   plugged into its ports (the 8BitDo receiver) and the MT7925's Bluetooth.

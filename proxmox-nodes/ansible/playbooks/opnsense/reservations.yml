@@ -42,11 +42,12 @@
         mac: "38:05:25:32:8e:dc"
         hostname: "bahamut"
         description: "bahamut workload worker (oculink GPU)"
+    # Reservations to delete: dropping one from the list above does not remove
+    # it in OPNsense. yojimbo left the cluster on 2026-12-13.
+    removed_reservations:
       - subnet: "10.0.4.0/24"
         ip: "10.0.4.13"
         mac: "10:05:01:43:06:f7"
-        hostname: "yojimbo"
-        description: "yojimbo workload worker (GTX 1070)"
   tasks:
     - name: Reserve node IPs
       oxlorg.opnsense.dhcp_reservation:
@@ -58,6 +59,15 @@
         state: present
         reload: false
       loop: "{{ reservations }}"
+
+    - name: Remove reservations of retired devices
+      oxlorg.opnsense.dhcp_reservation:
+        subnet: "{{ item.subnet }}"
+        ip: "{{ item.ip }}"
+        mac: "{{ item.mac }}"
+        state: absent
+        reload: false
+      loop: "{{ removed_reservations }}"
 
     - name: Reload DHCP config
       oxlorg.opnsense.reload:

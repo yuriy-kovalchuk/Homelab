@@ -75,7 +75,7 @@ To reinstall, turn it back on first: `vm.yaml` keeps the steps in a `REINSTALL` 
 ## Input on bahamut
 
 KubeVirt passes PCI devices, not single USB devices, so the VM gets a whole USB controller
-(`amd.com/bahamut-xhci`), as on yojimbo. `gpu-mode.sh` moves it with the card. bahamut has four
+(`amd.com/bahamut-xhci`). `gpu-mode.sh` moves it with the card. bahamut has four
 xHCI controllers, each alone in its IOMMU group:
 
 | PCI | ID | Note |

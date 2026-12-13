@@ -78,8 +78,9 @@ spec:
           kvm:
             hidden: true
         devices:
-          # PCI slots: KubeVirt places gpus/hostDevices in list order (see
-          # vms/ubuntu-test/vm.yaml); append new devices at the end.
+          # PCI slots: KubeVirt places gpus/hostDevices in list order, so a
+          # device added in the middle moves the guest's view of the others
+          # (new PCI addresses, drivers re-bound); append new devices at the end.
           gpus:
             - name: r9700
               deviceName: amd.com/r9700

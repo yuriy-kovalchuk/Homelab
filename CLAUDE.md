@@ -12,7 +12,7 @@ This file holds the rules and pitfalls that are not obvious from the code.
 - **Node names are lowercase** everywhere, including prose: valefor, ifrit, shiva, ixion, bahamut (Final Fantasy eidolons). Old names (controlplane-1/2/3, worker-1) are gone; don't reintroduce them.
 - **Goal of the cluster:** drains and upgrades with no data loss and no downtime. Prefer changes that keep that true (spread constraints, PDBs, replicas ≥ 2 for stateless services).
 - **Workers are not always on**, bahamut especially. Anything that must stay up runs on the control planes, and its Longhorn data stays on `system`-tagged nodes.
-- **The workers (bahamut, yojimbo) are for GPU workloads only** (taint `workload=gpu:NoSchedule`). forgejo-runner is the one deliberate exception: it runs on whichever worker is up, never on a control plane. forgejo-runner-talos (Talos stack builds) is pinned to bahamut and is the only object in `apps` whose `/spec/replicas` Flux ignores: park it with `kubectl scale`, never past 1 (shared RWO docker-lib volume; concurrency comes from `capacity` in its config secret).
+- **The workers (bahamut) are for GPU workloads only** (taint `workload=gpu:NoSchedule`). forgejo-runner is the one deliberate exception: it runs on whichever worker is up, never on a control plane. forgejo-runner-talos (Talos stack builds) is pinned to bahamut and is the only object in `apps` whose `/spec/replicas` Flux ignores: park it with `kubectl scale`, never past 1 (shared RWO docker-lib volume; concurrency comes from `capacity` in its config secret).
 - `docs/` and `kubernetes/apps/netbox/inventory/homelab.yaml` must stay in sync: a new device, address, cable, VLAN or rule goes into DEVICES.md / NETWORK.md and homelab.yaml in the same change, then `kubernetes/apps/netbox/inventory/sync.py` (idempotent, never deletes; needs `pynetbox` + PyYAML; header in `.playground/netbox-auth-header`, a v2 token `Bearer nbt_<key>.<token>`: the 40-hex `api_token` in the `netbox-superuser` secret is v1 and rejected).
 
 ## Kubernetes conventions
@@ -30,7 +30,7 @@ This file holds the rules and pitfalls that are not obvious from the code.
 - Renaming or deleting a Kustomization, or moving resources out of one, garbage-collects what it manages. Set `spec.prune: false` live on the affected Kustomization **before** the change merges.
 - `llm` prunes, `apps` does not: removing or renaming a component under `kubernetes/llm/` deletes its objects, PVCs included (model volumes hold only downloads; open-webui's holds chats). In `apps`, a removed component stays in the cluster and must be deleted by hand.
 - One unhealthy ExternalSecret in `secrets` blocks every layer below it.
-- `hypervisor` (Multus, Kube-OVN, KubeVirt, CDI) runs on the workers only and has `wait: false`; only VM layers depend on it. Anything that lives only on workers goes there, never into `platform-infra` (`wait: true`), where a powered-off worker would block every later layer.
+- `hypervisor` (KubeVirt, CDI) runs on the workers only and has `wait: false`; only VM layers depend on it. Anything that lives only on workers goes there, never into `platform-infra` (`wait: true`), where a powered-off worker would block every later layer.
 - Immutable objects (Jobs, StorageClasses) need `kustomize.toolkit.fluxcd.io/force: enabled` before their spec can change.
 
 **Network policies (Cilium)**
@@ -71,7 +71,7 @@ One broken CEL expression denies every workload that shares those policyRefs; gu
 
 ## Storage
 
-- Longhorn node tags: `system` on control planes (default classes), `gpu` on bahamut (`longhorn-gpu`), `vms` + `nvidia` on yojimbo (`longhorn-vms`, `longhorn-nvidia`; set live on the Longhorn node CR, the annotation was ignored). New nodes pick up tags from the Talos annotation `node.longhorn.io/default-node-tags`.
+- Longhorn node tags: `system` on control planes (default classes), `gpu` on bahamut (`longhorn-gpu`). New nodes pick up tags from the Talos annotation `node.longhorn.io/default-node-tags`.
 - `longhorn-1r` is single-replica: when its one replica times out the volume faults, ext4 goes read-only, and the pod stays Running on a dead mount until it is **deleted** (a container restart reuses the bad mount). Longhorn's auto-remount needs the `longhorn-global-manager` lease; check `kubectl -n longhorn-system get lease longhorn-global-manager` exists.
 - Stale Longhorn node CRs (after a rename/removal) can only be deleted after `spec.allowScheduling: false` on the node; disk edits are refused once the Kubernetes node is gone.
 - A re-created Longhorn disk defaults to 30% reserved; workers use 10 GiB.

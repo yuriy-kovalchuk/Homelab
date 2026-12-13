@@ -17,7 +17,7 @@ spec:
       labels:
         app: forgejo-runner
     spec:
-      # Builds run on any worker (bahamut, yojimbo), never on a control plane.
+      # Builds run on a worker (bahamut today), never on a control plane.
       # The workers carry the gpu taint, so the runner tolerates it; its docker
       # volume is iSCSI on TrueNAS, so it attaches wherever the pod lands. Images
       # that compile CPU code must target their node's CPU explicitly, not the

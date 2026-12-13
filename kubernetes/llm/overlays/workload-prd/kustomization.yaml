@@ -2,7 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../llama-cpp/overlays/workload-prd
-  - ../../llama-cpp-cuda/overlays/workload-prd  # CUDA on the GTX 1070 (yojimbo), NVIDIA DRA claim; Gemma 4 and Qwen3.6-35B-A3B from Hugging Face
   - ../../strata/overlays/workload-prd  # Strata (HIP, gfx1201) — Flash-Next with expert caching + MTP; R9700 on bahamut
   - ../../radiance/overlays/workload-prd  # radiance (HIP, gfx1201) — Qwen3.8-27B IQR-V4 with DFlash2; R9700 on bahamut, parked, takes turns with strata / llama-cpp
   - ../../open-webui/overlays/workload-prd

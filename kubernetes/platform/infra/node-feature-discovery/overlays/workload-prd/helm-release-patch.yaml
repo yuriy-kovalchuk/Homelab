@@ -6,8 +6,8 @@ metadata:
 spec:
   values:
     # Labels nodes with their hardware (PCI vendor/class, CPU, kernel) as
-    # feature.node.kubernetes.io/*. The NVIDIA DRA driver needs it (>= 0.18.2)
-    # to place its kubelet plugin on nodes with an NVIDIA GPU (yojimbo).
+    # feature.node.kubernetes.io/*. It was installed for the NVIDIA DRA driver,
+    # removed with yojimbo; nothing in the repo selects on these labels today.
     #
     # The chart sets no seccomp profile; restrict-seccomp-strict denies that,
     # so every pod gets RuntimeDefault. Only the worker's read-only hostPath
@@ -25,7 +25,7 @@ spec:
       podSecurityContext:
         seccompProfile:
           type: RuntimeDefault
-      # Must also run on the GPU workers (bahamut, yojimbo).
+      # Must also run on the GPU worker (bahamut).
       tolerations:
         - key: workload
           operator: Equal

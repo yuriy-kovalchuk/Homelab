@@ -14,7 +14,7 @@ patches:
       kind: Deployment
       name: immich-machine-learning
       namespace: immich
-  # TEMPORARY while ixion is offline: CPU-only, ixion or yojimbo. Remove these
+  # TEMPORARY while ixion is offline: CPU-only, ixion only. Remove these
   # three entries (and ixion-offline-patch.yaml) when ixion is back.
   - path: ixion-offline-patch.yaml
     target:

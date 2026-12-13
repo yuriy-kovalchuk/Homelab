@@ -65,8 +65,9 @@ flowchart TB
         shiva["shiva<br/>control plane"]
         ixion["ixion<br/>worker · Radeon 680M"]
         bahamut["bahamut<br/>worker · R9700 via OCuLink"]
-        yojimbo["yojimbo<br/>worker · GTX 1070 (VMs)"]
     end
+
+    yojimbo["yojimbo<br/>out of the cluster (future NAS)"]
 
     internet --- isp --- eth0
     eth3 ===|"tagged 3, 4, 5 · 2.5G"| p1
@@ -140,7 +141,7 @@ network (7, 8 or 10).
 | 2 | Storage | storage Proxmox host (TrueNAS VM behind it) | 2.5 GbE | Storage (3) | Block All |
 | 3 | Trusted | TP-Link TL-WA1201 access point | 1 GbE | Trusted (5) | Block All |
 | 4 | Talos PRD | MERCUSYS MS105GS → valefor, ifrit, shiva | 2.5 GbE | Talos PRD (4) | Block All |
-| 5 | Talos PRD workers | yojimbo | 1 GbE | Talos PRD (4) | Block All |
+| 5 | Talos PRD workers | yojimbo (out of the cluster since 2026-12-13, powered off) | 1 GbE | Talos PRD (4) | Block All |
 | 6 | Talos PRD workers | bahamut | 2.5 GbE | Talos PRD (4) | Block All |
 | 7 | Port 7 | ixion when it is back (offline); still to be set to Talos PRD (4) in UniFi | — | Default | — |
 | 8 | Port 8 | — | — | Default | — |
@@ -314,11 +315,9 @@ installs them as routes to the node holding each service.
   internal DNS record. Reachable from trusted, from k8s-workload, and from
   tailnet devices through the Tailscale VM.
 - **Non-HTTP services** get their own LoadBalancer IP from the pool instead of
-  the Gateway, plus a CiliumNetworkPolicy limiting the clients. Today: RDP and SSH to
-  the `ubuntu-test` VM on `10.0.4.51` (3389, 22; two Services sharing the IP) (`externalTrafficPolicy: Local`, so
-  only yojimbo advertises it), from trusted and the Tailscale VM only. SSH and game streaming
-  (Sunshine, Steam Remote Play) to the `steamos` VM on `10.0.4.52`, advertised by bahamut
-  only, same clients.
+  the Gateway, plus a CiliumNetworkPolicy limiting the clients. Today: SSH and game streaming
+  (Sunshine, Steam Remote Play) to the `steamos` VM on `10.0.4.52` (`externalTrafficPolicy:
+  Local`, so only bahamut advertises it), from trusted and the Tailscale VM only.
 - **Public:** `cloudflared` runs a Cloudflare Tunnel from the cluster. Nothing
   needs to be port-forwarded for it.
 

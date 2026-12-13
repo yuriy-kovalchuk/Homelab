@@ -69,18 +69,6 @@ variable "truenas_token" {
   sensitive   = true
 }
 
-variable "kubevirt_ubuntu_test_username" {
-  description = "Username for the default user in the ubuntu-test VM"
-  type        = string
-  sensitive   = true
-}
-
-variable "kubevirt_ubuntu_test_passwd" {
-  description = "Password for the default user in the ubuntu-test VM"
-  type        = string
-  sensitive   = true
-}
-
 variable "rustfs_access_key" {
   description = "RustFS S3 access key (loki/mimir/tempo object storage)"
   type        = string

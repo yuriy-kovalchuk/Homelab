@@ -36,7 +36,6 @@ resources:
   - platform-democratic-csi-nfs.yaml
   - platform-gpu-dra-driver.yaml
   - platform-node-feature-discovery.yaml
-  - platform-nvidia-dra-driver.yaml
   - hypervisor-kubevirt.yaml
   - platform-kyverno-reporter.yaml
   - platform-longhorn.yaml
@@ -45,4 +44,3 @@ resources:
   - platform-vpa.yaml
   - platform-yk-dns-manager.yaml
   - vms-steamos.yaml
-  - vms-ubuntu-test.yaml

@@ -73,8 +73,7 @@ Homelab/
 │   │   └── alerting-rules/   PrometheusRules
 │   ├── apps/                 User-facing apps
 │   ├── llm/                  llama.cpp, Strata, radiance, Open WebUI (its own llm layer)
-│   └── hypervisor/           What VMs need, workers only: Multus, Kube-OVN, KubeVirt, CDI
-│       ├── networks/         VM networks, Azure-style: per VNet a Kube-OVN Vpc + Subnets + NADs
+│   └── hypervisor/           What VMs need, workers only: KubeVirt, CDI, GPU passthrough scripts
 │       └── vms/              KubeVirt VMs, one Flux Kustomization each (prune off)
 ├── proxmox-nodes/
 │   ├── terraform/            Terragrunt: OPNsense, TrueNAS and Tailscale VMs, TrueNAS datasets and apps, Proxmox ACME, tailnet (policy, DNS, keys)
@@ -108,9 +107,8 @@ namespaces
                 │   └── alerting-rules
                 ├── apps                (also depends on policies)
                 ├── llm                 (also depends on policies)
-                └── vm-ubuntu-test      (also depends on hypervisor)
+                └── vm-steamos          (also depends on hypervisor)
         hypervisor                      (after policies + secrets; wait: false, workers only)
-        └── hypervisor-networks         (Kube-OVN Vpcs, Subnets, NADs; CRDs come from hypervisor)
 ```
 
 Why it is split this way:
@@ -160,14 +158,11 @@ Chart versions as deployed.
 | CloudNativePG | 0.29.2 | Postgres operator; one cluster per app |
 | metrics-server | 3.14.0 | Resource metrics for VPA/HPA |
 | k8s-gpu-dra-driver | v1.0.1 | AMD GPUs as DRA devices (`gpu.amd.com`) |
-| dra-driver-nvidia-gpu | 0.5.1 | NVIDIA GPU as DRA devices: `gpu.nvidia.com` (containers) and `vfio.gpu.nvidia.com` (KubeVirt passthrough) |
 
 **hypervisor** (workers only)
 
 | Component | Version | Purpose |
 |-----------|---------|---------|
-| Multus | v4.3.2 | Meta-CNI: extra NICs from NetworkAttachmentDefinitions; Cilium stays primary |
-| Kube-OVN | v1.17.3 | Secondary CNI (non-primary mode): private virtual networks for VMs |
 | KubeVirt + CDI | — | Virtual machines and disk import |
 
 **platform-ops**
@@ -215,7 +210,6 @@ ingesters are spread one per node; Loki's are not yet. Tempo runs as one pod
 | App | Purpose |
 |-----|---------|
 | llama-cpp | llama.cpp server on the R9700 (Vulkan) |
-| llama-cpp-cuda | llama.cpp (CUDA 12) on the GTX 1070 (yojimbo): Gemma 4, Qwen3.6-35B-A3B |
 | strata | Expert-caching inference engine on the R9700 |
 | radiance | radiance (HIP) on the R9700: Qwen3.8-27B IQR-V4 and Inkling-2-Mini IQ4R-V4, each with its DFlash2 drafter, swapped on demand (parked at 0 by default) |
 | open-webui | Chat UI for the llama.cpp, Strata and radiance servers |

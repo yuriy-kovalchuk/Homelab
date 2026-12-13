@@ -10,8 +10,8 @@
 #                        USB controller -> xhci_hcd
 #   gpu-mode.sh status   which driver holds each function, who claims the card
 #
-# Boot default is amdgpu (vfio_pci is only loaded, from bahamut's Omni patch
-# like yojimbo's, and binds nothing), so a reboot also returns the card to
+# Boot default is amdgpu (vfio_pci is only loaded, from bahamut's Omni patch,
+# and binds nothing), so a reboot also returns the card to
 # containers. Running a mode twice is safe:
 # a rebind is skipped when the function is already where it belongs.
 #
@@ -20,7 +20,7 @@
 # pcieport. Card and audio are alone in their IOMMU groups (16, 17).
 #
 # The USB controller c7:00.3 (1022:15b9, alone in IOMMU group 24) goes with the
-# card, as yojimbo's xHCI does: its ports carry the 8BitDo receiver (2dc8:301c)
+# card: its ports carry the 8BitDo receiver (2dc8:301c)
 # and the MT7925's Bluetooth (0e8d:7925, unused by the host), so the VM gets
 # both. Whatever else is plugged into its ports goes to the VM too.
 #
@@ -154,7 +154,7 @@ case "$mode" in
     h=\$(holders); [ -z "\$h" ] || echo "\$h" ;;
   vfio)
     # Normally loaded at boot by bahamut's Omni patch (machine.kernel.modules
-    # vfio_pci, vfio_iommu_type1, as on yojimbo). Fallback for a node without
+    # vfio_pci, vfio_iommu_type1). Fallback for a node without
     # it: the signed module from the node's own /lib/modules.
     if [ ! -d /sys/bus/pci/drivers/vfio-pci ]; then
       modprobe vfio-pci || { echo "modprobe vfio-pci failed; add machine.kernel.modules vfio_pci + vfio_iommu_type1 to bahamut's Omni patch" >&2; exit 1; }

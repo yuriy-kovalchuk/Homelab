@@ -22,6 +22,7 @@ device_roles:
   - { name: K8s control plane, slug: k8s-control-plane, color: "2196f3" }
   - { name: K8s worker, slug: k8s-worker, color: "8bc34a" }
   - { name: Remote access, slug: remote-access, color: "ff5722" }
+  - { name: NAS, slug: nas, color: "009688" }
 
 platforms:
   - { name: Proxmox VE, slug: proxmox-ve }
@@ -71,7 +72,6 @@ ip_ranges:
 # Addresses that belong to no single interface
 standalone_ips:
   - { address: 10.0.4.50/24, dns_name: "*.yuriykovalchuk.dev", description: "Cilium Gateway 'internal' — every HTTPS hostname" }
-  - { address: 10.0.4.51/24, description: "ubuntu-test-rdp / ubuntu-test-ssh — RDP (3389) and SSH (22) to the ubuntu-test VM on yojimbo" }
   - { address: 10.0.4.52/24, description: "steamos-streaming — SSH (22), Sunshine and Steam Remote Play to the steamos VM on bahamut" }
 
 devices:
@@ -203,15 +203,13 @@ devices:
 
   - name: yojimbo
     type: desktop-pegatron-i7-7700k
-    role: k8s-worker
-    platform: talos-1-14-4
-    cluster: workload-prd
-    tags: [talos, gpu-only]
-    comments: "Intel i7-7700K 4C/8T, 16 GB, Samsung MZ7LN256 256 GB SATA. Managed by Omni. Taint workload=gpu:NoSchedule, Longhorn tag vms. Schematic c9d4b52a… (NVIDIA 580 LTS)"
+    role: nas
+    status: offline
+    comments: "Intel i7-7700K 4C/8T, 16 GB, Samsung MZ7LN256 256 GB SATA. GPU worker of workload-prd until 2026-12-02, removed from the cluster and Omni on 2026-12-13. To become a NAS (docs/POWER.md)."
     interfaces:
-      - { name: enp4s0, type: 1000base-t, description: Realtek RTL8111/8168, mac: "10:05:01:43:06:f7", ips: [10.0.4.13/24], primary: true }
+      - { name: enp4s0, type: 1000base-t, description: Realtek RTL8111/8168, mac: "10:05:01:43:06:f7" }
     inventory:
-      - { name: GeForce GTX 1070, manufacturer: NVIDIA, part_id: "0x1b81", description: "Pascal GP104 — ubuntu-test VM (VFIO passthrough)" }
+      - { name: GeForce GTX 1070, manufacturer: NVIDIA, part_id: "0x1b81", description: "Pascal GP104 — unused; comes out when yojimbo becomes the NAS" }
 
 cables:
   - [gateway/nic0, isp-router/lan]
