@@ -69,7 +69,7 @@ spec:
             - name: docker-sock
               mountPath: /var/run/docker-sock
         - name: dind
-          image: docker:29.10.1-dind
+          image: docker:29.10.2-dind
           args:
             - dockerd
             - -H
@@ -85,7 +85,7 @@ spec:
             - name: docker-sock
               mountPath: /var/run/docker-sock
         - name: prune
-          image: docker:29.10.1-cli
+          image: docker:29.10.2-cli
           command:
             - sh
             - -c
