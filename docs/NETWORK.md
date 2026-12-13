@@ -67,7 +67,7 @@ flowchart TB
         bahamut["bahamut<br/>worker · R9700 via OCuLink"]
     end
 
-    yojimbo["yojimbo<br/>out of the cluster (future NAS)"]
+    yojimbo["yojimbo<br/>out of the cluster, unused"]
 
     internet --- isp --- eth0
     eth3 ===|"tagged 3, 4, 5 · 2.5G"| p1

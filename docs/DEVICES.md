@@ -73,7 +73,7 @@ Node labels and taints:
 
 | Device | Hardware | Status |
 |--------|----------|--------|
-| yojimbo | Desktop, Pegatron mainboard, Intel i7-7700K 4C/8T, 16 GB (2 × 8 GB Micron), Samsung MZ7LN256 256 GB SATA, Realtek RTL8111/8168 1 GbE (`enp4s0`, MAC 10:05:01:43:06:f7), GeForce GTX 1070 | Was a GPU worker (2026-10-18 to 2026-12-02). Removed from `workload-prd` and Omni on 2026-12-13, with everything that ran only on it (llama-cpp-cuda, the ubuntu-test VM, Kube-OVN, Multus, the NVIDIA DRA driver, `longhorn-vms` / `longhorn-nvidia`). To become a NAS ([POWER.md](POWER.md)). Still cabled to switch port 5 |
+| yojimbo | Desktop, Pegatron mainboard, Intel i7-7700K 4C/8T, 16 GB (2 × 8 GB Micron), Samsung MZ7LN256 256 GB SATA, Realtek RTL8111/8168 1 GbE (`enp4s0`, MAC 10:05:01:43:06:f7), GeForce GTX 1070 | Was a GPU worker (2026-10-18 to 2026-12-02). Removed from `workload-prd` and Omni on 2026-12-13, with everything that ran only on it (llama-cpp-cuda, the ubuntu-test VM, Kube-OVN, Multus, the NVIDIA DRA driver, `longhorn-vms` / `longhorn-nvidia`). Unused and powered off; a NAS is planned for later ([POWER.md](POWER.md)), not started. Still cabled to switch port 5 |
 
 ## Addresses
 

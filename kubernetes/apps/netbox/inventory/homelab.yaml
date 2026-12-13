@@ -22,7 +22,7 @@ device_roles:
   - { name: K8s control plane, slug: k8s-control-plane, color: "2196f3" }
   - { name: K8s worker, slug: k8s-worker, color: "8bc34a" }
   - { name: Remote access, slug: remote-access, color: "ff5722" }
-  - { name: NAS, slug: nas, color: "009688" }
+  - { name: Spare, slug: spare, color: "9e9e9e" }
 
 platforms:
   - { name: Proxmox VE, slug: proxmox-ve }
@@ -203,13 +203,13 @@ devices:
 
   - name: yojimbo
     type: desktop-pegatron-i7-7700k
-    role: nas
+    role: spare
     status: offline
-    comments: "Intel i7-7700K 4C/8T, 16 GB, Samsung MZ7LN256 256 GB SATA. GPU worker of workload-prd until 2026-12-02, removed from the cluster and Omni on 2026-12-13. To become a NAS (docs/POWER.md)."
+    comments: "Intel i7-7700K 4C/8T, 16 GB, Samsung MZ7LN256 256 GB SATA. GPU worker of workload-prd until 2026-12-02, removed from the cluster and Omni on 2026-12-13. Unused for now; a NAS is planned (docs/POWER.md), not started."
     interfaces:
       - { name: enp4s0, type: 1000base-t, description: Realtek RTL8111/8168, mac: "10:05:01:43:06:f7" }
     inventory:
-      - { name: GeForce GTX 1070, manufacturer: NVIDIA, part_id: "0x1b81", description: "Pascal GP104 — unused; comes out when yojimbo becomes the NAS" }
+      - { name: GeForce GTX 1070, manufacturer: NVIDIA, part_id: "0x1b81", description: "Pascal GP104 — unused since yojimbo left the cluster" }
 
 cables:
   - [gateway/nic0, isp-router/lan]
