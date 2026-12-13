@@ -7,7 +7,7 @@ Terraform module that provisions the TrueNAS SCALE VM on the storage Proxmox nod
 - Proxmox installed and reachable at `10.0.3.2` (storage VLAN, `10.0.3.0/24`)
 - IOMMU enabled on the host (required for PCIe passthrough — see step 1)
 - PCIe storage controller address known (see step 1)
-- Devbox shell active
+- A toolbox shell (`./toolbox.sh` from the repo root)
 
 ## 1. Verify IOMMU and PCIe passthrough
 

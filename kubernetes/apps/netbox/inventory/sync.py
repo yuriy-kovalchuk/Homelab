@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Load homelab.yaml into NetBox. Safe to re-run: each object is looked up by
 its natural key and only created or updated when it differs. Nothing is ever
-deleted — remove objects from NetBox by hand.
+deleted — remove objects from NetBox by hand. A device's platform, cluster and
+primary IPv4 follow the YAML, so leaving one out clears it in NetBox.
 
 Usage:
-  NETBOX_URL=https://netbox.yuriykovalchuk.dev \
-  NETBOX_AUTH_HEADER="Bearer nbt_<key>.<token>" \
   python kubernetes/apps/netbox/inventory/sync.py [--dry-run]
+
+Auth: NETBOX_AUTH_HEADER, a v2 token header "Bearer nbt_<key>.<token>"; it is
+in .env, so running the script in ./toolbox.sh is enough. NETBOX_URL defaults
+to https://netbox.yuriykovalchuk.dev.
 
 Needs pynetbox and PyYAML.
 """
@@ -22,8 +25,11 @@ DRY = "--dry-run" in sys.argv
 data = yaml.safe_load((Path(__file__).parent / "homelab.yaml").read_text())
 
 nb = pynetbox.api(os.environ.get("NETBOX_URL", "https://netbox.yuriykovalchuk.dev"))
+
+if not os.environ.get("NETBOX_AUTH_HEADER"):
+    sys.exit("NETBOX_AUTH_HEADER is not set: run this in ./toolbox.sh (it loads .env)")
 # NetBox 4.7 v2 tokens use "Bearer nbt_…", which pynetbox's token argument doesn't build
-nb.http_session.headers["Authorization"] = os.environ["NETBOX_AUTH_HEADER"]
+nb.http_session.headers["Authorization"] = os.environ["NETBOX_AUTH_HEADER"].strip()
 
 stats = {"created": 0, "updated": 0, "unchanged": 0}
 
@@ -154,11 +160,9 @@ for d in data["devices"]:
     f = {"device_type": oid(dtypes[d["type"]]), "role": oid(roles[d["role"]]), "site": oid(site),
          "status": d.get("status", "active"), "description": d.get("description", ""),
          "comments": d.get("comments", ""), "tags": [oid(tags[t]) for t in d.get("tags", [])]}
-    if d.get("platform"):
-        f["platform"] = oid(platforms[d["platform"]])
-    cl = clusters.get(d.get("cluster")) or host_cluster.get(d["name"])
-    if cl:
-        f["cluster"] = oid(cl)
+    # Platform and cluster follow the YAML: absent means none (e.g. a node that left the cluster)
+    f["platform"] = oid(platforms[d["platform"]]) if d.get("platform") else None
+    f["cluster"] = oid(clusters.get(d.get("cluster")) or host_cluster.get(d["name"]))
     dev = ensure(nb.dcim.devices, {"name": d["name"]}, f, label=f"device {d['name']}")
     if dev is None:
         continue
@@ -181,8 +185,8 @@ for d in data["devices"]:
         for member in i.get("bridge_members", []):
             ensure(nb.dcim.interfaces, {"id": oid(ifaces[f"{d['name']}/{member}"])},
                    {"bridge": oid(ifaces[f"{d['name']}/{i['name']}"])}, label=f"{d['name']}/{member} → {i['name']}")
-    if primary is not None:
-        ensure(nb.dcim.devices, {"id": dev.id}, {"primary_ip4": primary.id}, label=f"device {d['name']} primary ip")
+    # No primary IP in the YAML clears it, so the old address can then be deleted by hand
+    ensure(nb.dcim.devices, {"id": dev.id}, {"primary_ip4": oid(primary)}, label=f"device {d['name']} primary ip")
     for item in d.get("inventory", []):
         ensure(nb.dcim.inventory_items, {"device_id": dev.id, "name": item["name"]},
                {"device": dev.id, "manufacturer": oid(mfr[item["manufacturer"]]), "part_id": item["part_id"],

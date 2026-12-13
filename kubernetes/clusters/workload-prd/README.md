@@ -18,8 +18,8 @@ Layers and components: [README.md](../../../README.md).
 | `terraform/vault/` | Writes every app secret into Vault (KV v2 mount `kubernetes`), one `.tf` per app |
 | `terraform/cloudflare/` | Cloudflare DNS records |
 
-Terraform runs inside `devbox shell`, which loads `.env` and provides
-`tf_init` / `tf_plan` / `tf_apply`. Kubeconfig path: `~/.kube/workload`
+Terraform runs in the toolbox (`./toolbox.sh` from the repo root), which loads
+`.env` and the S3 backend credentials; the commands below run in its shell. Kubeconfig path: `~/.kube/workload`
 (see the `terraform.tfvars` files).
 
 ## Bootstrap from scratch
@@ -63,7 +63,7 @@ Nodes stay `NotReady` until Cilium is installed.
 ### 3. Cilium
 
 ```bash
-cd kubernetes/clusters/workload-prd/terraform/cni && tf_init && tf_apply
+cd kubernetes/clusters/workload-prd/terraform/cni && terraform init && terraform apply
 ```
 
 ### 4. Vault secrets
@@ -72,13 +72,13 @@ Vault runs on TrueNAS. Write the app secrets (values come from `TF_VAR_*` in
 `.env`):
 
 ```bash
-cd kubernetes/clusters/workload-prd/terraform/vault && tf_init && tf_apply
+cd kubernetes/clusters/workload-prd/terraform/vault && terraform init && terraform apply
 ```
 
 ### 5. Flux
 
 ```bash
-cd kubernetes/clusters/workload-prd/terraform/fluxcd && tf_init && tf_apply
+cd kubernetes/clusters/workload-prd/terraform/fluxcd && terraform init && terraform apply
 kubectl --kubeconfig ~/.kube/workload apply -k kubernetes/clusters/workload-prd/flux-system/
 flux --kubeconfig ~/.kube/workload get kustomizations -w
 ```
@@ -96,7 +96,7 @@ Until then the `secrets` layer, and everything after it, waits.
 ### 7. Cloudflare DNS
 
 ```bash
-cd kubernetes/clusters/workload-prd/terraform/cloudflare && tf_init && tf_apply
+cd kubernetes/clusters/workload-prd/terraform/cloudflare && terraform init && terraform apply
 ```
 
 ### 8. Check

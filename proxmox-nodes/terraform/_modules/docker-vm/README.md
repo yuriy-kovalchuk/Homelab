@@ -4,7 +4,7 @@ Terraform module that provisions an Ubuntu 24.04 VM with Docker on the storage P
 
 ## Prerequisites
 
-- Devbox shell active
+- A toolbox shell (`./toolbox.sh` from the repo root)
 
 ## 1. Generate SSH key
 

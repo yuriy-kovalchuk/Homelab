@@ -1,6 +1,5 @@
 .DS_Store
 .env
-.devbox
 .venv
 .playground
 .fleet
@@ -96,3 +95,4 @@
 **/ansible/.ansible/
 **/ansible/roles/external/
 **/bootstrap/firewall/compose/.env
+__pycache__/

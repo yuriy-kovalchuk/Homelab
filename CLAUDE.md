@@ -8,12 +8,13 @@ This file holds the rules and pitfalls that are not obvious from the code.
 ## Ground rules
 
 - **Never commit or push.** The user commits. Leave changes in the working tree and list them.
+- **Tools come from `./toolbox.sh`** (Docker image from the root `Dockerfile`, versions pinned as `ARG`s; loads `.env`, the gitignored file with every credential). Add a missing CLI there instead of installing it on the host.
 - **Flux owns the cluster.** Anything in Git that is patched live gets reverted on the next sync. Fix it in Git; live patches are only a stopgap for objects outside Git or for an incident.
 - **Node names are lowercase** everywhere, including prose: valefor, ifrit, shiva, ixion, bahamut (Final Fantasy eidolons). Old names (controlplane-1/2/3, worker-1) are gone; don't reintroduce them.
 - **Goal of the cluster:** drains and upgrades with no data loss and no downtime. Prefer changes that keep that true (spread constraints, PDBs, replicas ≥ 2 for stateless services).
 - **Workers are not always on**, bahamut especially. Anything that must stay up runs on the control planes, and its Longhorn data stays on `system`-tagged nodes.
 - **The workers (bahamut) are for GPU workloads only** (taint `workload=gpu:NoSchedule`). forgejo-runner is the one deliberate exception: it runs on whichever worker is up, never on a control plane. forgejo-runner-talos (Talos stack builds) is pinned to bahamut and is the only object in `apps` whose `/spec/replicas` Flux ignores: park it with `kubectl scale`, never past 1 (shared RWO docker-lib volume; concurrency comes from `capacity` in its config secret).
-- `docs/` and `kubernetes/apps/netbox/inventory/homelab.yaml` must stay in sync: a new device, address, cable, VLAN or rule goes into DEVICES.md / NETWORK.md and homelab.yaml in the same change, then `kubernetes/apps/netbox/inventory/sync.py` (idempotent, never deletes; needs `pynetbox` + PyYAML; header in `.playground/netbox-auth-header`, a v2 token `Bearer nbt_<key>.<token>`: the 40-hex `api_token` in the `netbox-superuser` secret is v1 and rejected).
+- `docs/` and `kubernetes/apps/netbox/inventory/homelab.yaml` must stay in sync: a new device, address, cable, VLAN or rule goes into DEVICES.md / NETWORK.md and homelab.yaml in the same change, then `kubernetes/apps/netbox/inventory/sync.py` (idempotent, never deletes objects but clears a device's platform/cluster/primary IP that the YAML leaves out; run it in the toolbox; header `NETBOX_AUTH_HEADER` from `.env`, a v2 token `Bearer nbt_<key>.<token>`: the 40-hex `api_token` in the `netbox-superuser` secret is v1 and rejected).
 
 ## Kubernetes conventions
 
@@ -91,7 +92,7 @@ One broken CEL expression denies every workload that shares those policyRefs; gu
 
 ## OPNsense / Ansible
 
-- Run from `proxmox-nodes/ansible` with `-i inventories/prd/gateway`, the `OPNSENSE_*` variables from `.env` loaded, and a Python that has `httpx` (`-e ansible_python_interpreter=…`).
+- Run in the toolbox from `proxmox-nodes/ansible` with `-i inventories/prd/gateway` (the toolbox loads the `OPNSENSE_*` variables from `.env` and has `httpx` and the collections).
 - `oxlorg.opnsense` 26.x: modules default `reload` to false; set `reload: false` per task and reload once at the end. **Read live state back after every change.**
 - `dhcp_subnet` wipes DNS/NTP servers unless they are passed (it caused a trusted-network outage).
 - `haproxy_healthcheck` reports changed but never saves; create health checks through `oxlorg.opnsense.raw`.

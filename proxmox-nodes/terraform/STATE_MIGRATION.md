@@ -7,7 +7,7 @@ Modules managed by Terragrunt have their backend generated automatically — no 
 ## Prerequisites
 
 - RustFS running on docker-vm (deployed via `ansible/files/compose/rustfs/`)
-- Devbox shell active (auto-exports `AWS_*` vars from `.env`)
+- A toolbox shell (`./toolbox.sh` from the repo root; exports the `AWS_*` vars from `.env`)
 
 ## 1. Configure .env
 
@@ -19,7 +19,7 @@ export TF_VAR_s3_access_key="<access-key>"
 export TF_VAR_s3_secret_key="<secret-key>"
 ```
 
-The devbox shell re-exports these as `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` automatically, so every `terraform` and `terragrunt` command picks them up.
+The toolbox re-exports these as `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` automatically, so every `terraform` and `terragrunt` command picks them up.
 
 ## 2. Create the bucket
 
@@ -80,7 +80,7 @@ terraform {
 ```
 
 > Do not use variable interpolation in backend blocks — Terraform forbids it.
-> Credentials come from the environment variables exported by devbox.
+> Credentials come from the environment variables exported by the toolbox.
 
 Then migrate:
 ```bash

@@ -5,7 +5,7 @@ Terraform module that configures TrueNAS SCALE at `10.0.3.3` using the [bmanojlo
 ## Prerequisites
 
 - TrueNAS SCALE 25.10.1+ installed and reachable at `10.0.3.3`
-- Devbox shell active
+- A toolbox shell (`./toolbox.sh` from the repo root)
 
 ## 1. Create an API key
 

@@ -80,8 +80,8 @@ Homelab/
 │   └── ansible/              OPNsense configuration (VLANs, DHCP, firewall, DNS, BGP, HAProxy), the Tailscale VM, the Docker VM
 ├── netbox/                homelab.yaml (devices, cabling, VLANs, IPs, VMs) + sync.py that loads it into NetBox
 ├── docs/
-├── devbox.json               Pinned CLI tooling
-└── devbox_scripts/
+├── Dockerfile                Toolbox image: every CLI, pinned
+└── toolbox.sh                Runs a command (or a shell) in that image
 ```
 
 Components follow one shape: `component/base/` holds the workload (usually a
@@ -241,8 +241,14 @@ committed.
 
 ## Tooling
 
-`devbox shell` gives the pinned CLIs (kubectl, helm, talosctl, flux, cilium,
-hubble, terraform, terragrunt, aws) and loads `.env`.
+`./toolbox.sh` opens a shell in a Docker image with the pinned CLIs (kubectl,
+helm, flux, talosctl, omnictl, cilium, hubble, terraform, terragrunt, ansible,
+age, jq, pynetbox); `./toolbox.sh <command>` runs one command. The image is
+built on first use and rebuilt whenever the `Dockerfile` changes; bump a tool by
+editing its `ARG`. It runs as your user on the host network, starts in the
+current directory, mounts this repo, `~/.kube`, `~/.talos` and `~/.ssh`, and
+loads `.env` (gitignored, every credential), exporting the S3 backend
+credentials as `AWS_*` for Terraform and Terragrunt.
 
 | Task | Where |
 |------|-------|

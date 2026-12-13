@@ -5,7 +5,7 @@ Terraform module that provisions the OPNsense firewall/router VM on the gateway 
 ## Prerequisites
 
 - Proxmox installed with `vmbr0` connected to the home router
-- Devbox shell active (`devbox shell` from repo root)
+- A toolbox shell (`./toolbox.sh` from the repo root)
 - OPNsense ISO manually uploaded to Proxmox (see below)
 
 ## 1. Prepare the ISO

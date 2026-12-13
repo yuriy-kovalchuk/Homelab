@@ -1,0 +1,3 @@
+# Build context of the toolbox image: only what the Dockerfile copies
+*
+!proxmox-nodes/ansible/requirements.yml
