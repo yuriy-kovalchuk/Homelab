@@ -1,7 +1,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: radiance-models
+  # On the official TrueNAS CSI driver since 2026-12-18 (copied from the
+  # democratic-csi claim radiance-models).
+  name: radiance-storage
   namespace: llm-radiance
 spec:
   # TrueNAS, not longhorn-gpu: bahamut's Longhorn disk is fully scheduled
@@ -10,12 +12,12 @@ spec:
   # VRAM), so the network hop only costs load time.
   accessModes:
     - ReadWriteOnce
-  storageClassName: truenas-iscsi
+  storageClassName: truenas-csi-iscsi
   resources:
     requests:
       # qwen3.8-27b-iq4r-l-v4.rad (18.7 GB) + inkling-2-mini-iq4r-v4.rad
       # (15.5 GB) + qwen4-35b-a3b-iq4r-v4.rad (42.7 GB, the former Qwen4, kept
       # until deleted by hand) + qwen4-35b-a3b-iq6r-s-v4-df2.rad (48.9 GB) =
-      # 125.8 GB (117.1 GiB). Grown from 90Gi (truenas-iscsi allows expansion;
+      # 125.8 GB (117.1 GiB). Grown from 90Gi (the class allows expansion;
       # the filesystem grows at the next mount).
       storage: 140Gi

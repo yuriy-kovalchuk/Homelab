@@ -1,4 +1,4 @@
-# <url> <path under radiance-models> [<sha256>]
+# <url> <path under radiance-storage> [<sha256>]
 #
 # One .rad container holds everything the server needs: weights, tokenizer, chat
 # template, the vision tower and the DFlash2 drafter. Pinned revision + LFS SHA-256.

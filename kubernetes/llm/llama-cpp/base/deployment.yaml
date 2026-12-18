@@ -63,7 +63,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: llama-cpp-models-iscsi
+            claimName: llama-cpp-storage
         - name: config
           configMap:
             name: llama-cpp-models-preset

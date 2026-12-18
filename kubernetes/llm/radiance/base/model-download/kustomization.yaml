@@ -15,7 +15,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/template/spec/volumes/0/persistentVolumeClaim/claimName
-        value: radiance-models
+        value: radiance-storage
       # Non-root, unlike the other instances: radiance runs as uid 1000 and only
       # reads the volume, so nothing here needs root and the namespace needs no
       # Kyverno exception. fsGroup makes the fresh volume writable for 1000.

@@ -1,4 +1,4 @@
-# <url> <path under llama-cpp-models-iscsi> [<sha256>]
+# <url> <path under llama-cpp-storage> [<sha256>]
 #
 # The router lists every *.gguf in /models as a model (section name in
 # models-preset-configmap.yaml = file name without .gguf); a split GGUF goes in

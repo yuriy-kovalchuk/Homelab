@@ -95,7 +95,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: radiance-models
+            claimName: radiance-storage
         - name: config
           configMap:
             name: radiance-config
