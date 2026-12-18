@@ -1,0 +1,20 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: plugin-barman-cloud
+  namespace: cnpg-system
+spec:
+  # Barman Cloud plugin (v0.16.0): WAL archiving and base backups for the CNPG
+  # clusters, to RustFS (s3://cnpg-backups). The in-tree spec.backup is
+  # deprecated. The chart's self-signed Issuer and the two certificates secure
+  # the operator <-> plugin gRPC link (cert-manager, core layer). The sidecar
+  # it injects into each Postgres pod is restricted (non-root, read-only root,
+  # drop ALL, RuntimeDefault), so Kyverno admits it.
+  values:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi

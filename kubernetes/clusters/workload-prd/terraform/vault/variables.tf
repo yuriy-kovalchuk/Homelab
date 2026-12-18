@@ -70,13 +70,13 @@ variable "truenas_csi_api_key" {
 }
 
 variable "rustfs_access_key" {
-  description = "RustFS S3 access key (loki/mimir/tempo object storage)"
+  description = "RustFS S3 access key (loki/mimir/tempo object storage, CNPG backups)"
   type        = string
   sensitive   = true
 }
 
 variable "rustfs_secret_key" {
-  description = "RustFS S3 secret key (loki/mimir/tempo object storage)"
+  description = "RustFS S3 secret key (loki/mimir/tempo object storage, CNPG backups)"
   type        = string
   sensitive   = true
 }

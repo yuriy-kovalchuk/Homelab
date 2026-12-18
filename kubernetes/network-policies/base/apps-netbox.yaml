@@ -95,3 +95,21 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pg-cluster-netbox-backups-to-rustfs
+  namespace: netbox
+spec:
+  description: "Barman Cloud sidecar ships WAL and base backups to RustFS (s3.yuriykovalchuk.dev, Traefik on TrueNAS)"
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: pg-cluster-netbox
+  egress:
+    - toCIDR:
+        - 10.0.3.3/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

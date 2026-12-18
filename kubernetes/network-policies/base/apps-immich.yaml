@@ -134,3 +134,21 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pg-cluster-immich-backups-to-rustfs
+  namespace: immich
+spec:
+  description: "Barman Cloud sidecar ships WAL and base backups to RustFS (s3.yuriykovalchuk.dev, Traefik on TrueNAS)"
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: pg-cluster-immich
+  egress:
+    - toCIDR:
+        - 10.0.3.3/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

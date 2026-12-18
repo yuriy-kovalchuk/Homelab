@@ -7,6 +7,7 @@ resources:
   - ../../longhorn/overlays/workload-prd
   - ../../truenas-csi/overlays/workload-prd
   - ../../cloudnative-pg/overlays/workload-prd
+  - ../../cnpg-barman-cloud/overlays/workload-prd
   - ../../metrics-server/overlays/workload-prd
   - ../../gpu-dra-driver/overlays/workload-prd
   - ../../node-feature-discovery/overlays/workload-prd
