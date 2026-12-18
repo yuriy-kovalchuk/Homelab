@@ -78,8 +78,10 @@ spec:
 
     # Shared by the web pod, the worker and housekeeping, which can land on
     # different nodes, so it must be ReadWriteMany.
+    # On the official TrueNAS CSI driver since 2026-12-18 (recreated empty: the
+    # democratic-csi volume held no media).
     persistence:
       enabled: true
-      storageClass: truenas-nfs
+      storageClass: truenas-csi-nfs
       accessMode: ReadWriteMany
       size: 1Gi
