@@ -12,7 +12,7 @@ reservation changes; static leases are defined in
 | Device | Model | Notes |
 |--------|-------|-------|
 | Managed switch | UniFi USW-Flex-2.5G-8 | 8 × 2.5 GbE; managed from the UniFi controller |
-| Control-plane switch | MERCUSYS MS105GS-M2 | Unmanaged, 5 × 2.5 GbE; behind switch port 4 |
+| Control-plane switch | MERCUSYS MS105GS-M2 | Unmanaged, 5 × 2.5 GbE; behind switch port 4. Ports 2–5: valefor, ifrit, shiva, ixion |
 | Access point | TP-Link TL-WA1201 | AC1200 dual-band; one SSID on the trusted network. MAC b0:19:21:de:28:ee |
 
 ### Proxmox hosts
@@ -35,14 +35,14 @@ Harbor, RustFS (S3), Traefik, Dockhand.
 
 ### Kubernetes nodes (Talos, cluster `workload-prd`)
 
-All run Talos v1.14.4 with Kubernetes v1.37.1.
+All run Talos v1.14.6 with Kubernetes v1.37.2, managed through Omni.
 
 | Node | Role | Hardware | CPU | RAM | Disk | NIC |
 |------|------|----------|-----|-----|------|-----|
 | valefor | control plane | HP EliteDesk 800 G2 DM 65W | Intel i5-6400T, 4C/4T | 16 GB DDR4-2133 | Kingston SV300 120 GB SATA | Intel I219-LM 1 GbE (`eno1`) |
 | ifrit | control plane | HP ProDesk 600 G3 DM | Intel i5-6500T, 4C/4T | 32 GB DDR4-2133 | Essencore 256 GB SATA | Realtek RTL8125 2.5 GbE (`enp1s0`); onboard I219-LM unused |
 | shiva | control plane | HP EliteDesk 800 G3 DM 65W | Intel i5-6500, 4C/4T | 16 GB DDR4-2133 | MicroFrom 256 GB SATA | Intel I219-LM 1 GbE (`eno1`) |
-| ixion | worker | Beelink SER5 Max | AMD Ryzen 7 6800H, 8C/16T | 32 GB | **None** — the 128 GB OSC NVMe (SM2263XT) failed; replacement pending | `eno1` |
+| ixion | worker | Beelink SER5 Max | AMD Ryzen 7 6800H, 8C/16T | 32 GB | EDILOCA EN605 128 GB NVMe (replaced the failed OSC SM2263XT, 2026-12-18) | Realtek RTL8125 2.5 GbE (`eno1`) |
 | bahamut | worker | Minisforum AI series mini-PC (firmware vendor "Micro Computer (HK) Tech Limited") | AMD Ryzen 7 255, 8C/16T | 64 GB DDR5-5600 | Crucial P310 1 TB NVMe | Realtek RTL8125 2.5 GbE (`enp4s0`); MediaTek MT7925 WiFi unused |
 
 GPUs (claimed through Kubernetes DRA by PCI device ID):
@@ -68,6 +68,9 @@ Node labels and taints:
   tag `gpu`. Only GPU workloads (and forgejo-runner, which builds there)
   tolerate it. forgejo-runner-talos is pinned here and keeps its 200 Gi build
   cache on a strict-local `longhorn-gpu` volume.
+- ixion: plain worker, no taint and no Longhorn tag (its disk holds no
+  default-class replicas). Runs the whole `apps` layer, which never schedules
+  on a control plane; Immich also claims its 680M.
 
 ### Out of the cluster
 
@@ -107,7 +110,7 @@ DHCP pool.
 | 10.0.4.6 | ifrit | 00:e0:4c:68:10:09 | Control plane |
 | 10.0.4.7 | shiva | 10:62:e5:17:93:cf | Control plane |
 | 10.0.4.10 | Kubernetes API VIP | — | IP alias on OPNsense; HAProxy → control planes :6443 |
-| 10.0.4.11 | ixion | 78:55:36:03:b1:e0 | Worker; offline until its disk is replaced (moves to switch port 7) |
+| 10.0.4.11 | ixion | 78:55:36:03:b1:e0 | Worker. Static IP in its Talos config as well |
 | 10.0.4.12 | bahamut | 38:05:25:32:8e:dc | Worker; not always powered on. Static IP in its Talos config as well |
 | 10.0.4.50 | `internal` Gateway | — | Cilium Gateway for every HTTPS hostname |
 | 10.0.4.52 | `steamos-streaming` | — | SSH (TCP 22) and game streaming to the SteamOS VM on bahamut: Sunshine (TCP 47984/47989/47990/48010, UDP 47998–48000) and Steam Remote Play (TCP 27036–27037, UDP 27031–27036); trusted VLAN and Tailscale only |

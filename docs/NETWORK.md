@@ -45,7 +45,6 @@ flowchart TB
         p4["4 Talos PRD"]
         p5["5 Talos PRD workers"]
         p6["6 Talos PRD workers"]
-        p7["7 Talos PRD workers<br/>(planned for ixion)"]
         p9["9 Management"]
     end
 
@@ -78,9 +77,9 @@ flowchart TB
     mercusys --- valefor
     mercusys --- ifrit
     mercusys --- shiva
+    mercusys --- ixion
     p5 --- yojimbo
     p6 --- bahamut
-    p7 -.- ixion
 
     remote -.->|"WireGuard, outbound only"| tsctl
     ts -.->|"outbound only, no port forward"| tsctl
@@ -140,18 +139,18 @@ network (7, 8 or 10).
 | 1 | Trunk | gateway Proxmox `eth3` → OPNsense vtnet1 | 2.5 GbE | None | Storage (3), Talos PRD (4), Trusted (5) |
 | 2 | Storage | storage Proxmox host (TrueNAS VM behind it) | 2.5 GbE | Storage (3) | Block All |
 | 3 | Trusted | TP-Link TL-WA1201 access point | 1 GbE | Trusted (5) | Block All |
-| 4 | Talos PRD | MERCUSYS MS105GS → valefor, ifrit, shiva | 2.5 GbE | Talos PRD (4) | Block All |
+| 4 | Talos PRD | MERCUSYS MS105GS → valefor, ifrit, shiva, ixion | 2.5 GbE | Talos PRD (4) | Block All |
 | 5 | Talos PRD workers | yojimbo (out of the cluster since 2026-12-13, powered off) | 1 GbE | Talos PRD (4) | Block All |
 | 6 | Talos PRD workers | bahamut | 2.5 GbE | Talos PRD (4) | Block All |
-| 7 | Port 7 | ixion when it is back (offline); still to be set to Talos PRD (4) in UniFi | — | Default | — |
+| 7 | Port 7 | — | — | Default | — |
 | 8 | Port 8 | — | — | Default | — |
 | 9 | Management | admin PC | — | Trusted (5) | Block All |
 | 10 | Port 10 (SFP) | — | — | Default | — |
 
-Ports 8 and 10 (and 7 until ixion moves there) are untouched factory defaults: untagged `Default`
+Ports 7, 8 and 10 are untouched factory defaults: untagged `Default`
 network, which OPNsense does not serve. The AP does no VLAN tagging; its
 single SSID is the trusted network. valefor and shiva have 1 GbE NICs, so
-only ifrit runs at 2.5 GbE behind the MERCUSYS switch. VLAN 6 is not on the
+only ifrit and ixion run at 2.5 GbE behind the MERCUSYS switch (port 5). VLAN 6 is not on the
 trunk: it never leaves the gateway host.
 
 ## Firewall

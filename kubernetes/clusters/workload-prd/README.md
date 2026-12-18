@@ -1,8 +1,8 @@
 # Cluster `workload-prd`
 
 Bare-metal Talos Linux cluster on the k8s-workload VLAN. Three control planes
-(valefor, ifrit, shiva) and two workers that are not always on (ixion,
-bahamut). After bootstrap, Flux manages everything from this repo.
+(valefor, ifrit, shiva) and two workers: ixion, which runs the `apps` layer,
+and bahamut (GPU/LLM only, not always on). After bootstrap, Flux manages everything from this repo.
 
 Hardware, IPs and MACs: [docs/DEVICES.md](../../../docs/DEVICES.md).
 Network, API VIP and BGP: [docs/NETWORK.md](../../../docs/NETWORK.md).

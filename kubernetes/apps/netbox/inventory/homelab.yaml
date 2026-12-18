@@ -28,6 +28,7 @@ platforms:
   - { name: Proxmox VE, slug: proxmox-ve }
   - { name: Talos Linux v1.14.2, slug: talos-1-14-2 }
   - { name: Talos Linux v1.14.4, slug: talos-1-14-4 }
+  - { name: Talos Linux v1.14.6, slug: talos-1-14-6 }
   - { name: OPNsense, slug: opnsense }
   - { name: TrueNAS SCALE, slug: truenas-scale }
   - { name: Ubuntu 24.04, slug: ubuntu-24-04 }
@@ -103,13 +104,13 @@ devices:
   - name: ms105gs
     type: ms105gs-m2
     role: switch
-    description: Unmanaged 2.5G switch for the control planes, behind usw-flex Port 4
+    description: Unmanaged 2.5G switch for the control planes and ixion, behind usw-flex Port 4
     interfaces:
       - { name: Port 1, type: 2.5gbase-t }
       - { name: Port 2, type: 2.5gbase-t }
       - { name: Port 3, type: 2.5gbase-t }
       - { name: Port 4, type: 2.5gbase-t }
-      - { name: Port 5, type: 2.5gbase-t, enabled: false }
+      - { name: Port 5, type: 2.5gbase-t }
 
   - name: tl-wa1201
     type: tl-wa1201
@@ -147,7 +148,7 @@ devices:
   - name: valefor
     type: hp-elitedesk-800-g2-dm
     role: k8s-control-plane
-    platform: talos-1-14-4
+    platform: talos-1-14-6
     cluster: workload-prd
     tags: [talos, longhorn-system]
     comments: "Intel i5-6400T 4C/4T, 16 GB DDR4-2133, Kingston SV300 120 GB SATA. Schematic 613e1592…"
@@ -157,7 +158,7 @@ devices:
   - name: ifrit
     type: hp-prodesk-600-g3-dm
     role: k8s-control-plane
-    platform: talos-1-14-4
+    platform: talos-1-14-6
     cluster: workload-prd
     tags: [talos, longhorn-system]
     comments: "Intel i5-6500T 4C/4T, 32 GB DDR4-2133, Essencore 256 GB SATA. Schematic 613e1592…"
@@ -168,7 +169,7 @@ devices:
   - name: shiva
     type: hp-elitedesk-800-g3-dm
     role: k8s-control-plane
-    platform: talos-1-14-4
+    platform: talos-1-14-6
     cluster: workload-prd
     tags: [talos, longhorn-system]
     comments: "Intel i5-6500 4C/4T, 16 GB DDR4-2133, MicroFrom 256 GB SATA. Schematic 613e1592…"
@@ -178,20 +179,19 @@ devices:
   - name: ixion
     type: beelink-ser5-max
     role: k8s-worker
-    platform: talos-1-14-4
+    platform: talos-1-14-6
     cluster: workload-prd
-    status: offline
     tags: [talos, not-always-on]
-    comments: "AMD Ryzen 7 6800H 8C/16T, 32 GB. No disk: the 128 GB OSC NVMe (SM2263XT) failed, replacement pending. Schematic 65cf8364…"
+    comments: "AMD Ryzen 7 6800H 8C/16T, 32 GB, EDILOCA EN605 128 GB NVMe (replaced the failed OSC SM2263XT on 2026-12-18). Plain worker: no taint, no Longhorn tag. Schematic 65cf8364…"
     interfaces:
-      - { name: eno1, type: other, mac: "78:55:36:03:b1:e0", ips: [10.0.4.11/24], primary: true }
+      - { name: eno1, type: 2.5gbase-t, description: Realtek RTL8125, mac: "78:55:36:03:b1:e0", ips: [10.0.4.11/24], primary: true }
     inventory:
       - { name: Radeon 680M, manufacturer: AMD, part_id: "0x1681", description: "iGPU, Rembrandt gfx1035 — Immich via DRA" }
 
   - name: bahamut
     type: minisforum-ai-r7-255
     role: k8s-worker
-    platform: talos-1-14-4
+    platform: talos-1-14-6
     cluster: workload-prd
     tags: [talos, not-always-on, longhorn-gpu, gpu-only]
     comments: "AMD Ryzen 7 255 8C/16T, 64 GB DDR5-5600, Crucial P310 1 TB NVMe. Label ai-node=oculink. Schematic 65cf8364…"
@@ -220,13 +220,14 @@ cables:
   - [valefor/eno1, ms105gs/Port 2]
   - [ifrit/enp1s0, ms105gs/Port 3]
   - [shiva/eno1, ms105gs/Port 4]
+  - [ixion/eno1, ms105gs/Port 5]
   - [yojimbo/enp4s0, usw-flex/Port 5]
   - [bahamut/enp4s0, usw-flex/Port 6]
 
 clusters:
   - { name: gateway, type: Proxmox VE, device: gateway }
   - { name: storage, type: Proxmox VE, device: storage }
-  - { name: workload-prd, type: Kubernetes, description: "Talos v1.14.4 (Omni), Kubernetes v1.37.1, Cilium 1.20.3, Flux" }
+  - { name: workload-prd, type: Kubernetes, description: "Talos v1.14.6 (Omni), Kubernetes v1.37.2, Cilium 1.20.6, Flux 2.10.2" }
 
 virtual_machines:
   - name: opnsense
