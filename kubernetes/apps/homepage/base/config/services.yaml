@@ -206,7 +206,7 @@
         href: https://httpbin.yuriykovalchuk.dev
         description: HTTP request testing
         namespace: httpbin
-        app: httpbingo
+        app: httpbin
     - Whoami:
         icon: mdi-account-question
         href: https://whoami.yuriykovalchuk.dev

@@ -3,9 +3,3 @@ kind: Kustomization
 resources:
   - ../../base
   - http-route.yaml
-patches:
-  - path: helm-release-patch.yaml
-    target:
-      kind: HelmRelease
-      name: httpbin
-      namespace: httpbin
