@@ -5,8 +5,6 @@ resources:
   - ../../cluster-issuer/overlays/workload-prd
   - ../../bgp/overlays/workload-prd
   - ../../longhorn/overlays/workload-prd
-  - ../../democratic-csi-nfs/overlays/workload-prd
-  - ../../democratic-csi-iscsi/overlays/workload-prd
   - ../../truenas-csi/overlays/workload-prd
   - ../../cloudnative-pg/overlays/workload-prd
   - ../../metrics-server/overlays/workload-prd
