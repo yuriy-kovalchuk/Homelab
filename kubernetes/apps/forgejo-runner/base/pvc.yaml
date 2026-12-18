@@ -1,12 +1,15 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: forgejo-runner-docker-lib
+  # Docker's data root for the dind sidecar: only a build cache, so it moved to
+  # the official TrueNAS CSI driver (2026-12-18) as a new, empty claim instead
+  # of being copied. The old democratic-csi claim was forgejo-runner-docker-lib.
+  name: forgejo-runner-docker-cache
   namespace: forgejo-runner
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: truenas-iscsi
+  storageClassName: truenas-csi-iscsi
   resources:
     requests:
       # The Strata ROCm image (git.yuriykovalchuk.dev/yuriy/Strata) builds on a
