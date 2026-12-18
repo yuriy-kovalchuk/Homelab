@@ -1,0 +1,29 @@
+# Test setup on longhorn-1r (single replica on the control planes' disks). The
+# music library moves to a TrueNAS share once it is more than a test.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: navidrome-data
+  namespace: navidrome
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 2Gi
+---
+# Music, mounted at /music. Fill it with
+# `kubectl -n navidrome cp <dir> <pod>:/music/`.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: navidrome-music
+  namespace: navidrome
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 30Gi

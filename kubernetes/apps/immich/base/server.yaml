@@ -38,6 +38,14 @@ spec:
       containers:
         - name: immich-server
           image: ghcr.io/immich-app/immich-server:release
+          # Software transcoding (no GPU). Runs as root: Immich writes to its NFS
+          # volumes as uid 0 and changing it would change file ownership there.
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: DB_HOSTNAME
               value: pg-cluster-immich-rw

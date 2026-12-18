@@ -43,7 +43,7 @@ flowchart LR
   being off is kept on them only (node tag `system`).
 - **Workers.** **ixion** runs the whole `apps` layer (never scheduled on a
   control plane), plus Policy Reporter; Kyverno's background controllers,
-  Trivy and open-webui prefer it. Its Radeon 680M serves Immich. **bahamut** is switched
+  Trivy and open-webui prefer it. Its Radeon 680M serves Jellyfin. **bahamut** is switched
   off at times; it carries an AMD Radeon AI PRO R9700 over OCuLink plus a
   Radeon 780M, runs the local LLM stack and is tainted
   `workload=gpu:NoSchedule`.
@@ -200,7 +200,9 @@ ingesters are spread one per node; Loki's are not yet. Tempo runs as one pod
 
 | App | Purpose |
 |-----|---------|
-| immich | Photos; Radeon 680M on ixion via a shared DRA claim; CNPG Postgres |
+| immich | Photos; machine learning and video transcoding on CPU; CNPG Postgres |
+| jellyfin | Films and series; VAAPI transcoding on ixion's Radeon 680M (DRA claim). Test setup on `longhorn-1r` |
+| navidrome | Music streaming (Subsonic API). Test setup on `longhorn-1r` |
 | opencloud | File cloud |
 | forgejo + forgejo-runner | Git server (CNPG Postgres) and Actions runners: `forgejo-runner` (builds on any worker) and `forgejo-runner-talos` (label `talos-build`, Talos stack source builds, bahamut only, 200 Gi `longhorn-gpu` volume) |
 | homepage | Dashboard |

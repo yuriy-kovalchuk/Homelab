@@ -1,0 +1,43 @@
+# Jellyfin: reachable only through the gateway; egress only to the metadata
+# and plugin services it uses, by name. No LAN, no kube-apiserver, no
+# general internet. DNS, probes and scraping come from cluster-wide/.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+spec:
+  description: "Jellyfin: gateway ingress on 8096, metadata/plugin egress by FQDN"
+  endpointSelector:
+    matchLabels:
+      app: jellyfin
+  ingress:
+    # Only the Gateway's Envoy (reserved:ingress), not every pod in the cluster.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
+  egress:
+    - toFQDNs:
+        # Films and series: TMDb (API + images) and OMDb.
+        - matchName: "api.themoviedb.org"
+        - matchName: "image.tmdb.org"
+        - matchName: "www.omdbapi.com"
+        # Music: MusicBrainz, Cover Art Archive (redirects to archive.org),
+        # TheAudioDB.
+        - matchName: "musicbrainz.org"
+        - matchName: "coverartarchive.org"
+        - matchPattern: "*.archive.org"
+        - matchName: "www.theaudiodb.com"
+        # Artwork plugin (fanart.tv) and subtitles plugin (OpenSubtitles).
+        - matchName: "webservice.fanart.tv"
+        - matchName: "assets.fanart.tv"
+        - matchName: "api.opensubtitles.com"
+        # Plugin catalogue and downloads.
+        - matchName: "repo.jellyfin.org"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

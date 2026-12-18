@@ -1,0 +1,44 @@
+# Test setup: everything on longhorn-1r (single replica on the control planes'
+# disks). The media library moves to a TrueNAS share once it is more than a
+# test; config and cache can stay on Longhorn.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-config
+  namespace: jellyfin
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 5Gi
+---
+# Transcodes, image cache, trickplay. Disposable.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-cache
+  namespace: jellyfin
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 10Gi
+---
+# Films and series, mounted at /media. Fill it with
+# `kubectl -n jellyfin cp <dir> <pod>:/media/movies/`.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-media
+  namespace: jellyfin
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 50Gi

@@ -385,6 +385,36 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: "opencloud"
+    - name: https-jellyfin
+      port: 443
+      protocol: HTTPS
+      hostname: "jellyfin.yuriykovalchuk.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: jellyfin-gw-tls
+            kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: "jellyfin"
+    - name: https-navidrome
+      port: 443
+      protocol: HTTPS
+      hostname: "navidrome.yuriykovalchuk.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: navidrome-gw-tls
+            kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: "navidrome"
     - name: https-talos-monitoring
       port: 443
       protocol: HTTPS

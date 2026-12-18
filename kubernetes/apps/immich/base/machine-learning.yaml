@@ -38,6 +38,15 @@ spec:
       containers:
         - name: immich-machine-learning
           image: ghcr.io/immich-app/immich-machine-learning:release
+          # CPU inference (ONNX Runtime CPU provider). Runs as root: Immich
+          # writes to its NFS volumes as uid 0 and changing it would change file
+          # ownership there.
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 3003

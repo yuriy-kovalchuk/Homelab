@@ -15,6 +15,8 @@ resources:
   - apps-whoami.yaml
   - apps-yk-portfolio.yaml
   - apps-yk-update-checker.yaml
+  - apps-jellyfin.yaml
+  - apps-navidrome.yaml
   - llm-radiance.yaml
   - llm-strata.yaml
   - core-cert-manager.yaml

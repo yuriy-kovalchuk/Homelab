@@ -1,0 +1,37 @@
+# Navidrome: reachable only through the gateway; egress only to the artist
+# info/image agents, by name. No LAN, no kube-apiserver, no general internet.
+# DNS, probes and scraping come from cluster-wide/.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: navidrome
+  namespace: navidrome
+spec:
+  description: "Navidrome: gateway ingress on 4533, artist-info egress by FQDN"
+  endpointSelector:
+    matchLabels:
+      app: navidrome
+  ingress:
+    # Only the Gateway's Envoy (reserved:ingress), not every pod in the cluster.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "4533"
+              protocol: TCP
+  egress:
+    - toFQDNs:
+        # Deezer agent: artist images.
+        - matchName: "api.deezer.com"
+        - matchPattern: "*.dzcdn.net"
+        # Last.fm agent: biographies, similar artists, images.
+        - matchName: "ws.audioscrobbler.com"
+        - matchName: "lastfm.freetls.fastly.net"
+        # ListenBrainz agent and Cover Art Archive.
+        - matchName: "api.listenbrainz.org"
+        - matchName: "coverartarchive.org"
+        - matchPattern: "*.archive.org"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
