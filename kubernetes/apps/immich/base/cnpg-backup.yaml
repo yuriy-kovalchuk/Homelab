@@ -1,0 +1,52 @@
+# Backups of pg-cluster-immich with the Barman Cloud plugin: continuous WAL
+# archiving plus a daily base backup to s3://cnpg-backups/pg-cluster-immich on
+# RustFS (TrueNAS), kept 14 days (point-in-time recovery inside that window).
+# Credentials: ExternalSecret cnpg-backup-s3 (Vault kubernetes/cnpg/s3).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: rustfs
+  namespace: immich
+spec:
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://cnpg-backups/
+    endpointURL: https://s3.yuriykovalchuk.dev
+    # No bucket-name DNS records exist for virtual-hosted style.
+    s3AddressingStyle: path
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-s3
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: zstd
+      maxParallel: 2
+    data:
+      compression: zstd
+      jobs: 2
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 512Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: pg-cluster-immich-daily
+  namespace: immich
+spec:
+  # Seconds first; UTC. Staggered 15 minutes apart across the four clusters.
+  schedule: "0 15 1 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: pg-cluster-immich
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - pvc.yaml
   - cnpg-cluster.yaml
+  - cnpg-backup.yaml
   - valkey.yaml
   - server.yaml
   - machine-learning.yaml

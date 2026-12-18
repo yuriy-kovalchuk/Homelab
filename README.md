@@ -58,7 +58,7 @@ kubernetes/
 ├── core/                Gateway API and prometheus-operator CRDs, cert-manager, external-secrets, Kyverno
 ├── policies/            Kyverno PolicyExceptions and mutating/generating policies
 ├── secrets/             ClusterSecretStore and every ExternalSecret
-├── platform/infra/      Gateway, BGP, storage drivers, CNPG, GPU DRA driver, metrics-server
+├── platform/infra/      Gateway, BGP, storage drivers, CNPG + backup plugin, GPU DRA driver, metrics-server
 ├── platform/ops/        Trivy, VPA/Goldilocks, Policy Reporter, cloudflared, Hubble UI, DNS manager, cleanup jobs
 ├── observability/       Mimir, Loki, Tempo, Alloy, Grafana, Alertmanager (+ alerting-rules/)
 ├── apps/                User-facing apps; NetBox inventory in apps/netbox/inventory/
@@ -110,7 +110,7 @@ Versions are pinned in each HelmRelease and manifest.
 | Layer | Components |
 |---|---|
 | core | Gateway API CRDs, prometheus-operator CRDs, cert-manager (Let's Encrypt via Cloudflare DNS-01), external-secrets (Vault), Kyverno + kyverno-policies |
-| platform-infra | Cilium Gateway `internal` (one HTTPS listener per hostname), `letsencrypt-dns` issuer, BGP + LoadBalancer pool, Longhorn, truenas-csi (official TrueNAS driver), CloudNativePG, metrics-server, node-feature-discovery, AMD GPU DRA driver (`gpu.amd.com`) |
+| platform-infra | Cilium Gateway `internal` (one HTTPS listener per hostname), `letsencrypt-dns` issuer, BGP + LoadBalancer pool, Longhorn, truenas-csi (official TrueNAS driver), CloudNativePG with the Barman Cloud backup plugin (WAL + daily base backups to RustFS, 14 days), metrics-server, node-feature-discovery, AMD GPU DRA driver (`gpu.amd.com`) |
 | platform-ops | Trivy operator + PolicyReport adapter, Policy Reporter, VPA + Goldilocks, cloudflared, yk-dns-manager (internal DNS in OPNsense), Hubble UI, Envoy stats, Flux UI, Longhorn maintenance, clean-pods |
 | observability | Mimir, Loki, Tempo (single binary), Alloy (k8s-monitoring), Grafana, Alertmanager (Slack), talos-monitoring. Data in RustFS; Mimir ingesters one per node |
 | hypervisor | KubeVirt + CDI (workers only) |

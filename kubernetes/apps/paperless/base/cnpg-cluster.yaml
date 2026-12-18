@@ -30,3 +30,10 @@ spec:
       memory: 256Mi
     limits:
       memory: 512Mi
+  # WAL archiving and base backups through the Barman Cloud plugin
+  # (ObjectStore "rustfs" in cnpg-backup.yaml).
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: rustfs

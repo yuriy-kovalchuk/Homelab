@@ -56,7 +56,7 @@ One broken CEL expression denies every workload sharing those policyRefs; guard 
 - API access: separate egress rules for `kube-apiserver` and for `host`/`remote-node`, each with **both 6443 and 443** (pods use `10.96.0.1:443`).
 - DNS, health probes, Flux and Alloy scraping are allowed cluster-wide (`network-policies/base/cluster-wide/`); don't repeat them. The DNS rule enables Cilium's DNS proxy, so `toFQDNs` egress works (Grafana, Alertmanager, Jellyfin, Navidrome use it).
 - Gateway ingress: `fromEntities: [cluster, ingress]`; `ingress` alone admits only the gateway's Envoy (Jellyfin, Navidrome).
-- CNPG operator access is covered by `platform-cloudnative-pg.yaml`.
+- CNPG operator access, and operator <-> Barman Cloud plugin (gRPC 9090), are covered by `platform-cloudnative-pg.yaml`.
 
 **Exposing an app.** Add a listener `https-{app}` for `{app}.yuriykovalchuk.dev` to `kubernetes/platform/infra/gateway/overlays/workload-prd/gateway-patch.yaml` (cert secret `{app}-gw-tls`, `allowedRoutes` limited to the app's namespace), then an HTTPRoute with `parentRefs: internal / kube-system / sectionName: https-{app}`. cert-manager issues the certificate (Gateway annotation, `letsencrypt-dns`, Cloudflare DNS-01) and yk-dns-manager creates the internal DNS record.
 
@@ -81,7 +81,7 @@ One broken CEL expression denies every workload sharing those policyRefs; guard 
 - Stale Longhorn node CRs can be deleted only after `spec.allowScheduling: false`; disk edits are refused once the Kubernetes node is gone.
 - **TrueNAS** (pool `tank`: one Crucial P310 QLC NVMe, no redundancy) must keep its static IP: truenas-csi and Vault depend on it. Classes `truenas-csi-iscsi` / `truenas-csi-nfs` (official driver, datasets `tank/kubernetes/truenas-csi/{iscsi,nfs}`; democratic-csi was removed on 2026-12-18). Quotas (`truenas-setup`): 650 GB on `tank/kubernetes`, 450 GB iSCSI, 200 GB NFS; zvols are thin, so their sizes add up to more than the quota and a full quota means write errors. Volumes only read at load (model files) belong there, not on Longhorn. A bulk copy saturates the disk and slows every TrueNAS-backed app.
 - **Changing a volume's class** needs a new claim (a PVC's class and a volumeClaimTemplate are immutable): scale the app down, copy with rsync as the files' owner (`-aHX`, with `-x security.*` as root: the NFS shares reject SELinux labels; OpenCloud keeps metadata in xattrs), verify with a checksum dry run, then switch the claim. CNPG: change `spec.storage.storageClass`, then replace instances one at a time (replica, switchover via `status.targetPrimary`, old primary).
-- **The CNPG clusters have no backups.** Take a `pg_dumpall` before risky database work.
+- **CNPG backups** go through the Barman Cloud plugin (`platform/infra/cnpg-barman-cloud`, in `cnpg-system`, pinned to the control planes with the operator: the operator calls it to build every Postgres pod). Each cluster lists the plugin as WAL archiver; each app's `cnpg-backup.yaml` holds ObjectStore `rustfs` (`s3://cnpg-backups/<cluster>`, path style, zstd, 14 days) and a daily ScheduledBackup (01:00–01:45 UTC). Credentials: ExternalSecret `cnpg-backup-s3` from Vault `cnpg/s3` (the RustFS root keys, as for Loki/Mimir/Tempo). RustFS lives on the same TrueNAS disk as the databases, so this covers mistakes and point-in-time recovery, not a disk failure. A new cluster needs the plugin block, its own `cnpg-backup.yaml`, the ExternalSecret and a `pg-cluster-<app>-backups-to-rustfs` egress policy.
 
 ## Talos (via Omni)
 

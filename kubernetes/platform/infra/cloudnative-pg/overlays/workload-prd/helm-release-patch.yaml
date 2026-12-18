@@ -5,6 +5,15 @@ metadata:
   namespace: cnpg-system
 spec:
   values:
+    # Cluster plumbing: pods of every Postgres cluster are created, failed
+    # over and backed up through the operator, so it stays off the workers.
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: Exists
     resources:
       limits:
         cpu: 100m
