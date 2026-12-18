@@ -75,4 +75,4 @@ spec:
       volumes:
         - name: uploads
           persistentVolumeClaim:
-            claimName: immich-uploads
+            claimName: immich-library

@@ -59,4 +59,4 @@ spec:
       volumes:
         - name: model-cache
           persistentVolumeClaim:
-            claimName: immich-ml-cache
+            claimName: immich-ml-models
