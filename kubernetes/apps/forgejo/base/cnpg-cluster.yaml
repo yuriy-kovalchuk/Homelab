@@ -7,6 +7,9 @@ spec:
   # 2 so drains do not block: the operator switches the primary over to the
   # other instance instead of a single-instance PDB stopping the eviction.
   instances: 2
+  # Pinned: without it CNPG's webhook records the operator's default image at
+  # creation and the cluster never moves past it (this one sat on 18.4).
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:aa612272d7842711011a266d763111ff0ada3a61b7c040d1e6905654fdd5b0f5
   bootstrap:
     initdb:
       database: forgejo
