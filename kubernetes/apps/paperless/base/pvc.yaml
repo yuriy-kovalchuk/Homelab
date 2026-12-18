@@ -4,12 +4,14 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: paperless-data
+  # On the official TrueNAS CSI driver since 2026-12-18 (copied from the
+  # democratic-csi claim paperless-data).
+  name: paperless-storage
   namespace: paperless
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: truenas-iscsi
+  storageClassName: truenas-csi-iscsi
   resources:
     requests:
       storage: 50Gi

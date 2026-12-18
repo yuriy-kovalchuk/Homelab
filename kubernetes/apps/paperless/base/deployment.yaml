@@ -143,4 +143,4 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: paperless-data
+            claimName: paperless-storage
