@@ -52,8 +52,10 @@ spec:
             memory: 1Gi
       storageSize: "5Gi"
       # Vulnerability DB cache, re-downloaded when missing: on TrueNAS so it
-      # takes no Longhorn replica writes or control-plane disk.
-      storageClassName: "truenas-iscsi"
+      # takes no Longhorn replica writes or control-plane disk. Official TrueNAS
+      # CSI driver since 2026-12-18 (StatefulSet and claim recreated: the class
+      # in a volumeClaimTemplate cannot change).
+      storageClassName: "truenas-csi-iscsi"
       slow: false
       timeout: "3h"
       ignoreUnfixed: true
