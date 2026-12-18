@@ -8,7 +8,7 @@ they belong to.
 
 | | |
 |---|---|
-| Kubernetes | Talos v1.14.6, Kubernetes v1.37.2, Cilium 1.20.3, Flux 2.9.4 |
+| Kubernetes | Talos v1.14.6, Kubernetes v1.37.2, Cilium 1.20.6, Flux 2.10.2 |
 | Nodes | 3 control planes (valefor, ifrit, shiva) + 2 workers (ixion, bahamut) |
 | Network | OPNsense: VLANs 3 storage / 4 k8s-workload / 5 trusted / 6 remote-access, BGP to Cilium, HAProxy API VIP |
 | Remote access | Tailscale subnet router VM on VLAN 6 (no port forwards), tailnet managed by Terraform |

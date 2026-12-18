@@ -6,13 +6,12 @@ k8sServicePort: 7445
 ipam:
   mode: kubernetes
 
-# Set to false for Multus, which wrote 00-multus.conf next to Cilium's
-# 05-cilium.conflist (an exclusive Cilium renames every other config in
-# /etc/cni/net.d to *.cilium_bak). Multus ran only on yojimbo and was removed
-# with it, so this can go back to true on the next planned Cilium change.
-# Re-adding Multus needs it false before the DaemonSet lands.
+# Exclusive: Cilium moves any other config in /etc/cni/net.d aside
+# (*.cilium_bak). Multus needs false (it writes 00-multus.conf and delegates to
+# 05-cilium.conflist); it left with yojimbo, so this went back to true with
+# Cilium 1.20.6 (2026-12-18). Re-adding Multus needs false before its DaemonSet.
 cni:
-  exclusive: false
+  exclusive: true
 
 # Every node is on the same L2 (VLAN 4), so pod traffic goes straight to the
 # other node's address instead of a VXLAN tunnel (no 50-byte header, full MTU).
@@ -108,7 +107,6 @@ hubble:
       - "drop:sourceContext=namespace|reserved-identity;destinationContext=namespace|reserved-identity;labelsContext=source_namespace,destination_namespace"
       - "tcp:sourceContext=namespace|reserved-identity;destinationContext=namespace|reserved-identity;labelsContext=source_namespace,destination_namespace"
       - "flow:sourceContext=namespace|reserved-identity;destinationContext=namespace|reserved-identity;labelsContext=source_namespace,destination_namespace"
-      - port-distribution
       - "icmp:sourceContext=namespace|reserved-identity;destinationContext=namespace|reserved-identity;labelsContext=source_namespace,destination_namespace"
       # No exemplars: Mimir keeps none (max_global_exemplars_per_user is 0).
       - "httpV2:labelsContext=source_namespace,source_app,destination_namespace,destination_app,traffic_direction"
