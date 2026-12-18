@@ -7,7 +7,12 @@ spec:
   # 2 so drains do not block: the operator switches the primary over to the
   # other instance instead of a single-instance PDB stopping the eviction.
   instances: 2
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:17.5-0.4.3
+  # Postgres 17 + VectorChord. Immich 4.0 accepts vchord >=0.3 <2. vchord is
+  # not a trusted extension and the immich role is not a superuser, so after
+  # an image change that bumps vchord, run as postgres on the primary:
+  #   ALTER EXTENSION vector UPDATE; ALTER EXTENSION vchord UPDATE;
+  #   REINDEX INDEX clip_index; REINDEX INDEX face_index;
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:17.11-1.1.1@sha256:bb7eb8442f76b1e74911f28585019a77022911f8cfa2ddcfb166ea6af85abd09
   postgresql:
     shared_preload_libraries:
       - "vchord.so"
