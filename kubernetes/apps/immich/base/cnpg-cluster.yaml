@@ -25,7 +25,7 @@ spec:
         - CREATE EXTENSION IF NOT EXISTS "cube" CASCADE;
         - CREATE EXTENSION IF NOT EXISTS "earthdistance" CASCADE;
   storage:
-    storageClass: truenas-iscsi
+    storageClass: truenas-csi-iscsi
     size: 20Gi
   monitoring:
     enablePodMonitor: true

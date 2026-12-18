@@ -15,7 +15,7 @@ spec:
         name: netbox-db
       dataChecksums: true
   storage:
-    storageClass: truenas-iscsi
+    storageClass: truenas-csi-iscsi
     size: 5Gi
   monitoring:
     enablePodMonitor: true

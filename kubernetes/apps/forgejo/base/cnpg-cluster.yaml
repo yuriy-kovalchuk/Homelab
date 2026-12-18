@@ -15,7 +15,7 @@ spec:
         name: forgejo-db
       dataChecksums: true
   storage:
-    storageClass: truenas-iscsi
+    storageClass: truenas-csi-iscsi
     size: 10Gi
   monitoring:
     enablePodMonitor: true
