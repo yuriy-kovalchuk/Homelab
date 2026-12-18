@@ -1,0 +1,19 @@
+# Apps never run on a control plane (strategic merge; the kind and name are
+# ignored, each target in kustomization.yaml supplies them). bahamut's gpu
+# taint keeps them off it too, so in practice they run on ixion, and are down
+# while ixion is off. A workload that must pin a node does it with a
+# nodeSelector: a nodeAffinity term of its own would be replaced by this one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: any
+spec:
+  template:
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist

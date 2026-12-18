@@ -1,0 +1,15 @@
+# CNPG instances follow the apps rule too. Anti-affinity stays CNPG's default
+# (preferred), so both instances may share ixion; their volumes are separate
+# TrueNAS iSCSI LUNs.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: any
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist

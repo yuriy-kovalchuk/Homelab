@@ -59,3 +59,27 @@ spec:
         securityContext:
           seccompProfile:
             type: RuntimeDefault
+  # Workers only (ixion), never a control plane: reporter, UI and plugins are
+  # separate Deployments with separate affinity values, so one post-render
+  # patch covers them all. Safe as a hard rule: platform-ops has wait: false,
+  # and with ixion off only the report UI is down.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: any
+              spec:
+                template:
+                  spec:
+                    affinity:
+                      nodeAffinity:
+                        requiredDuringSchedulingIgnoredDuringExecution:
+                          nodeSelectorTerms:
+                            - matchExpressions:
+                                - key: node-role.kubernetes.io/control-plane
+                                  operator: DoesNotExist

@@ -32,7 +32,7 @@ flowchart LR
     opn ===|VLAN trunk| sw["UniFi switch"]
     sw --- nas["TrueNAS VM<br/>(Proxmox storage)"]
     sw --- cp["valefor · ifrit · shiva<br/>control planes"]
-    sw --- wk["ixion · bahamut<br/>workers, not always on"]
+    sw --- wk["ixion · bahamut<br/>workers"]
     sw --- trusted["trusted PCs + WiFi"]
     opn --- ts["Tailscale VM<br/>VLAN 6, subnet router"]
     ts -.->|outbound only| tailnet(("your devices<br/>anywhere"))
@@ -41,10 +41,12 @@ flowchart LR
 - **Control planes** are small HP mini-PCs. They run etcd, the platform and
   everything that must stay up. Longhorn data that has to survive a worker
   being off is kept on them only (node tag `system`).
-- **Workers** are switched off at times. **bahamut** carries an AMD Radeon AI
-  PRO R9700 over OCuLink plus a Radeon 780M and runs the local LLM stack;
-  it is tainted `workload=gpu:NoSchedule`. **ixion** has a Radeon 680M used
-  by Immich.
+- **Workers.** **ixion** runs the whole `apps` layer (never scheduled on a
+  control plane), plus Policy Reporter; Kyverno's background controllers,
+  Trivy and open-webui prefer it. Its Radeon 680M serves Immich. **bahamut** is switched
+  off at times; it carries an AMD Radeon AI PRO R9700 over OCuLink plus a
+  Radeon 780M, runs the local LLM stack and is tainted
+  `workload=gpu:NoSchedule`.
 - **Remote access:** a Tailscale subnet router VM on its own VLAN, inside
   the gateway host. OPNsense filters everything it forwards; the tailnet
   policy limits who may use it.

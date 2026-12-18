@@ -13,6 +13,19 @@ spec:
       # SBOMs (~0.9 MB each, one per ReplicaSet revision) were the largest
       # objects in etcd and the API server watch cache; nothing consumes them.
       sbomGenerationEnabled: false
+    trivyOperator:
+      # Scan jobs prefer a worker (ixion) and fall back to the control planes
+      # while it is off. Preferred, not required: the chart applies this to the
+      # node-collector too, which must run on every node (it is pinned per node
+      # by hostname), including the control planes.
+      scanJobAffinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
     serviceMonitor:
       enabled: true
     trivy:
@@ -59,3 +72,46 @@ spec:
         - name: etc-os-release
           hostPath:
             path: /etc/os-release
+  # Operator and trivy-server prefer a worker (ixion), like the scan jobs above.
+  # Preferred, not required: falls back to the control planes while ixion is
+  # off. One post-render patch covers every Deployment and StatefulSet the chart
+  # renders.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: any
+              spec:
+                template:
+                  spec:
+                    affinity:
+                      nodeAffinity:
+                        preferredDuringSchedulingIgnoredDuringExecution:
+                          - weight: 100
+                            preference:
+                              matchExpressions:
+                                - key: node-role.kubernetes.io/control-plane
+                                  operator: DoesNotExist
+          - target:
+              kind: StatefulSet
+            patch: |
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: any
+              spec:
+                template:
+                  spec:
+                    affinity:
+                      nodeAffinity:
+                        preferredDuringSchedulingIgnoredDuringExecution:
+                          - weight: 100
+                            preference:
+                              matchExpressions:
+                                - key: node-role.kubernetes.io/control-plane
+                                  operator: DoesNotExist

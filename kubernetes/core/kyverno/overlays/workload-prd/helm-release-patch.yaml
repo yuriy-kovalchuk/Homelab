@@ -24,6 +24,9 @@ spec:
 
 
     admissionController:
+      # Stays on the control planes: its webhook fails closed for pods
+      # (vpol.validate…-fail), so with no admission controller running nothing
+      # cluster-wide could create pods. The other three controllers prefer ixion.
       replicas: 2
       serviceMonitor:
         enabled: true
@@ -39,7 +42,19 @@ spec:
               app.kubernetes.io/component: admission-controller
               app.kubernetes.io/instance: kyverno
     backgroundController:
-      replicas: 2
+      # One replica, like the reports controller: leader-elected, the second pod
+      # only stood by. A restart pauses generate/mutate-existing for ~30s.
+      replicas: 1
+      # Prefers a worker (ixion), falls back to the control planes while it is
+      # off. Preferred, not required: kyverno is in `core` (wait: true), so a pod
+      # that cannot schedule would fail the release and block every later layer.
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
       # CPU request only (memory keeps the chart default): VPA measures
       # 15-25m against the default 100m.
       resources:
@@ -57,7 +72,19 @@ spec:
               app.kubernetes.io/component: background-controller
               app.kubernetes.io/instance: kyverno
     cleanupController:
-      replicas: 2
+      # One replica: its webhook only validates CleanupPolicy objects, and the
+      # cleanup runs are leader-elected.
+      replicas: 1
+      # Prefers a worker (ixion), falls back to the control planes while it is
+      # off. Preferred, not required: kyverno is in `core` (wait: true), so a pod
+      # that cannot schedule would fail the release and block every later layer.
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
       # CPU request only (memory keeps the chart default): VPA measures
       # 15-25m against the default 100m.
       resources:
@@ -100,6 +127,16 @@ spec:
       # stood by. A restart means ~30s without report updates; admission is
       # unaffected (that is the admission controller).
       replicas: 1
+      # Prefers a worker (ixion), falls back to the control planes while it is
+      # off. Preferred, not required: kyverno is in `core` (wait: true), so a pod
+      # that cannot schedule would fail the release and block every later layer.
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
       # Chart default 15m re-delivered all ~1,300 watched resources every 15
       # minutes, and each one was re-evaluated against every policy: a flat
       # ~0.7–1.2 cores on the leader around the clock (measured 2026-12-04)

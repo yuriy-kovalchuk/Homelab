@@ -26,15 +26,11 @@ spec:
       # node with the cores and RAM for toolchain/LLVM/kernel builds; its
       # docker volume is strict-local Longhorn on bahamut's NVMe. Jobs queue
       # while bahamut is off. Only workflows with `runs-on: talos-build` land here.
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - bahamut
+      # A nodeSelector, not a nodeAffinity term: the apps layer adds its own
+      # "never a control plane" nodeAffinity to every workload, which would
+      # replace a term here (kubernetes/apps/overlays/workload-prd).
+      nodeSelector:
+        kubernetes.io/hostname: bahamut
       tolerations:
         - key: workload
           operator: Equal

@@ -13,3 +13,23 @@ resources:
   - ../../netbox/overlays/workload-prd
   - ../../paperless/overlays/workload-prd
   - ../../pdfcraft/overlays/workload-prd
+# Everything in this layer runs on workers only, never on a control plane
+# (see workers-only-pod-template.yaml).
+patches:
+  - path: workers-only-pod-template.yaml
+    target:
+      kind: Deployment
+  - path: workers-only-pod-template.yaml
+    target:
+      kind: StatefulSet
+  - path: workers-only-cronjob.yaml
+    target:
+      kind: CronJob
+  - path: workers-only-cnpg.yaml
+    target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+  - path: workers-only-helmrelease.yaml
+    target:
+      group: helm.toolkit.fluxcd.io
+      kind: HelmRelease
