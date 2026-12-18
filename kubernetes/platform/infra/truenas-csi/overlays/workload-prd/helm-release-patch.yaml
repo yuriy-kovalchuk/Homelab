@@ -5,9 +5,8 @@ metadata:
   namespace: truenas-csi
 spec:
   values:
-    # Official TrueNAS CSI driver (csi.truenas.io), installed beside
-    # democratic-csi so volumes can move over one at a time. Its classes are
-    # never the default.
+    # Official TrueNAS CSI driver (csi.truenas.io); it replaced democratic-csi
+    # on 2026-12-18. Its classes are never the default.
     truenas:
       # WebSocket API; the UI and API listen on 8443 (Traefik has 443). The
       # driver rewrites the path to /api/current and keeps the port.

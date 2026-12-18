@@ -63,12 +63,6 @@ variable "opnsense_api_secret" {
   sensitive = true
 }
 
-variable "truenas_token" {
-  description = "TrueNAS API token for democratic-csi"
-  type        = string
-  sensitive   = true
-}
-
 variable "truenas_csi_api_key" {
   description = "TrueNAS API key for the official TrueNAS CSI driver (truenas-csi)"
   type        = string

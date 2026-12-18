@@ -112,7 +112,7 @@ kubectl --kubeconfig ~/.kube/workload -n longhorn-system get lease longhorn-glob
 ## Secrets
 
 Every secret comes from Vault through an ExternalSecret in
-`kubernetes/secrets/base/`: cert-manager (Cloudflare token), democratic-csi
-(nfs, iscsi), truenas-csi (TrueNAS API key), cloudflared, yk-dns-manager (OPNsense API key), Loki, Mimir,
+`kubernetes/secrets/base/`: cert-manager (Cloudflare token), truenas-csi
+(TrueNAS API key), cloudflared, yk-dns-manager (OPNsense API key), Loki, Mimir,
 Tempo, Grafana, Alertmanager, Immich, OpenCloud, Forgejo and forgejo-runner.
 Nothing is created by hand in the cluster.
