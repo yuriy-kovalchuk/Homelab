@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: download
-          image: alpine:3.25.0
+          image: alpine:3.25.1
           command:
             - sh
             - /scripts/download.sh

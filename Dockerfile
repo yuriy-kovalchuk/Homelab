@@ -1,7 +1,7 @@
 # Toolbox for managing this repo: every CLI the docs and playbooks use, pinned.
 # Run it through ./toolbox.sh (builds on first use and whenever this file changes).
 # Bump a version: edit the ARG below, nothing else.
-FROM python:3.13-slim-trixie
+FROM python:3.15.3-slim-trixie
 
 ARG KUBECTL=1.37.4
 ARG HELM=4.3.3
