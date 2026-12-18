@@ -32,7 +32,8 @@ spec:
       # avatars, public snapshots (snapshots.raintank.io), plugin signing-key
       # refresh (the bundled key is used) and Grafana's own default plugin
       # installs/updates. The only remaining internet traffic is the install of
-      # the plugins listed below at startup (storage is an emptyDir).
+      # the plugins by the init containers below at startup (storage is an
+      # emptyDir).
       analytics:
         reporting_enabled: false
         check_for_updates: false
@@ -42,22 +43,97 @@ spec:
         disable_gravatar: true
       snapshots:
         external_enabled: false
+      # Grafana 13's default preinstall list also covers the core datasources
+      # (Prometheus, Loki, Tempo...), which the image still bundles; enabling
+      # preinstall would download and auto-update all of them from grafana.com.
       plugins:
         preinstall_disabled: true
         public_key_retrieval_disabled: true
 
-    # preinstall_disabled also skips GF_INSTALL_PLUGINS; FORCE makes the image
-    # entrypoint install these with grafana cli instead.
-    env:
-      GF_INSTALL_PLUGINS_FORCE: "true"
-    plugins:
-      - grafana-lokiexplore-app
-      - grafana-metricsdrilldown-app
-      - grafana-exploretraces-app
+    # Pinned here (not left to the chart) because the plugin init containers
+    # below reuse it: plugins must match the Grafana version that loads them.
+    image:
+      tag: "13.4.0-distroless"
 
+    # preinstall_disabled also disables the chart's `plugins` value
+    # (GF_PLUGINS_PREINSTALL_SYNC), and the distroless image has no /run.sh to
+    # honour GF_INSTALL_PLUGINS. So `grafana cli` installs the drilldown apps
+    # (not bundled) into the storage emptyDir, one init container per plugin
+    # (the image has no shell).
+    extraInitContainers:
+      - name: plugin-lokiexplore
+        image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        command:
+          - /usr/share/grafana/bin/grafana
+          - cli
+          - --homepath=/usr/share/grafana
+          - --pluginsDir=/var/lib/grafana/plugins
+          - plugins
+          - install
+          - grafana-lokiexplore-app
+        volumeMounts:
+          - name: storage
+            mountPath: /var/lib/grafana
+          - name: tmp
+            mountPath: /tmp
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+          seccompProfile:
+            type: RuntimeDefault
+      - name: plugin-metricsdrilldown
+        image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        command:
+          - /usr/share/grafana/bin/grafana
+          - cli
+          - --homepath=/usr/share/grafana
+          - --pluginsDir=/var/lib/grafana/plugins
+          - plugins
+          - install
+          - grafana-metricsdrilldown-app
+        volumeMounts:
+          - name: storage
+            mountPath: /var/lib/grafana
+          - name: tmp
+            mountPath: /tmp
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+          seccompProfile:
+            type: RuntimeDefault
+      - name: plugin-exploretraces
+        image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        command:
+          - /usr/share/grafana/bin/grafana
+          - cli
+          - --homepath=/usr/share/grafana
+          - --pluginsDir=/var/lib/grafana/plugins
+          - plugins
+          - install
+          - grafana-exploretraces-app
+        volumeMounts:
+          - name: storage
+            mountPath: /var/lib/grafana
+          - name: tmp
+            mountPath: /tmp
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+          seccompProfile:
+            type: RuntimeDefault
+
+    # The sidecar image is the chart's default: chart 15's reload script relies
+    # on the k8s-sidecar version it ships with.
     sidecar:
-      image:
-        tag: "2.7.3"
       dashboards:
         enabled: true
         searchNamespace: ALL
