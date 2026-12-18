@@ -95,7 +95,7 @@ worker, mostly because the GTX 1070 goes away (it averaged 30 W at the card).
    Its R9700 averages 37 W, but its 10th percentile is 14 W, so most of that
    is model work or the card holding a loaded model. Running bahamut 8 h/day
    instead of 24 h saves about **€10/month**. The cluster already supports
-   this: workers can be off (see CLAUDE.md).
+   this: workers can be off (see AGENT.md).
 2. **Remove the GTX 1070 from yojimbo** when it becomes the NAS (already counted
    above).
 3. **Spin down the NAS disks** when idle: ~€0.50–0.70/month per disk, only
