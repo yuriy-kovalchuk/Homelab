@@ -1,12 +1,14 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: opencloud-data
+  # On the official TrueNAS CSI driver since 2026-12-18 (copied from the
+  # democratic-csi claim opencloud-data).
+  name: opencloud-storage
   namespace: opencloud
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: truenas-iscsi
+  storageClassName: truenas-csi-iscsi
   resources:
     requests:
       storage: 100Gi
