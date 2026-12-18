@@ -41,6 +41,7 @@ resources:
   - platform-longhorn.yaml
   - platform-trivy-converter.yaml
   - platform-trivy.yaml
+  - platform-truenas-csi.yaml
   - platform-vpa.yaml
   - platform-yk-dns-manager.yaml
   - vms-steamos.yaml

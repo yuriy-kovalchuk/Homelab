@@ -91,7 +91,7 @@ Node labels and taints:
 |----|--------|-----|-------|
 | 10.0.3.1 | OPNsense (opt2) | — | Gateway, DNS, NTP |
 | 10.0.3.2 | storage Proxmox | — | Static on the host; web UI on 8006 |
-| 10.0.3.3 | truenas | bc:24:11:19:5c:66 | Kea reservation; must stay static (democratic-csi and Vault depend on it) |
+| 10.0.3.3 | truenas | bc:24:11:19:5c:66 | Kea reservation; must stay static (democratic-csi, truenas-csi and Vault depend on it) |
 | 10.0.3.100–200 | DHCP pool | | |
 
 ### VLAN 4 — k8s-workload — `10.0.4.0/24`

@@ -1,0 +1,9 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: truenas-csi
+  namespace: flux-system
+spec:
+  interval: 1h
+  # Official iXsystems chart repository (charts/ in github.com/truenas/truenas-csi).
+  url: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts

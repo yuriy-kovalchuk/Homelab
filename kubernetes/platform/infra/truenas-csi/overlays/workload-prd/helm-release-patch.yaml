@@ -1,0 +1,112 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: truenas-csi
+  namespace: truenas-csi
+spec:
+  values:
+    # Official TrueNAS CSI driver (csi.truenas.io), installed beside
+    # democratic-csi so volumes can move over one at a time. Its classes are
+    # never the default.
+    truenas:
+      # WebSocket API; the UI and API listen on 8443 (Traefik has 443). The
+      # driver rewrites the path to /api/current and keeps the port.
+      url: wss://10.0.3.3:8443
+      defaultPool: tank
+      nfsServer: 10.0.3.3
+      iscsiPortal: 10.0.3.3:3260
+      # TrueNAS still serves its self-signed certificate on 8443.
+      insecureSkipTLS: true
+      # From Vault (kubernetes/truenas-csi/config) via the ExternalSecret in
+      # kubernetes/secrets/base/platform-truenas-csi.yaml.
+      existingSecret: truenas-csi-credentials
+      existingSecretKey: api-key
+
+    image:
+      driver:
+        tag: "v1.4.0@sha256:f388c67bee73b935fece1f290d199e17b0c3249da79e07a17c87c940f04952d5"
+
+    # Two controllers on the control planes, one per node (leader election in
+    # every sidecar), so a drain never leaves the cluster without a provisioner
+    # and a powered-off worker never takes it down.
+    controller:
+      replicas: 2
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: Exists
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: truenas-csi-controller
+
+    # The node plugin keeps the chart's `tolerations: [{operator: Exists}]`:
+    # it must run on every node, bahamut (workload=gpu:NoSchedule) included.
+
+    storageClasses:
+      - name: truenas-csi-nfs
+        isDefault: false
+        reclaimPolicy: Delete
+        volumeBindingMode: Immediate
+        allowVolumeExpansion: true
+        mountOptions:
+          - noatime
+          - nfsvers=4
+          - nosuid
+          - nodev
+          - noexec
+        parameters:
+          protocol: nfs
+          datasetPath: kubernetes/truenas-csi/nfs
+          # no_root_squash, like democratic-csi's maproot root:wheel: root
+          # stays root and a pod's fsGroup can chown the volume root. The
+          # driver's default (mapall root:wheel) would squash every UID.
+          nfs.rootSquash: "false"
+      - name: truenas-csi-iscsi
+        isDefault: false
+        reclaimPolicy: Delete
+        volumeBindingMode: Immediate
+        allowVolumeExpansion: true
+        parameters:
+          protocol: iscsi
+          datasetPath: kubernetes/truenas-csi/iscsi
+          csi.storage.k8s.io/fstype: ext4
+          # Thin zvols, like democratic-csi's zvolEnableReservation: false.
+          sparse: "true"
+
+    # No VolumeSnapshotClass: the cluster has no snapshot.storage.k8s.io CRDs
+    # or snapshot-controller yet. Turn this on once they exist (in a layer
+    # before platform-infra).
+    volumeSnapshotClass:
+      enabled: false
+
+  # Talos: the chart mounts /etc/iscsi with hostPath type Directory, which the
+  # kubelet checks in its own mount namespace, where /etc/iscsi does not exist
+  # (the iscsi-tools extension provides it on the host). Upstream fix:
+  # truenas/truenas-csi#80 / PR #93. Drop this once the chart ships it.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+              name: truenas-csi-node
+            patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: truenas-csi-node
+              spec:
+                template:
+                  spec:
+                    volumes:
+                      - name: iscsi-dir
+                        hostPath:
+                          path: /etc/iscsi
+                          type: DirectoryOrCreate

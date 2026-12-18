@@ -155,6 +155,7 @@ Chart versions as deployed.
 | bgp | — | Cilium BGP peering with OPNsense + LoadBalancer IP pool |
 | Longhorn | 1.13.0 | Replicated block storage on the nodes |
 | democratic-csi (nfs, iscsi) | 0.15.1 | TrueNAS volumes |
+| truenas-csi | 1.4.0 | Official TrueNAS CSI driver (`csi.truenas.io`), beside democratic-csi; volumes move to it one by one |
 | CloudNativePG | 0.29.2 | Postgres operator; one cluster per app |
 | metrics-server | 3.14.0 | Resource metrics for VPA/HPA |
 | k8s-gpu-dra-driver | v1.0.1 | AMD GPUs as DRA devices (`gpu.amd.com`) |
@@ -229,6 +230,8 @@ Only one R9700 workload can run at a time: GPU claims are exclusive.
 | `longhorn-static` | Longhorn | Pre-created volumes |
 | `truenas-nfs` | TrueNAS NFS | Shared (RWX) data |
 | `truenas-iscsi` | TrueNAS iSCSI | Block (RWO) data on the NAS: Forgejo, OpenCloud, Immich, the runner's Docker cache |
+| `truenas-csi-nfs` | TrueNAS NFS (official driver, `tank/kubernetes/truenas-csi/nfs`) | Migration target for `truenas-nfs` |
+| `truenas-csi-iscsi` | TrueNAS iSCSI (official driver, `tank/kubernetes/truenas-csi/iscsi`) | Migration target for `truenas-iscsi` |
 
 ## Secrets
 

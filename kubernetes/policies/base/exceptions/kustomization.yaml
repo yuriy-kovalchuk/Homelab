@@ -22,4 +22,5 @@ resources:
   - hypervisor-kubevirt.yaml
   - platform-longhorn.yaml
   - platform-trivy.yaml
+  - platform-truenas-csi.yaml
   - vms-steamos.yaml

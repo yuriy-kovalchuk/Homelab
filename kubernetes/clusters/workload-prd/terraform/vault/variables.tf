@@ -69,6 +69,12 @@ variable "truenas_token" {
   sensitive   = true
 }
 
+variable "truenas_csi_api_key" {
+  description = "TrueNAS API key for the official TrueNAS CSI driver (truenas-csi)"
+  type        = string
+  sensitive   = true
+}
+
 variable "rustfs_access_key" {
   description = "RustFS S3 access key (loki/mimir/tempo object storage)"
   type        = string

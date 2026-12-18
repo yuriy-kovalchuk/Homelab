@@ -1,0 +1,39 @@
+# Controller only: the node plugin (DaemonSet truenas-csi-node) runs with
+# hostNetwork, so Cilium endpoint policies do not apply to it. Its NFS
+# (2049/111), iSCSI (3260) and API (8443) traffic leaves from the node
+# addresses and is filtered by OPNsense (k8s-workload → storage, opt3-10).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: truenas-csi-controller
+  namespace: truenas-csi
+spec:
+  endpointSelector:
+    matchLabels:
+      app: truenas-csi-controller
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    # TrueNAS API: WebSocket (wss) and the /api/versions preflight, both on
+    # the UI port.
+    - toCIDR:
+        - 10.0.3.3/32
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP

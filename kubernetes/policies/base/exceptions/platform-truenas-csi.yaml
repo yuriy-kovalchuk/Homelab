@@ -1,0 +1,32 @@
+# The node plugin (truenas-csi-node) is a privileged hostNetwork/hostPID/hostIPC
+# DaemonSet with hostPath mounts (kubelet dir, /dev, host root for nsenter
+# iscsiadm). The controller's containers set no securityContext at all, which
+# trips the four restricted-profile policies (privilege escalation, seccomp,
+# run-as-nonroot, drop ALL). List taken from a server-side dry-run of the
+# rendered chart 1.4.0.
+apiVersion: policies.kyverno.io/v1beta1
+kind: PolicyException
+metadata:
+  name: truenas-csi
+  namespace: truenas-csi
+spec:
+  matchConditions:
+    - name: exclude-truenas-csi
+      expression: "object.metadata.namespace == 'truenas-csi'"
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: disallow-capabilities-strict
+    - kind: ValidatingPolicy
+      name: disallow-host-namespaces
+    - kind: ValidatingPolicy
+      name: disallow-host-path
+    - kind: ValidatingPolicy
+      name: disallow-privilege-escalation
+    - kind: ValidatingPolicy
+      name: disallow-privileged-containers
+    - kind: ValidatingPolicy
+      name: require-run-as-nonroot
+    - kind: ValidatingPolicy
+      name: restrict-seccomp-strict
+    - kind: ValidatingPolicy
+      name: restrict-volume-types
