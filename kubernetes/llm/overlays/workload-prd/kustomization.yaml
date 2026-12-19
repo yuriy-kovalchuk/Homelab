@@ -3,5 +3,5 @@ kind: Kustomization
 resources:
   - ../../llama-cpp/overlays/workload-prd
   - ../../strata/overlays/workload-prd  # Strata (HIP, gfx1201) — Flash-Next with expert caching + MTP; R9700 on bahamut
-  - ../../radiance/overlays/workload-prd  # radiance (HIP, gfx1201) — Qwen3.8-27B IQR-V4 with DFlash2; R9700 on bahamut, parked, takes turns with strata / llama-cpp
+  - ../../radiance/overlays/workload-prd  # radiance (HIP, gfx1201) — Qwen4-35B-A3B IQ6R-S with DFlash2; R9700 on bahamut, parked, takes turns with strata / llama-cpp
   - ../../open-webui/overlays/workload-prd
