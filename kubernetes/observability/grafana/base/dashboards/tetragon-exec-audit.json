@@ -81,7 +81,7 @@
             "uid": "loki-datasource"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({cluster=~\"$cluster\", job=\"$export_job\"} |~ \"process_exec\" |~ \"$namespace\" |~ \"$container_runtime\" | json | process_exec_process_pod_namespace =~ \"$namespace\" and process_exec_parent_binary=`$container_runtime` and process_exec_parent_pid != 1 [$__range])) by (process_exec_process_pod_workload)",
+          "expr": "sum(count_over_time({cluster=~\"$cluster\", job=\"$export_job\"} |~ \"process_exec\" |~ \"$namespace\" |~ \"$container_runtime\" | json | process_exec_process_pod_namespace =~ \"$namespace\" and process_exec_parent_binary=`$container_runtime` and process_exec_parent_pid != 1 and process_exec_process_pod_container_pid != 1 and process_exec_process_pod_container_maybe_exec_probe != \"true\" [$__range])) by (process_exec_process_pod_workload)",
           "legendFormat": "{{process_exec_process_pod_workload}}",
           "queryType": "instant",
           "refId": "A"
@@ -153,7 +153,7 @@
             "uid": "loki-datasource"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({cluster=~\"$cluster\", job=\"$export_job\"} |~\"process_exec\" |~\"$namespace\" | json | (process_exec_process_pod_namespace=~\"$namespace\" and (process_exec_parent_binary=`/bin/sh` or process_exec_parent_binary=`/usr/bin/sh` or process_exec_parent_binary=`/bin/bash` or process_exec_parent_binary=`/usr/bin/bash`) or (process_exec_parent_binary=`$container_runtime` and process_exec_parent_pid != 1)) [$__range])) by (process_exec_process_pod_workload)",
+          "expr": "sum(count_over_time({cluster=~\"$cluster\", job=\"$export_job\"} |~\"process_exec\" |~\"$namespace\" | json | (process_exec_process_pod_namespace=~\"$namespace\" and (process_exec_parent_binary=`/bin/sh` or process_exec_parent_binary=`/usr/bin/sh` or process_exec_parent_binary=`/bin/bash` or process_exec_parent_binary=`/usr/bin/bash`) or (process_exec_parent_binary=`$container_runtime` and process_exec_parent_pid != 1 and process_exec_process_pod_container_pid != 1 and process_exec_process_pod_container_maybe_exec_probe != \"true\")) [$__range])) by (process_exec_process_pod_workload)",
           "legendFormat": "{{process_exec_pod_workload}}",
           "queryType": "instant",
           "refId": "A"
@@ -467,7 +467,7 @@
             "uid": "loki-datasource"
           },
           "editorMode": "code",
-          "expr": "{cluster=~\"$cluster\", job=\"$export_job\"} |~\"process_exec\" |~\"$namespace\" |~\"$container_runtime\" | json | process_exec_process_pod_namespace=~\"$namespace\" and process_exec_parent_binary=`$container_runtime` and process_exec_parent_pid != 1",
+          "expr": "{cluster=~\"$cluster\", job=\"$export_job\"} |~\"process_exec\" |~\"$namespace\" |~\"$container_runtime\" | json | process_exec_process_pod_namespace=~\"$namespace\" and process_exec_parent_binary=`$container_runtime` and process_exec_parent_pid != 1 and process_exec_process_pod_container_pid != 1 and process_exec_process_pod_container_maybe_exec_probe != \"true\"",
           "queryType": "range",
           "refId": "A"
         }
@@ -761,5 +761,5 @@
   "version": 1,
   "weekStart": "",
   "gnetId": 20189,
-  "description": "Dashboard showing \"kubectl exec\" runs for selected clusters and namespaces, split by Kubernetes workload."
+  "description": "Isovalent's Tetragon \"kubectl exec\" Audit (grafana.com 20189). Adapted for Talos: container_runtime is containerd-shim-runc-v2, and container main processes (container pid 1) and Tetragon-detected exec probes are left out."
 }
