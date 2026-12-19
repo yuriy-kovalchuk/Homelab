@@ -141,7 +141,7 @@ Kubernetes auth). Nothing secret is committed.
 ## Tooling
 
 `./toolbox.sh` opens a shell in a Docker image with the pinned CLIs (kubectl,
-helm, flux, talosctl, omnictl, cilium, hubble, terraform, terragrunt, ansible,
+helm, flux, talosctl, omnictl, cilium, hubble, tetra, terraform, terragrunt, ansible,
 age, jq, pynetbox); `./toolbox.sh <command>` runs one. The image rebuilds when
 the `Dockerfile` changes (bump a tool by editing its `ARG`). It runs as your
 user on the host network, mounts the repo, `~/.kube`, `~/.talos` and

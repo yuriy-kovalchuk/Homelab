@@ -10,6 +10,8 @@ ARG TALOSCTL=1.14.8
 ARG OMNICTL=1.14.2
 ARG CILIUM_CLI=0.20.3
 ARG HUBBLE=1.20.5
+# Tetragon CLI: keep it on the version the cluster runs (kubernetes/platform/ops/tetragon)
+ARG TETRA=1.8.0
 ARG TERRAFORM=1.17.3
 ARG TERRAGRUNT=1.2.4
 ARG TARGETARCH
@@ -28,6 +30,7 @@ RUN set -eux; a="${TARGETARCH:-$(dpkg --print-architecture)}"; b=/usr/local/bin;
     curl -fsSL "$gh/fluxcd/flux2/releases/download/v${FLUX}/flux_${FLUX}_linux_$a.tar.gz" | tar -xz -C $b flux; \
     curl -fsSL "$gh/cilium/cilium-cli/releases/download/v${CILIUM_CLI}/cilium-linux-$a.tar.gz" | tar -xz -C $b cilium; \
     curl -fsSL "$gh/cilium/hubble/releases/download/v${HUBBLE}/hubble-linux-$a.tar.gz" | tar -xz -C $b hubble; \
+    curl -fsSL "$gh/cilium/tetragon/releases/download/v${TETRA}/tetra-linux-$a.tar.gz" | tar -xz -C $b tetra; \
     get "https://releases.hashicorp.com/terraform/${TERRAFORM}/terraform_${TERRAFORM}_linux_$a.zip" /tmp/tf.zip; \
     unzip -q /tmp/tf.zip terraform -d $b; rm /tmp/tf.zip; \
     chmod +x $b/*
