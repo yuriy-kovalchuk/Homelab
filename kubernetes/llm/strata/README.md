@@ -51,17 +51,24 @@ kubectl -n llm-strata scale deploy/strata --replicas=1
 The R9700 is exclusive: scale `llama-cpp` (namespace `llm`) and `radiance` (namespace
 `llm-radiance`) to 0 first, or the strata pod stays Pending.
 
-## API key
+## No API key
 
-The image will not serve beyond loopback without a key. No `API_KEY` is set, so the
-first start made one and keeps it in the preset (it survives restarts and image bumps):
+Strata serves without a key, as 0.1.x did. Upstream's entrypoint always launches with
+`--access lan`, and the launcher will not serve beyond loopback without a key unless
+it gets `--no-api-key`, which the entrypoint never passes. So the Deployment's
+`command` runs upstream's entrypoint with that flag added to its launch line (a `sed`
+at start, under the image's own `tini`). The preset then records `no_key: true`.
 
-```sh
-kubectl -n llm-strata exec deploy/strata -- cat /data/state/api-key
-curl -s -H "Authorization: Bearer $KEY" https://strata.yuriykovalchuk.dev/v1/models
-```
+- After a bump, check the log: `could not add --no-api-key` means upstream changed the
+  launch line, and Strata made a key instead (it fails safe). The entrypoint's
+  "No API_KEY was set, so Strata made one" line is printed either way and is wrong
+  when the flag applied.
+- Who can reach it: the network policy (open-webui and the gateway) and the server's
+  DNS-rebinding guard (`STRATA_ALLOWED_HOSTS`).
+- To go back to a key, drop the `command` and set `API_KEY` (or let the first start
+  make one: `/data/state/api-key`).
 
-`/health` answers without a key (the probes use it); every `/v1` route needs it.
+`/health` answers without a key either way (the probes use it).
 
 ## Check
 

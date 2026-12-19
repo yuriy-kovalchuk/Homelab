@@ -33,6 +33,24 @@ spec:
           # /data/Strata-data (a rename, no copy); run settings live in /data/install,
           # presets and the API key in /data/state.
           image: ghcr.io/niko1221/strata:0.2.35-rocm-gfx120x@sha256:a62d41cf8a8434be9688187a30ef86901a1fed0a261ce3f65b6dfd32b695b373
+          # No API key. Upstream's entrypoint always launches with `--access lan`, and the
+          # launcher will not serve beyond loopback without a key unless it is given
+          # `--no-api-key` (which the entrypoint never passes): so run upstream's entrypoint
+          # with that flag added to its launch line, under the image's own tini. If a bump
+          # changes that line the edit does not apply and Strata stays keyed (fails safe):
+          # the warning below says so. Access is limited by the network policy (open-webui
+          # and the gateway) and the DNS-rebinding guard (STRATA_ALLOWED_HOSTS below).
+          command:
+            - /usr/bin/tini
+            - --
+            - sh
+            - -c
+            - |
+              sed 's|^set -- launch --no-tui --access lan |set -- launch --no-tui --access lan --no-api-key |' \
+                /opt/strata/entrypoint.sh > /tmp/entrypoint.sh
+              grep -q -- '--access lan --no-api-key' /tmp/entrypoint.sh \
+                || echo "[!] could not add --no-api-key to upstream's entrypoint: Strata keeps an API key" >&2
+              exec sh /tmp/entrypoint.sh run
           env:
             # 256,000 of the trained 262,144 (KV is int8, below).
             - name: CONTEXT
@@ -69,9 +87,8 @@ spec:
               value: >-
                 STRATA_ROUTE_TAIL_SKIP=0 STRATA_ROUTE_PRIOR=0 STRATA_SELECT_WMMA=0
                 STRATA_HC_Q8=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_MMQ_KQ=0
-            # Host names the server answers without an API key (DNS rebinding guard).
-            # No API_KEY is set: the first start makes one and keeps it in
-            # /data/state/api-key (`kubectl -n llm-strata exec deploy/strata -- cat /data/state/api-key`).
+            # Host names the server answers without an API key (DNS rebinding guard):
+            # the gateway's and the in-cluster names.
             - name: STRATA_ALLOWED_HOSTS
               value: strata.yuriykovalchuk.dev,strata,strata.llm-strata,strata.llm-strata.svc,strata.llm-strata.svc.cluster.local
           ports:
