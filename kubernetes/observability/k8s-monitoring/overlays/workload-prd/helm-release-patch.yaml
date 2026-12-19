@@ -395,23 +395,20 @@ spec:
             enabled: true
 
     autoInstrumentation:
-      # Disabled: chart 4.4.0 cannot render a working Beyla config.
-      # charts/feature-auto-instrumentation/templates/_beyla-config.tpl forces
-      # BOTH internal_metrics.prometheus.port and prometheus_export.port to
-      # beyla.service.targetPort, and `merge $overrides $config` gives those
-      # overrides priority — so the ports below are discarded and Beyla is told
-      # to bind :9090 twice. The second listener fails with
-      # "bind: address already in use" and, with hostNetwork: true, the pod
-      # never recovers (2137 restarts, 1/4 ready). Setting service.targetPort
-      # does not help: it moves both ports to the same new number.
-      # The DaemonSet never going ready also stalls every `helm upgrade`.
-      # Re-enable once the chart lets the two ports differ. The config below is
-      # kept intact so that is a one-line change.
-      enabled: false
+      # Beyla (eBPF): RED metrics, service graph and traces for pods labelled
+      # beyla.grafana.com/instrument: "true" (Kyverno copies the namespace label
+      # down to pods). It runs on the host network, and the chart puts both of
+      # its metrics endpoints on beyla.service.targetPort (default 9090, which
+      # Cilium Envoy's metrics listener already holds on every node). Beyla
+      # 3.46 serves both endpoints from one listener on separate paths
+      # (/metrics, /internal/metrics), so one free port is enough: 19090.
+      enabled: true
       collector: alloy-metrics
       destinations:
         - mimir
       beyla:
+        service:
+          targetPort: 19090
         tolerations:
           - key: workload
             operator: Equal
@@ -420,11 +417,7 @@ spec:
         preset: application
         config:
           data:
-            internal_metrics:
-              prometheus:
-                port: 9091
             prometheus_export:
-              port: 19090
               features:
                 - application
                 - application_service_graph
