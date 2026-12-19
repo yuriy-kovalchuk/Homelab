@@ -35,3 +35,35 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+---
+# beets (the hourly import CronJob): no ingress; egress to MusicBrainz (metadata),
+# AcoustID (fingerprint lookups) and the Cover Art Archive (cover images, served
+# from archive.org).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: beets
+  namespace: navidrome
+spec:
+  description: "beets import: MusicBrainz, AcoustID and Cover Art Archive egress only"
+  endpointSelector:
+    matchLabels:
+      app: beets
+  egress:
+    - toFQDNs:
+        - matchName: "musicbrainz.org"
+        - matchName: "api.acoustid.org"
+        - matchName: "coverartarchive.org"
+        - matchPattern: "*.archive.org"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # pyacoustid sends fingerprint lookups to http://api.acoustid.org (fixed in the
+    # library, no https option), so AcoustID alone also gets port 80.
+    - toFQDNs:
+        - matchName: "api.acoustid.org"
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP

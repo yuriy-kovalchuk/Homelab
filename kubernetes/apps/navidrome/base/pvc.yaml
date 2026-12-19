@@ -1,5 +1,4 @@
-# Test setup on longhorn-1r (single replica on the control planes' disks). The
-# music library moves to a TrueNAS share once it is more than a test.
+# Navidrome's database and caches (single replica on the control planes' disks).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -13,12 +12,31 @@ spec:
     requests:
       storage: 2Gi
 ---
-# Music, mounted at /music. Fill it with
-# `kubectl -n navidrome cp <dir> <pod>:/music/`.
+# The music share on TrueNAS (NFS, ReadWriteMany): MeTube, beets and navidrome all
+# mount it, at /media.
+#   inbox/    MeTube's audio downloads (AUDIO_DOWNLOAD_DIR), one folder per download
+#   library/  what beets imported (tagged from MusicBrainz, cover art embedded);
+#             navidrome's music folder, mounted read-only there
+# A file beets cannot match stays in inbox/ (see beets-import.sh).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: navidrome-music
+  name: music-library
+  namespace: navidrome
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 50Gi
+---
+# beets' own library database, import log and state (the music itself is on
+# music-library). The CronJob's pods run on ixion like the rest of the apps layer.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: beets-config
   namespace: navidrome
 spec:
   accessModes:
@@ -26,4 +44,4 @@ spec:
   storageClassName: longhorn-1r
   resources:
     requests:
-      storage: 30Gi
+      storage: 1Gi

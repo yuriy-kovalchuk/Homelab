@@ -1,0 +1,75 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: beets-import
+  namespace: navidrome
+spec:
+  # Once an hour: MeTube's audio downloads wait in /media/inbox until then.
+  schedule: "0 * * * *"
+  timeZone: Europe/Rome
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3000
+      template:
+        metadata:
+          labels:
+            app: beets
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: beets
+              # linuxserver's image (beets + fpcalc/chromaprint + ffmpeg), run as a plain
+              # command: its s6 /init and the web UI are not used.
+              image: ghcr.io/linuxserver/beets:2.15.0-ls366@sha256:83cc57e302570cfb5d4ec88172e9b1d92f8b4972ef22ed2ef3b1ba540e710363
+              command:
+                - sh
+                - /etc/beets/beets-import.sh
+              env:
+                - name: BEETSDIR
+                  value: /config
+                - name: HOME
+                  value: /config
+                - name: TZ
+                  value: Europe/Rome
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: media
+                  mountPath: /media
+                - name: config
+                  mountPath: /config
+                - name: beets-files
+                  mountPath: /etc/beets
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: "2"
+                  memory: 1Gi
+          volumes:
+            - name: media
+              persistentVolumeClaim:
+                claimName: music-library
+            - name: config
+              persistentVolumeClaim:
+                claimName: beets-config
+            - name: beets-files
+              configMap:
+                name: beets-files

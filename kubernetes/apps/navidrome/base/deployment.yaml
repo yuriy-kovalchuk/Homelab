@@ -34,8 +34,10 @@ spec:
               drop:
                 - ALL
           env:
+            # The library half of the music share (beets moves tagged files there);
+            # the inbox next to it is not scanned.
             - name: ND_MUSICFOLDER
-              value: /music
+              value: /media/library
             - name: ND_DATAFOLDER
               value: /data
             - name: ND_LOGLEVEL
@@ -52,8 +54,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
-            - name: music
-              mountPath: /music
+            - name: media
+              mountPath: /media
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /ping
@@ -76,6 +79,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: navidrome-data
-        - name: music
+        - name: media
           persistentVolumeClaim:
-            claimName: navidrome-music
+            claimName: music-library

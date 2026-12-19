@@ -1,0 +1,50 @@
+# beets configuration (read with `beet -c /etc/beets/config.yaml`; the library database
+# and state live in BEETSDIR=/config on the beets-config volume).
+directory: /media/library
+library: /config/library.db
+threaded: yes
+
+import:
+  write: yes                 # write the matched tags into the files (navidrome reads them)
+  move: yes                  # inbox -> library
+  quiet: yes                 # no questions: take a strong match, skip anything else
+  quiet_fallback: skip       # an unsure match stays in the inbox instead of going in with YouTube's tags
+  duplicate_action: skip
+  incremental: no            # an item skipped now is tried again next hour
+  resume: no
+  log: /config/import.log
+
+paths:
+  default: $albumartist/$album%aunique{}/$track $title
+  # A single track keeps the album its download was tagged with (YouTube Music sets
+  # it), else it goes under Singles.
+  singleton: $artist/%if{$album,$album,Singles}/$title
+  comp: Compilations/$album%aunique{}/$track $title
+
+plugins:
+  - musicbrainz              # the metadata source
+  - chroma                   # AcoustID fingerprints (fpcalc): matches by sound, not by the YouTube title
+  - fetchart                 # cover art from the Cover Art Archive
+  - embedart                 # ... embedded into the file
+  - scrub                    # drop the tags beets does not manage (YouTube's description, comment, purl, ...)
+
+musicbrainz:
+  https: yes
+  # chroma counts as a second metadata source, and beets then marks every
+  # MusicBrainz candidate down by 0.11, above the 0.04 a quiet import needs.
+  # MusicBrainz is the only source here, so no penalty.
+  data_source_mismatch_penalty: 0.0
+
+chroma:
+  auto: yes
+
+fetchart:
+  auto: yes
+  sources:
+    - coverart
+
+embedart:
+  auto: yes
+
+scrub:
+  auto: yes

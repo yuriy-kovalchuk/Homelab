@@ -1,10 +1,11 @@
-# Downloads stay on longhorn-1r for now (test setup, same as
-# jellyfin/navidrome); move to a TrueNAS share when the library grows.
+# MeTube's video downloads (single replica on the control planes' disks). Audio goes to
+# the music share's inbox instead (music-library, apps/navidrome). MeTube shares the
+# navidrome namespace for that volume: a PVC cannot be mounted across namespaces.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: metube-downloads
-  namespace: metube
+  namespace: navidrome
 spec:
   accessModes:
     - ReadWriteOnce

@@ -459,7 +459,7 @@ spec:
           from: Selector
           selector:
             matchLabels:
-              kubernetes.io/metadata.name: "metube"
+              kubernetes.io/metadata.name: "navidrome"   # MeTube shares navidrome's namespace (the music share)
     - name: https-romm
       port: 443
       protocol: HTTPS

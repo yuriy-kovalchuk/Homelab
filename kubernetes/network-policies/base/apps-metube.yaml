@@ -5,7 +5,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: metube
-  namespace: metube
+  namespace: navidrome
 spec:
   description: "MeTube: gateway ingress on 8081, internet egress for yt-dlp"
   endpointSelector:

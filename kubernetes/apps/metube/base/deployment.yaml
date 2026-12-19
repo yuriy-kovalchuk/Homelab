@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: metube
-  namespace: metube
+  namespace: navidrome
   labels:
     app: metube
 spec:
@@ -35,8 +35,22 @@ spec:
               drop:
                 - ALL
           env:
+            # Video stays on MeTube's own volume; audio goes to the music share's inbox,
+            # where the hourly beets import (apps/navidrome) tags it and moves it into
+            # navidrome's library.
             - name: DOWNLOAD_DIR
               value: /downloads
+            - name: AUDIO_DOWNLOAD_DIR
+              value: /media/inbox
+            # yt-dlp's work files on the same share as the inbox: a finished audio file
+            # then lands in the inbox by rename, so beets never sees a half-copied one.
+            - name: TEMP_DIR
+              value: /media/.metube-tmp
+            # One folder per download, so beets can match each one as a release (a
+            # single, an EP) before it falls back to matching the track on its own.
+            # Playlists keep their own folder (MeTube's default playlist template).
+            - name: OUTPUT_TEMPLATE
+              value: "%(title)s [%(id)s]/%(title)s.%(ext)s"
             # The PVC is group-writable via fsGroup; the entrypoint cannot
             # chown as non-root.
             - name: CHOWN_DIRS
@@ -49,6 +63,8 @@ spec:
           volumeMounts:
             - name: downloads
               mountPath: /downloads
+            - name: media
+              mountPath: /media
           readinessProbe:
             httpGet:
               path: /
@@ -65,3 +81,6 @@ spec:
         - name: downloads
           persistentVolumeClaim:
             claimName: metube-downloads
+        - name: media
+          persistentVolumeClaim:
+            claimName: music-library

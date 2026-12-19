@@ -4,3 +4,10 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - service.yaml
+  - beets-cronjob.yaml
+configMapGenerator:
+  - name: beets-files
+    namespace: navidrome
+    files:
+      - config.yaml=beets-config.yaml
+      - beets-import.sh

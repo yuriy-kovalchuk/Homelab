@@ -17,7 +17,6 @@ resources:
   - apps-yk-update-checker.yaml
   - apps-jellyfin.yaml
   - apps-navidrome.yaml
-  - apps-metube.yaml
   - apps-romm.yaml
   - apps-whisper.yaml
   - llm-radiance.yaml
