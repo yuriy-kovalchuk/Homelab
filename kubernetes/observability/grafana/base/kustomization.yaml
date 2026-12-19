@@ -49,6 +49,7 @@ configMapGenerator:
       - dashboards/trivy.json
       - dashboards/kyverno.json
       - dashboards/external-secrets.json
+      - dashboards/tetragon-exec-audit.json
     options:
       labels:
         grafana_dashboard: "1"

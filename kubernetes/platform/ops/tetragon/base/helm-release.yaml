@@ -1,7 +1,8 @@
-# Tetragon: eBPF runtime visibility. Chart defaults: process exec/exit events
-# only, no TracingPolicies, host and kube-system events left out of the export.
-# The export-stdout sidecar prints the events as JSON, so Alloy ships them to
-# Loki like any other pod log: {namespace="kube-system", container="export-stdout"}.
+# Tetragon: eBPF runtime visibility. No TracingPolicies yet, so it records
+# process starts. The export-stdout sidecar prints the events as JSON, so Alloy
+# ships them to Loki like any other pod log:
+# {namespace="kube-system", container="export-stdout"}. Alloy also strips the
+# node_labels key (see k8s-monitoring's podLogsViaLoki stages).
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -26,3 +27,14 @@ spec:
     remediation:
       retries: 3
       remediateLastFailure: true
+  values:
+    tetragon:
+      # Chart default minus PROCESS_EXIT: exits repeat the whole process record
+      # and were ~70% of the events. Policy event types stay.
+      exportAllowList: |-
+        {"event_set":["PROCESS_EXEC", "PROCESS_KPROBE", "PROCESS_UPROBE", "PROCESS_TRACEPOINT", "PROCESS_LSM"]}
+      # Chart default plus longhorn-system: its instance managers start `nc`
+      # health probes non-stop (~72% of all events), drowning Loki.
+      exportDenyList: |-
+        {"health_check":true}
+        {"namespace":["", "cilium", "kube-system", "longhorn-system"]}
