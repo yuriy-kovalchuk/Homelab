@@ -70,13 +70,15 @@ spec:
               path: /
               port: http
             periodSeconds: 10
+          # yt-dlp and ffmpeg run inside this container: merging a large video went
+          # past 1Gi and was OOM-killed.
           resources:
             requests:
               cpu: 50m
-              memory: 128Mi
+              memory: 512Mi
             limits:
               cpu: "2"
-              memory: 1Gi
+              memory: 3Gi
       volumes:
         - name: downloads
           persistentVolumeClaim:
