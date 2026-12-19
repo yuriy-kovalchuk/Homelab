@@ -21,6 +21,7 @@ resources:
   - llm-strata.yaml
   - core-cert-manager.yaml
   - core-external-secrets.yaml
+  - core-keda.yaml
   - core-kyverno.yaml
   - observability-alerting-rules.yaml
   - observability-alertmanager.yaml

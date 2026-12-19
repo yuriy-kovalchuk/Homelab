@@ -6,3 +6,4 @@ resources:
   - ../../cert-manager/overlays/workload-prd
   - ../../external-secrets/overlays/workload-prd
   - ../../kyverno/overlays/workload-prd
+  - ../../keda/overlays/workload-prd
