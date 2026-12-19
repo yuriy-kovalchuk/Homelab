@@ -1,0 +1,22 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: pdfcraft
+  namespace: pdfcraft
+spec:
+  scaleTargetRef:
+    name: pdfcraft
+  minReplicaCount: 0
+  maxReplicaCount: 2
+  # Tools fetch their WASM bundles on demand, minutes after the page loads:
+  # keep the pod for KEDA's default 5 minutes so a session rarely hits a
+  # cold start in the middle.
+  cooldownPeriod: 300
+  triggers:
+    # The HTTP Add-on scaler counts requests at the interceptor proxy, so the
+    # app wakes from zero: the interceptor holds the first request while KEDA
+    # scales the deployment up.
+    - type: external-push
+      metadata:
+        scalerAddress: keda-add-ons-http-external-scaler.keda:9090
+        interceptorRoute: pdfcraft

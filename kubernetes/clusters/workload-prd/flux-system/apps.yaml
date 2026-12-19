@@ -20,7 +20,7 @@ spec:
   # Deployments: forgejo-runner-talos is parked with `kubectl scale` while
   # bahamut is off. Git's replicas: 1 only seeds the object on creation;
   # afterwards Flux leaves the count alone (still correcting image, resources,
-  # mounts, ...). whoami and httpbin are the same because KEDA owns their
+  # mounts, ...). whoami, httpbin and pdfcraft are the same because KEDA owns their
   # replica count (ScaledObjects in their base/); every other app in this
   # layer keeps its replica count Git-owned.
   ignore:
@@ -42,3 +42,9 @@ spec:
         kind: Deployment
         name: httpbin
         namespace: httpbin
+    - paths:
+        - /spec/replicas
+      target:
+        kind: Deployment
+        name: pdfcraft
+        namespace: pdfcraft

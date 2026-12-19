@@ -6,7 +6,9 @@ metadata:
   labels:
     app: pdfcraft
 spec:
-  replicas: 2
+  # KEDA owns the replica count (0-2, base/scaled-object.yaml); Flux ignores
+  # this field, so it only applies when the Deployment is created.
+  replicas: 1
   revisionHistoryLimit: 3
   selector:
     matchLabels:

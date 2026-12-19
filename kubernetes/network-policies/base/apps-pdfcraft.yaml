@@ -4,13 +4,24 @@ metadata:
   name: pdfcraft
   namespace: pdfcraft
 spec:
-  description: "Allow pdfcraft to receive traffic from the gateway and cluster (static site, no egress)"
+  description: "pdfcraft: from the KEDA HTTP add-on interceptor, which the HTTPRoute points at (static site, no egress)"
   endpointSelector:
     matchLabels:
       app: pdfcraft
   ingress:
+    # The gateway (as for whoami/httpbin), and below the KEDA HTTP add-on
+    # interceptor, which the HTTPRoute points at to scale pdfcraft from zero.
     - fromEntities:
         - ingress
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: keda
+            app.kubernetes.io/name: http-add-on
+            app.kubernetes.io/component: interceptor
       toPorts:
         - ports:
             - port: "80"

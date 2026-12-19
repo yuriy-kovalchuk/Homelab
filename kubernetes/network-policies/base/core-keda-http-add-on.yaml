@@ -43,6 +43,14 @@ spec:
             io.kubernetes.pod.namespace: whoami
         - matchLabels:
             io.kubernetes.pod.namespace: httpbin
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: pdfcraft
+            app: pdfcraft
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

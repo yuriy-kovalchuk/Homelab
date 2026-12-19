@@ -1,0 +1,18 @@
+apiVersion: http.keda.sh/v1beta1
+kind: InterceptorRoute
+metadata:
+  name: pdfcraft
+  namespace: pdfcraft
+spec:
+  target:
+    service: pdfcraft
+    port: 80
+  rules:
+    - hosts:
+        - pdfcraft.yuriykovalchuk.dev
+  scalingMetric:
+    requestRate:
+      # One nginx replica absorbs up to 50 rps with headroom; scale out beyond that.
+      targetValue: 50
+      window: 1m
+      granularity: 1s
