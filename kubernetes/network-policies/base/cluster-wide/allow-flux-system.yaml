@@ -8,9 +8,21 @@ spec:
     matchLabels:
       io.kubernetes.pod.namespace: flux-system
   ingress:
+    # Gateway route fluxcd.yuriykovalchuk.dev → flux-operator:9080.
     - fromEntities:
-        - cluster
         - ingress
+      toPorts:
+        - ports:
+            - port: "9080"
+              protocol: TCP
+    # Alloy scrapes /metrics from every flux controller (PodMonitor).
+    - fromEndpoints:
+        - matchLabels:
+            io.cilium.k8s.policy.serviceaccount: k8s-monitoring-alloy-metrics
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEntities:
         - kube-apiserver

@@ -8,9 +8,23 @@ spec:
     matchLabels:
       app: longhorn-manager
   ingress:
+    # apiserver admission webhook (longhorn-webhook-validator).
     - fromEntities:
-        - cluster
-        - ingress
+        - kube-apiserver
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "9502"
+              protocol: TCP
+    # Alloy scrapes /metrics from the manager API (ServiceMonitor).
+    - fromEndpoints:
+        - matchLabels:
+            io.cilium.k8s.policy.serviceaccount: k8s-monitoring-alloy-metrics
+      toPorts:
+        - ports:
+            - port: "9500"
+              protocol: TCP
   egress:
     - toEntities:
         - cluster
@@ -35,9 +49,8 @@ spec:
   endpointSelector:
     matchLabels:
       app: longhorn-driver-deployer
-  ingress:
-    - fromEntities:
-        - cluster
+  # No ingress rule: nothing reaches the deployer; the UI and CSI
+  # sidecars talk to it from the same namespace.
   egress:
     - toEntities:
         - cluster

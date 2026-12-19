@@ -8,10 +8,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: policy-reporter
       app.kubernetes.io/instance: policy-reporter
-  ingress:
-    - fromEntities:
-        - cluster
-        - ingress
+  # No ingress rule: only the UI (same namespace) consumes this API.
   egress:
     - toEntities:
         - kube-apiserver
@@ -24,8 +21,6 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    - toEntities:
-        - cluster
     - toEntities:
         - world
       toPorts:
@@ -56,8 +51,6 @@ spec:
             - port: "443"
               protocol: TCP
     - toEntities:
-        - cluster
-    - toEntities:
         - world
       toPorts:
         - ports:
@@ -87,8 +80,6 @@ spec:
             - port: "443"
               protocol: TCP
     - toEntities:
-        - cluster
-    - toEntities:
         - world
       toPorts:
         - ports:
@@ -106,9 +97,10 @@ spec:
       app.kubernetes.io/name: policy-reporter-ui
       app.kubernetes.io/instance: policy-reporter
   ingress:
+    # Gateway route kyverno-reporter.yuriykovalchuk.dev → policy-reporter-ui:8080.
     - fromEntities:
-        - cluster
         - ingress
-  egress:
-    - toEntities:
-        - cluster
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

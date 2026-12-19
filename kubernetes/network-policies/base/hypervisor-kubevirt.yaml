@@ -18,5 +18,8 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    - toEntities:
-        - cluster
+    # VM workload namespaces only (virt-launcher pods); extend this list
+    # when a new VM namespace is created.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kubevirt-steamos

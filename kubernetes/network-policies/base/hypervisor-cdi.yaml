@@ -18,8 +18,11 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    - toEntities:
-        - cluster
+    # VM workload namespaces only (CDI importers/clone targets); extend
+    # this list when a new VM namespace is created.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kubevirt-steamos
 ---
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
