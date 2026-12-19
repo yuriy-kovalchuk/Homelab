@@ -369,6 +369,18 @@ spec:
         pod: pod
         k8s.pod.name: k8s.pod.name
         service.instance.id: service.instance.id
+      # Tetragon appends every node label to each event (KubeVirt and NFD put
+      # hundreds on each node): ~92% of a 16-36 KB event. No Tetragon option
+      # drops it (field filters only see the inner event), so cut it here.
+      # node_labels is the last key of the JSON line.
+      extraLogProcessingStages: |
+        stage.match {
+          selector = "{namespace=\"kube-system\", container=\"export-stdout\"}"
+          stage.replace {
+            expression = `(,"node_labels":\{[^}]*\})`
+            replace    = ""
+          }
+        }
 
     applicationObservability:
       enabled: true
