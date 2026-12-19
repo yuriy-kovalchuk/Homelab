@@ -14,7 +14,6 @@ spec:
           - grafana-sc-datasources
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:
@@ -134,6 +133,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

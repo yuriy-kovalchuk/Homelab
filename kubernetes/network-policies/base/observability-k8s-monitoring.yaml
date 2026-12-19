@@ -231,8 +231,74 @@ spec:
       app.kubernetes.io/instance: k8s-monitoring-alloy-metrics
       app.kubernetes.io/name: alloy-metrics
   egress:
+    # Pod scrape targets: same port list as the ingress side in
+    # cluster-wide/allow-alloy-metrics-scraping.yaml.
+    - toEndpoints:
+        - matchExpressions:
+            - key: io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "2000"
+              protocol: TCP
+            - port: "3000"
+              protocol: TCP
+            - port: "3100"
+              protocol: TCP
+            - port: "3200"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+            - port: "9090"
+              protocol: TCP
+            - port: "9093"
+              protocol: TCP
+            - port: "9150"
+              protocol: TCP
+            - port: "9153"
+              protocol: TCP
+            - port: "9187"
+              protocol: TCP
+            - port: "9402"
+              protocol: TCP
+            - port: "9500"
+              protocol: TCP
+    # Host-network targets on every node: kubelet/cadvisor, node-exporter,
+    # kepler, beyla, Cilium agent/operator/envoy/hubble, Tetragon,
+    # controller-manager, scheduler, API server.
     - toEntities:
-        - cluster
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "10250"
+              protocol: TCP
+            - port: "9100"
+              protocol: TCP
+            - port: "9102"
+              protocol: TCP
+            - port: "19090"
+              protocol: TCP
+            - port: "9962"
+              protocol: TCP
+            - port: "9963"
+              protocol: TCP
+            - port: "9964"
+              protocol: TCP
+            - port: "9965"
+              protocol: TCP
+            - port: "2112"
+              protocol: TCP
+            - port: "10257"
+              protocol: TCP
+            - port: "10259"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
 ---
 # The cache watches pods, services and nodes for every Beyla instance.
 apiVersion: cilium.io/v2

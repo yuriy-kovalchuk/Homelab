@@ -10,7 +10,6 @@ spec:
       app: paperless
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:
@@ -43,6 +42,17 @@ spec:
     matchLabels:
       cnpg.io/cluster: pg-cluster-paperless
   ingress:
+    # Instances of this cluster: streaming replication and joins (5432),
+    # instance manager status (8000).
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-paperless
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             app: paperless
@@ -59,6 +69,15 @@ spec:
             - port: "8000"
               protocol: TCP
   egress:
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-paperless
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
     - toEntities:
         - kube-apiserver
       toPorts:

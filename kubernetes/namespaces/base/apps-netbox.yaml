@@ -3,4 +3,6 @@ kind: Namespace
 metadata:
   name: netbox
   labels:
+    # No blanket allow-same-namespace policy: see network-policies/base/apps-netbox.yaml
+    network.yuriykovalchuk.dev/allow-same-namespace: "false"
     beyla.grafana.com/instrument: "true"

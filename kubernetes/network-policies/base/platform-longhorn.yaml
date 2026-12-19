@@ -8,28 +8,25 @@ spec:
     matchLabels:
       app: longhorn-manager
   ingress:
-    # apiserver admission webhook (longhorn-webhook-validator).
+    # apiserver admission webhook (longhorn-webhook-validator). Alloy's scrape
+    # of the manager API on 9500 is in cluster-wide/allow-alloy-metrics-scraping.
     - fromEntities:
         - kube-apiserver
-        - host
-        - remote-node
       toPorts:
         - ports:
             - port: "9502"
-              protocol: TCP
-    # Alloy scrapes /metrics from the manager API (ServiceMonitor).
-    - fromEndpoints:
-        - matchLabels:
-            io.cilium.k8s.policy.serviceaccount: k8s-monitoring-alloy-metrics
-      toPorts:
-        - ports:
-            - port: "9500"
               protocol: TCP
   egress:
     - toEntities:
         - cluster
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -56,6 +53,12 @@ spec:
         - cluster
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -84,6 +87,12 @@ spec:
         - cluster
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -108,6 +117,12 @@ spec:
         - cluster
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -117,8 +132,15 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    - toEntities:
-        - world
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
@@ -135,7 +157,6 @@ spec:
       app: longhorn-ui
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:
@@ -162,6 +183,12 @@ spec:
         - cluster
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -190,6 +217,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -215,6 +248,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node

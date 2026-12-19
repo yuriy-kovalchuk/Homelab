@@ -3,10 +3,42 @@ kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: allow-alloy-metrics-scraping
 spec:
-  description: "Allow alloy-metrics to scrape Prometheus metrics from all pods in the cluster"
+  description: "Allow alloy-metrics to scrape Prometheus metrics from pods, on metrics ports only"
   endpointSelector: {}
   ingress:
+    # The ports Alloy scrapes (from Mimir's `up` series). A new scrape target on
+    # another port needs adding here, or its `up` goes to 0.
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: k8s-monitoring
             io.cilium.k8s.policy.serviceaccount: k8s-monitoring-alloy-metrics
+      toPorts:
+        - ports:
+            - port: "2000"   # cloudflared
+              protocol: TCP
+            - port: "3000"   # forgejo
+              protocol: TCP
+            - port: "3100"   # loki
+              protocol: TCP
+            - port: "3200"   # tempo
+              protocol: TCP
+            - port: "8000"   # kyverno
+              protocol: TCP
+            - port: "8080"   # cnpg operator, ESO, flux, keda, kube-state-metrics, mimir, trivy, talos-monitoring, yk-update-checker
+              protocol: TCP
+            - port: "8443"   # cdi
+              protocol: TCP
+            - port: "9090"   # yk-dns-manager
+              protocol: TCP
+            - port: "9093"   # alertmanager
+              protocol: TCP
+            - port: "9150"   # loki memcached exporter
+              protocol: TCP
+            - port: "9153"   # coredns
+              protocol: TCP
+            - port: "9187"   # cnpg postgres
+              protocol: TCP
+            - port: "9402"   # cert-manager
+              protocol: TCP
+            - port: "9500"   # longhorn-manager
+              protocol: TCP

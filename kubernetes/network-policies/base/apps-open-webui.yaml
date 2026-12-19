@@ -9,7 +9,6 @@ spec:
       app.kubernetes.io/name: open-webui
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:

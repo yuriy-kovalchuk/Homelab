@@ -9,7 +9,6 @@ spec:
       app.kubernetes.io/name: yk-update-checker
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:
@@ -33,8 +32,15 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    - toEntities:
-        - world
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"

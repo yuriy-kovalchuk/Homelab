@@ -21,11 +21,25 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
-    - toEntities:
-        - world
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
               protocol: TCP
             - port: "80"
+              protocol: TCP
+    # Harbor (harbor.yuriykovalchuk.dev, Traefik on TrueNAS).
+    - toCIDR:
+        - 10.0.3.3/32
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP

@@ -10,20 +10,22 @@ spec:
       app.kubernetes.io/component: admission-controller
       app.kubernetes.io/instance: vpa
   ingress:
+    # Admission webhook. Probes come from the host (allow-health-probes).
     - fromEntities:
         - kube-apiserver
-    - fromEntities:
-        - remote-node
-        - host
       toPorts:
         - ports:
-            - port: "10250"
-              protocol: TCP
-            - port: "443"
+            - port: "8000"
               protocol: TCP
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -48,6 +50,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -77,6 +85,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -108,6 +122,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node

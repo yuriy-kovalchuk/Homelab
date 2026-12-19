@@ -1,47 +1,197 @@
-# TODO: this policy is still too permissive — ingress CIDR rules and cluster egress
-# need tighter scoping once kube-system component requirements are fully mapped.
+# One policy per kube-system component that runs in the pod network (CoreDNS,
+# Hubble relay/UI, metrics-server, tetragon-operator). Cilium, Envoy, Tetragon
+# and the control plane run on the host network and are not selected here.
+# Probes come from the host (allow-health-probes) and Alloy scrapes CoreDNS on
+# 9153 (allow-alloy-metrics-scraping). A new kube-system workload is denied
+# until it gets its own entry.
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: allow-kube-system
+  name: kube-system-coredns
 spec:
+  description: "CoreDNS: DNS from every pod and node, upstream to the Talos host DNS, watches the API server"
   endpointSelector:
     matchLabels:
       io.kubernetes.pod.namespace: kube-system
+      k8s-app: kube-dns
   ingress:
     - fromEntities:
-        - ingress
-    - fromEntities:
-        - host
-        - remote-node
-    - fromEntities:
         - cluster
-    - fromCIDR:
-        - 10.0.5.0/24   # trusted
-        - 10.0.6.10/32  # Tailscale subnet router (remote clients are SNATed to it)
       toPorts:
         - ports:
-            - port: "80"
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+  egress:
+    # forward . /etc/resolv.conf -> Talos host DNS on the node
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
               protocol: TCP
             - port: "443"
               protocol: TCP
-  egress:
-    - toEntities:
-        - cluster
     - toEntities:
         - host
         - remote-node
       toPorts:
         - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
+            - port: "6443"
               protocol: TCP
-    - toEntities:
-        - world
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: kube-system-hubble-relay
+spec:
+  description: "Hubble relay: gRPC (plaintext server) from hubble-ui only; out to every Cilium agent's Hubble server on 4244"
+  endpointSelector:
+    matchLabels:
+      io.kubernetes.pod.namespace: kube-system
+      k8s-app: hubble-relay
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: hubble-ui
       toPorts:
         - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
+            - port: "4245"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "4244"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: kube-system-hubble-ui
+spec:
+  description: "Hubble UI: from the gateway only; out to Hubble relay and the API server"
+  endpointSelector:
+    matchLabels:
+      io.kubernetes.pod.namespace: kube-system
+      k8s-app: hubble-ui
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: hubble-relay
+      toPorts:
+        - ports:
+            - port: "4245"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: kube-system-metrics-server
+spec:
+  description: "metrics-server: aggregated API called by the API server; scrapes every kubelet on 10250"
+  endpointSelector:
+    matchLabels:
+      io.kubernetes.pod.namespace: kube-system
+      app.kubernetes.io/name: metrics-server
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "10250"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "10250"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: kube-system-tetragon-operator
+spec:
+  description: "tetragon-operator: manages Tetragon CRDs and pod info through the API server"
+  endpointSelector:
+    matchLabels:
+      io.kubernetes.pod.namespace: kube-system
+      app.kubernetes.io/name: tetragon-operator
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
               protocol: TCP

@@ -10,7 +10,6 @@ spec:
       app: pdfcraft
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:

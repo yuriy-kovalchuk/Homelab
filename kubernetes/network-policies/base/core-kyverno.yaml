@@ -9,20 +9,22 @@ spec:
       app.kubernetes.io/component: admission-controller
       app.kubernetes.io/instance: kyverno
   ingress:
+    # Admission webhooks. Probes come from the host (allow-health-probes).
     - fromEntities:
         - kube-apiserver
-    - fromEntities:
-        - remote-node
-        - host
       toPorts:
         - ports:
-            - port: "10250"
-              protocol: TCP
-            - port: "443"
+            - port: "9443"
               protocol: TCP
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -45,6 +47,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -65,3 +73,28 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kyverno-cleanup-controller-webhook
+  namespace: kyverno
+spec:
+  description: "Cleanup controller's validating webhook (CleanupPolicy) is called by the API server"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: cleanup-controller
+      app.kubernetes.io/instance: kyverno
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP

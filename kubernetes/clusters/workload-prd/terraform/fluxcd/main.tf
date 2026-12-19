@@ -4,6 +4,16 @@ module "fluxcd" {
   fluxcd_version = var.fluxcd_version
   namespace      = "flux-system"
 
+  # The chart's NetworkPolicy opens the web UI (9080) to every namespace; the
+  # Cilium policy allow-flux-system admits only the gateway.
+  values = [yamlencode({
+    web = {
+      networkPolicy = {
+        create = false
+      }
+    }
+  })]
+
 }
 
 resource "kubectl_manifest" "flux_instance" {
@@ -31,7 +41,10 @@ resource "kubectl_manifest" "flux_instance" {
         type          = "kubernetes"
         size          = var.flux_cluster_size
         multitenant   = false
-        networkPolicy = true
+        # Off: the operator's NetworkPolicies allow all egress from flux-system
+        # and open 8080/9080/9292 to every namespace, which overrides the
+        # Cilium policy (network-policies/base/cluster-wide/allow-flux-system.yaml).
+        networkPolicy = false
         domain        = "cluster.local"
       }
       kustomize = {

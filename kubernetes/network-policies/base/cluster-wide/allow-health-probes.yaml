@@ -6,7 +6,26 @@ spec:
   description: "Allow kubelet liveness/readiness probes and Cilium node health checks"
   endpointSelector: {}
   ingress:
+    # Kubelet probes come from the local node only. remote-node is left out on
+    # purpose: it would admit every other node and every host-network pod on
+    # them. API server calls into webhooks/aggregated APIs need their own
+    # `fromEntities: [kube-apiserver]` rule on the webhook port.
     - fromEntities:
         - host
-        - remote-node
         - health
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: allow-cilium-health
+spec:
+  description: "Cilium's per-node health endpoint is probed by the other nodes' agents (4240/TCP and ICMP)"
+  endpointSelector:
+    matchLabels:
+      "reserved:health": ""
+  ingress:
+    - fromEntities:
+        - remote-node
+  egress:
+    - toEntities:
+        - remote-node

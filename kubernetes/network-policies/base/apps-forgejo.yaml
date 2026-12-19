@@ -10,13 +10,20 @@ spec:
       app: forgejo
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:
             - port: "3000"
               protocol: TCP
             - port: "2222"
+              protocol: TCP
+    # Runners poll for jobs (forgejo-http.forgejo.svc:3000).
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: forgejo-runner
+      toPorts:
+        - ports:
+            - port: "3000"
               protocol: TCP
   egress:
     - toEndpoints:
@@ -26,8 +33,15 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
-    - toEntities:
-        - world
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
@@ -46,6 +60,17 @@ spec:
     matchLabels:
       cnpg.io/cluster: pg-cluster-forgejo
   ingress:
+    # Instances of this cluster: streaming replication and joins (5432),
+    # instance manager status (8000).
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-forgejo
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             app: forgejo
@@ -62,6 +87,15 @@ spec:
             - port: "8000"
               protocol: TCP
   egress:
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-forgejo
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
     - toEntities:
         - kube-apiserver
       toPorts:

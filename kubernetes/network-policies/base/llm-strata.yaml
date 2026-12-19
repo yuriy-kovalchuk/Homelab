@@ -11,6 +11,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: open-webui
+            app.kubernetes.io/name: open-webui
       toPorts:
         - ports:
             - port: "8080"

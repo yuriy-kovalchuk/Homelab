@@ -1,9 +1,13 @@
+# FluxInstance runs with `networkPolicy: false` (terraform/fluxcd): the
+# operator's own NetworkPolicies allowed all egress and opened 8080/9080/9292 to
+# every namespace, overriding this policy. Controller-to-controller traffic
+# (source-controller artifacts) is covered by the generated allow-same-namespace.
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: allow-flux-system
 spec:
-  description: "Allow flux-system controllers to reach kube-apiserver and internet for reconciliation"
+  description: "flux-system controllers: API server, Git/Helm/OCI sources on the internet and Harbor; UI from the gateway, metrics to Alloy"
   endpointSelector:
     matchLabels:
       io.kubernetes.pod.namespace: flux-system
@@ -18,6 +22,7 @@ spec:
     # Alloy scrapes /metrics from every flux controller (PodMonitor).
     - fromEndpoints:
         - matchLabels:
+            io.kubernetes.pod.namespace: k8s-monitoring
             io.cilium.k8s.policy.serviceaccount: k8s-monitoring-alloy-metrics
       toPorts:
         - ports:
@@ -26,11 +31,40 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
-        - world
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
               protocol: TCP
             - port: "80"
+              protocol: TCP
+    # Harbor (harbor.yuriykovalchuk.dev, Traefik on TrueNAS): Helm and OCI repositories.
+    - toCIDR:
+        - 10.0.3.3/32
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP

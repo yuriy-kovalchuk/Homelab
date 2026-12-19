@@ -12,6 +12,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -31,8 +37,15 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    - toEntities:
-        - world
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "53"
@@ -54,26 +67,22 @@ spec:
       app.kubernetes.io/component: webhook
       app.kubernetes.io/instance: cert-manager
   ingress:
+    # Admission/conversion webhook. Probes come from the host (allow-health-probes).
     - fromEntities:
         - kube-apiserver
-    - fromEntities:
-        - remote-node
-        - host
       toPorts:
         - ports:
             - port: "10250"
               protocol: TCP
-            - port: "443"
-              protocol: TCP
-    - fromEntities:
-        - cluster
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -98,6 +107,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -122,6 +137,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node

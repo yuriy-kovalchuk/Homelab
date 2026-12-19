@@ -10,7 +10,6 @@ spec:
       app.kubernetes.io/name: talos-monitoring
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:

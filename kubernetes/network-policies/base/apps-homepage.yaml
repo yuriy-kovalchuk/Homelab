@@ -32,15 +32,28 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    # siteMonitor status checks for everything outside the cluster: TrueNAS +
-    # its Traefik apps and OPNsense on 443, TrueNAS UI on 8443, Proxmox on 8006.
-    - toEntities:
-        - world
+    # siteMonitor status checks (config/services.yaml), the only egress outside
+    # the cluster; no internet (search runs in the browser, update check off).
+    # TrueNAS: Traefik apps on 443, UI on 8443.
+    - toCIDR:
+        - 10.0.3.3/32
       toPorts:
         - ports:
             - port: "443"
               protocol: TCP
             - port: "8443"
               protocol: TCP
+    # OPNsense UI.
+    - toCIDR:
+        - 10.0.4.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Proxmox storage host.
+    - toCIDR:
+        - 10.0.3.2/32
+      toPorts:
+        - ports:
             - port: "8006"
               protocol: TCP

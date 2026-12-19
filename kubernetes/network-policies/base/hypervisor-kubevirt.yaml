@@ -9,6 +9,12 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - host
         - remote-node
@@ -23,3 +29,28 @@ spec:
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kubevirt-steamos
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: kubevirt-apiserver-webhooks
+spec:
+  description: "virt-api (admission webhooks, subresources APIService) and virt-operator (its own webhook), called by the API server"
+  endpointSelector:
+    matchLabels:
+      io.kubernetes.pod.namespace: kubevirt
+    matchExpressions:
+      - key: kubevirt.io
+        operator: In
+        values:
+          - virt-api
+          - virt-operator
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+            - port: "8444"
+              protocol: TCP

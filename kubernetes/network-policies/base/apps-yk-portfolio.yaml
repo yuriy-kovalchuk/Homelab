@@ -10,8 +10,16 @@ spec:
       app: yk-portfolio
   ingress:
     - fromEntities:
-        - cluster
         - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Cloudflare Tunnel origin (terraform/cloudflare: yk-portfolio.yk-portfolio.svc).
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: cloudflared
+            app: cloudflared
       toPorts:
         - ports:
             - port: "8080"

@@ -3,6 +3,8 @@ kind: Namespace
 metadata:
   name: immich
   labels:
+    # No blanket allow-same-namespace policy: see network-policies/base/apps-immich.yaml
+    network.yuriykovalchuk.dev/allow-same-namespace: "false"
     beyla.grafana.com/instrument: "true"
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/audit: privileged

@@ -29,7 +29,6 @@ spec:
       app: opencloud
   ingress:
     - fromEntities:
-        - cluster
         - ingress
       toPorts:
         - ports:

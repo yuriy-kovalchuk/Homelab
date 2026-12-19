@@ -23,8 +23,17 @@ spec:
   endpointSelector: {}
   ingress:
     - fromEntities:
-        - cluster
         - ingress
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
+    # Mimir ruler sends alerts (alertmanager_url).
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: mimir
+            app.kubernetes.io/instance: mimir
+            app.kubernetes.io/component: ruler
       toPorts:
         - ports:
             - port: "9093"
