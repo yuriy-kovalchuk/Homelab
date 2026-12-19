@@ -29,6 +29,13 @@ spec:
       remediateLastFailure: true
   values:
     tetragon:
+      prometheus:
+        # Scraped by Alloy (prometheusOperatorObjects) into Mimir, job="tetragon",
+        # for the Tetragon dashboard. pod and binary are left out of the event
+        # metrics: every binary name and every pod would be its own series.
+        metricsLabelFilter: "namespace,workload"
+        serviceMonitor:
+          enabled: true
       # Chart default minus PROCESS_EXIT: exits repeat the whole process record
       # and were ~70% of the events. Policy event types stay.
       exportAllowList: |-

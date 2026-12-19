@@ -50,6 +50,7 @@ configMapGenerator:
       - dashboards/kyverno.json
       - dashboards/external-secrets.json
       - dashboards/tetragon-exec-audit.json
+      - dashboards/tetragon.json
     options:
       labels:
         grafana_dashboard: "1"
