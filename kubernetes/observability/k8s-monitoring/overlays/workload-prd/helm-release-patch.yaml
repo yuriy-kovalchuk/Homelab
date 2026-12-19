@@ -377,7 +377,7 @@ spec:
         stage.match {
           selector = "{namespace=\"kube-system\", container=\"export-stdout\"}"
           stage.replace {
-            expression = `(,"node_labels":\{[^}]*\})`
+            expression = `(,\s*"node_labels":\{[^}]*\})`
             replace    = ""
           }
         }
