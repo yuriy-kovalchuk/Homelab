@@ -33,6 +33,13 @@
         namespace: llm
         app: llama-cpp
         podSelector: app=llama-cpp
+    - Whisper ASR:
+        icon: mdi-microphone-message
+        href: https://whisper.yuriykovalchuk.dev
+        description: Speech to text (CPU)
+        namespace: whisper
+        app: whisper
+        podSelector: app=whisper
 
 - Apps:
     - Immich:
@@ -83,6 +90,36 @@
         namespace: yk-update-checker
         app: yk-update-checker
 
+- Media:
+    - Jellyfin:
+        icon: jellyfin.svg
+        href: https://jellyfin.yuriykovalchuk.dev
+        description: Films and series
+        namespace: jellyfin
+        app: jellyfin
+        podSelector: app=jellyfin
+    - Navidrome:
+        icon: navidrome.svg
+        href: https://navidrome.yuriykovalchuk.dev
+        description: Music streaming
+        namespace: navidrome
+        app: navidrome
+        podSelector: app=navidrome
+    - MeTube:
+        icon: metube.svg
+        href: https://metube.yuriykovalchuk.dev
+        description: YouTube downloads (audio → beets → Navidrome)
+        namespace: navidrome
+        app: metube
+        podSelector: app=metube
+    - RomM:
+        icon: romm.svg
+        href: https://romm.yuriykovalchuk.dev
+        description: Retro game library and browser emulators
+        namespace: romm
+        app: romm
+        podSelector: app=romm
+
 - Observability:
     - Grafana:
         icon: grafana.svg
@@ -108,6 +145,13 @@
         description: Cilium network flows
         namespace: kube-system
         app: hubble-ui
+    - Tetragon UI:
+        icon: mdi-radar
+        href: https://tetragon-ui.yuriykovalchuk.dev
+        description: Runtime security events
+        namespace: tetragon-ui
+        app: tetragon-ui
+        podSelector: app.kubernetes.io/name=tetragon-ui,app.kubernetes.io/component=server
     - Talos monitoring:
         icon: talos.svg
         href: https://talos-monitoring.yuriykovalchuk.dev

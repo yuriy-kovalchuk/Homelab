@@ -17,6 +17,9 @@ layout:
   Apps:
     style: row
     columns: 3
+  Media:
+    style: row
+    columns: 4
   Observability:
     style: row
     columns: 3
