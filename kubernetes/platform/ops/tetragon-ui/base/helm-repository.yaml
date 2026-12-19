@@ -1,0 +1,12 @@
+# Published by the tetragon-ui repo's Forgejo CI (on main) to Harbor's homelab
+# project, which allows anonymous pulls.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: tetragon-ui
+  namespace: tetragon-ui
+spec:
+  interval: 1h
+  url: oci://harbor.yuriykovalchuk.dev/homelab/charts/tetragon-ui
+  ref:
+    tag: "0.1.0"

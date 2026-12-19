@@ -1,0 +1,64 @@
+# tetragon-ui server: reached through the internal gateway's Envoy only, and
+# watches EndpointSlices in its namespace. Its calls to the relays stay in the
+# namespace (allow-same-namespace).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tetragon-ui-server
+  namespace: tetragon-ui
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: tetragon-ui
+      app.kubernetes.io/component: server
+  ingress:
+    # The UI has no login and shows command lines: the gateway's Envoy only,
+    # not the whole cluster.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: tetragon-ui
+            app.kubernetes.io/component: relay
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+---
+# tetragon-ui relay: answers the server's mTLS gRPC and nothing else. It
+# reaches Tetragon over a unix socket, so it is given no egress.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tetragon-ui-relay
+  namespace: tetragon-ui
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: tetragon-ui
+      app.kubernetes.io/component: relay
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: tetragon-ui
+            app.kubernetes.io/component: server
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP

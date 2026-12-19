@@ -13,3 +13,4 @@ resources:
   - ../../clean-pods/overlays/workload-prd
   - ../../longhorn-maintenance/overlays/workload-prd
   - ../../tetragon/overlays/workload-prd
+  - ../../tetragon-ui/overlays/workload-prd

@@ -1,0 +1,33 @@
+# Internal gateway only. The UI has no login and shows command lines: keep it
+# off cloudflared.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tetragon-ui
+  namespace: tetragon-ui
+spec:
+  parentRefs:
+    - name: internal
+      namespace: kube-system
+      sectionName: https-tetragon-ui
+  hostnames:
+    - "tetragon-ui.yuriykovalchuk.dev"
+  rules:
+    # The live feed is a Server-Sent Events stream that stays open; Envoy's
+    # default 15s route timeout would cut it.
+    - matches:
+        - path:
+            type: Exact
+            value: /events/sse
+      timeouts:
+        request: "0s"
+      backendRefs:
+        - name: tetragon-ui-server
+          port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: tetragon-ui-server
+          port: 8080

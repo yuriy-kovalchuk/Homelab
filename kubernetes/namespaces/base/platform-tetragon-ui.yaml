@@ -1,0 +1,12 @@
+# Privileged for one reason: the tetragon-ui relay mounts the node's
+# /var/run/tetragon (hostPath, read-only), which baseline refuses. Kyverno
+# still enforces everything else; its exception covers hostPath for the
+# relay only.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tetragon-ui
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

@@ -1,0 +1,22 @@
+# The relay reads the node's Tetragon socket through a read-only hostPath of
+# /var/run/tetragon. It runs as 65532 with supplementary group 0, no
+# privilege, all capabilities dropped and RuntimeDefault seccomp, so hostPath
+# is all it needs excused. The server is not covered.
+apiVersion: policies.kyverno.io/v1beta1
+kind: PolicyException
+metadata:
+  name: tetragon-ui
+  namespace: tetragon-ui
+spec:
+  matchConditions:
+    - name: exclude-tetragon-ui-relay
+      expression: >-
+        object.metadata.namespace == 'tetragon-ui' &&
+        has(object.metadata.labels) &&
+        'app.kubernetes.io/component' in object.metadata.labels &&
+        object.metadata.labels['app.kubernetes.io/component'] == 'relay'
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: disallow-host-path
+    - kind: ValidatingPolicy
+      name: restrict-volume-types

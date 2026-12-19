@@ -430,3 +430,18 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: "talos-monitoring"
+    - name: https-tetragon-ui
+      port: 443
+      protocol: HTTPS
+      hostname: "tetragon-ui.yuriykovalchuk.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tetragon-ui-gw-tls
+            kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: "tetragon-ui"

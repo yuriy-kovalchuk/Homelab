@@ -19,6 +19,7 @@ resources:
   - platform-node-feature-discovery.yaml
   - hypervisor-kubevirt.yaml
   - platform-longhorn.yaml
+  - platform-tetragon-ui.yaml
   - platform-trivy.yaml
   - platform-truenas-csi.yaml
   - vms-steamos.yaml

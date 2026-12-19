@@ -1,0 +1,53 @@
+# tetragon-ui: a read-only web UI over Tetragon's live process events. A relay
+# per node (DaemonSet) reads the node's Tetragon socket and re-serves a
+# read-only subset of its gRPC API over mTLS; the server fans the relays in
+# and serves the UI. Neither writes to Tetragon: the relay refuses every
+# write RPC.
+#
+# The relay mounts /var/run/tetragon read-only and joins group 0 to open the
+# socket (srw-rw---- root:root), so the namespace is PSA privileged and the
+# relay has a PolicyException for hostPath only
+# (policies/base/exceptions/platform-tetragon-ui.yaml).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tetragon-ui
+  namespace: tetragon-ui
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: tetragon-ui
+    namespace: tetragon-ui
+  timeout: 5m
+  install:
+    createNamespace: false
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+      remediateLastFailure: true
+  values:
+    # Built by the tetragon-ui repo's Forgejo CI: <appVersion>-<commit>.
+    image:
+      repository: harbor.yuriykovalchuk.dev/homelab/tetragon-ui
+      tag: "0.1.0-bf480d3"
+    # Self-signed CA, its Issuer and the two leaves, from cert-manager (core).
+    certManager:
+      enabled: true
+    server:
+      # Every node's process events stay in the window whether or not anyone
+      # is watching; 20k events per node.
+      followAll: true
+      # Ingress is admitted by the CiliumNetworkPolicy (the gateway's Envoy),
+      # which a Kubernetes NetworkPolicy cannot name.
+      allowedSources: []
+      resources:
+        requests:
+          cpu: 50m
+          memory: 96Mi
+        limits:
+          memory: 384Mi
+    relay:
+      socketPath: /var/run/tetragon/tetragon.sock
