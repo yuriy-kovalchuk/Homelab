@@ -12,6 +12,7 @@ spec:
         - whoami.yuriykovalchuk.dev
   scalingMetric:
     requestRate:
-      targetValue: 5
+      # One replica absorbs up to 50 rps with headroom; scale out beyond that.
+      targetValue: 50
       window: 1m
       granularity: 1s
