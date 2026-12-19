@@ -1,0 +1,37 @@
+# MeTube: reachable only through the gateway; egress only to the internet
+# (yt-dlp fetches from arbitrary sites). DNS, probes and scraping come from
+# cluster-wide/.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: metube
+  namespace: metube
+spec:
+  description: "MeTube: gateway ingress on 8081, internet egress for yt-dlp"
+  endpointSelector:
+    matchLabels:
+      app: metube
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+  egress:
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            # Some extractors follow plain-http redirects.
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

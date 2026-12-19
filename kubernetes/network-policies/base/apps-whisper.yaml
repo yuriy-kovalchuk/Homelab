@@ -1,0 +1,34 @@
+# Whisper ASR: reachable only through the gateway; egress only to the
+# internet (the ASR model downloads from Hugging Face on first use). DNS,
+# probes and scraping come from cluster-wide/.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: whisper
+  namespace: whisper
+spec:
+  description: "Whisper ASR webservice: gateway ingress on 9000, internet egress for model downloads"
+  endpointSelector:
+    matchLabels:
+      app: whisper
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
+  egress:
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

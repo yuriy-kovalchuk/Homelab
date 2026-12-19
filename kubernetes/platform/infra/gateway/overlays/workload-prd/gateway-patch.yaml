@@ -445,3 +445,48 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: "tetragon-ui"
+    - name: https-metube
+      port: 443
+      protocol: HTTPS
+      hostname: "metube.yuriykovalchuk.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: metube-gw-tls
+            kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: "metube"
+    - name: https-romm
+      port: 443
+      protocol: HTTPS
+      hostname: "romm.yuriykovalchuk.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: romm-gw-tls
+            kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: "romm"
+    - name: https-whisper
+      port: 443
+      protocol: HTTPS
+      hostname: "whisper.yuriykovalchuk.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: whisper-gw-tls
+            kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: "whisper"

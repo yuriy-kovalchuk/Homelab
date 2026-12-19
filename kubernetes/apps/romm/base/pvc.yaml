@@ -1,0 +1,15 @@
+# Everything under /romm: config, resources (covers, screenshots), the game
+# library and uploads. On longhorn-1r for now (test setup, same as
+# jellyfin/navidrome); move to a TrueNAS share when the library grows.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-data
+  namespace: romm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 50Gi

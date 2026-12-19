@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: romm
+  labels:
+    # No blanket allow-same-namespace policy: the CNPG cluster shares the
+    # namespace, see network-policies/base/apps-romm.yaml.
+    network.yuriykovalchuk.dev/allow-same-namespace: "false"
+    beyla.grafana.com/instrument: "true"

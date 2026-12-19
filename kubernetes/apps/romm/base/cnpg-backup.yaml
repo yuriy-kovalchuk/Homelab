@@ -1,0 +1,52 @@
+# Backups of pg-cluster-romm with the Barman Cloud plugin: continuous WAL
+# archiving plus a daily base backup to s3://cnpg-backups/pg-cluster-romm on
+# RustFS (TrueNAS), kept 14 days (point-in-time recovery inside that window).
+# Credentials: ExternalSecret cnpg-backup-s3 (Vault kubernetes/cnpg/s3).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: rustfs
+  namespace: romm
+spec:
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://cnpg-backups/
+    endpointURL: https://s3.yuriykovalchuk.dev
+    # No bucket-name DNS records exist for virtual-hosted style.
+    s3AddressingStyle: path
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-s3
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: zstd
+      maxParallel: 2
+    data:
+      compression: zstd
+      jobs: 2
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 512Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: pg-cluster-romm-daily
+  namespace: romm
+spec:
+  # Seconds first; UTC. Minute kept clear of the other four clusters' slots.
+  schedule: "0 12 1 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: pg-cluster-romm
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

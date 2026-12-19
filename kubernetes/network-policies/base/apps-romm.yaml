@@ -1,0 +1,125 @@
+# RomM: reachable only through the gateway; egress to its CNPG cluster and
+# the internet (metadata scraping). The namespace has no
+# allow-same-namespace policy, so the database flows are explicit. DNS,
+# probes and scraping come from cluster-wide/.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: romm
+  namespace: romm
+spec:
+  description: "RomM — gateway ingress on 8080, egress to db and metadata providers only"
+  endpointSelector:
+    matchLabels:
+      app: romm
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-romm
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pg-cluster-romm
+  namespace: romm
+spec:
+  description: "RomM CNPG cluster — romm connects, operator manages, instance manager reaches the API server"
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: pg-cluster-romm
+  ingress:
+    # Instances of this cluster: streaming replication and joins (5432),
+    # instance manager status (8000).
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-romm
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app: romm
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: cnpg-system
+            app.kubernetes.io/name: cloudnative-pg
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: pg-cluster-romm
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    - toEntities:
+        - remote-node
+        - host
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pg-cluster-romm-backups-to-rustfs
+  namespace: romm
+spec:
+  description: "Barman Cloud sidecar ships WAL and base backups to RustFS (s3.yuriykovalchuk.dev, Traefik on TrueNAS)"
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: pg-cluster-romm
+  egress:
+    - toCIDR:
+        - 10.0.3.3/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

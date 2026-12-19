@@ -1,0 +1,13 @@
+# Model and audio cache. Without it every pod start re-downloads the model.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: whisper-cache
+  namespace: whisper
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 5Gi

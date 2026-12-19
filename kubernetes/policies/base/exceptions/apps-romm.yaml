@@ -1,0 +1,20 @@
+apiVersion: policies.kyverno.io/v1beta1
+kind: PolicyException
+metadata:
+  name: romm
+  namespace: romm
+spec:
+  # The RomM image's s6-overlay init runs as root: it owns /run and drops
+  # privileges for nginx/gunicorn itself, which needs the image's default
+  # capability set. Everything else the baseline asks for is satisfied by
+  # the Deployment (seccomp, no privilege escalation).
+  matchConditions:
+    - name: exclude-romm
+      expression: "object.metadata.namespace == 'romm'"
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: require-run-as-non-root-user
+    - kind: ValidatingPolicy
+      name: require-run-as-nonroot
+    - kind: ValidatingPolicy
+      name: disallow-capabilities-strict

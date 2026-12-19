@@ -15,6 +15,9 @@ resources:
   - ../../pdfcraft/overlays/workload-prd
   - ../../jellyfin/overlays/workload-prd
   - ../../navidrome/overlays/workload-prd
+  - ../../metube/overlays/workload-prd
+  - ../../romm/overlays/workload-prd
+  - ../../whisper/overlays/workload-prd
 # Everything in this layer runs on workers only, never on a control plane
 # (see workers-only-pod-template.yaml).
 patches:

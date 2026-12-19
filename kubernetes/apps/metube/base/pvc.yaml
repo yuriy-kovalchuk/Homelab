@@ -1,0 +1,14 @@
+# Downloads stay on longhorn-1r for now (test setup, same as
+# jellyfin/navidrome); move to a TrueNAS share when the library grows.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: metube-downloads
+  namespace: metube
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1r
+  resources:
+    requests:
+      storage: 20Gi

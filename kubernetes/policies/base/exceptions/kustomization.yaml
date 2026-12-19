@@ -5,6 +5,7 @@ resources:
   - apps-immich.yaml
   - apps-llama-cpp.yaml
   - apps-open-webui.yaml
+  - apps-romm.yaml
   - apps-yk-update-checker.yaml
   - llm-strata.yaml
   - kube-system.yaml

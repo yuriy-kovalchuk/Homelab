@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-cluster-romm
+  namespace: romm
+spec:
+  # 2 so drains do not block: the operator switches the primary over to the
+  # other instance instead of a single-instance PDB stopping the eviction.
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:aa612272d7842711011a266d763111ff0ada3a61b7c040d1e6905654fdd5b0f5
+  bootstrap:
+    initdb:
+      database: romm
+      owner: romm
+      secret:
+        name: romm-db
+      dataChecksums: true
+  storage:
+    storageClass: truenas-csi-iscsi
+    size: 5Gi
+  monitoring:
+    enablePodMonitor: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  # WAL archiving and base backups through the Barman Cloud plugin
+  # (ObjectStore "rustfs" in cnpg-backup.yaml).
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: rustfs

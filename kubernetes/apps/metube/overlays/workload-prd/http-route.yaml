@@ -1,0 +1,20 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: metube
+  namespace: metube
+spec:
+  parentRefs:
+    - name: internal
+      namespace: kube-system
+      sectionName: https-metube
+  hostnames:
+    - "metube.yuriykovalchuk.dev"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: metube
+          port: 8081
