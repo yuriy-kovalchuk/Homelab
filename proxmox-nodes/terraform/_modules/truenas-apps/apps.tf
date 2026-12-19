@@ -41,11 +41,14 @@ resource "truenas_app" "traefik" {
           - traefik.http.routers.dashboard.entrypoints=websecure
           - traefik.http.routers.dashboard.tls.certresolver=letsencrypt
           - traefik.http.routers.dashboard.service=api@internal
+        # Terminates TLS for all S3 traffic (Loki, Mimir, Tempo, CNPG backups).
+        # At 128M / 0.5 CPU it was OOM-killed under Tempo's parallel reads; for a
+        # few seconds after each restart it answers 404 for every route.
         deploy:
           resources:
             limits:
-              cpus: '0.5'
-              memory: 128M
+              cpus: '1.0'
+              memory: 512M
         networks:
           - proxy
 

@@ -41,7 +41,8 @@ resource "truenas_app" "rustfs" {
           resources:
             limits:
               cpus: '1.0'
-              memory: 1G
+              # sat at 961M of 1G with Loki, Mimir, Tempo and CNPG writing
+              memory: 2G
         networks:
           - proxy
 

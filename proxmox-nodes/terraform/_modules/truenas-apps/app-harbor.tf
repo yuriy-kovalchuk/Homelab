@@ -24,7 +24,7 @@
 #   4. No published ports: Traefik owns 80/443, so `proxy` joins traefik_proxy and
 #      is routed by label. external_url keeps Harbor from trying to terminate TLS.
 #   5. deploy.resources.limits on every service — this VM has 11.4 GiB with no swap
-#      shared with Vault, RustFS, Traefik and Dockhand. Ceilings total 2.75 GiB.
+#      shared with Vault, RustFS, Traefik and Dockhand. Harbor's ceilings total 2.75 GiB.
 #
 # Upgrades: bump local.harbor_version and re-apply. That re-triggers prepare (which
 # regenerates the configs and preserves the secrets already under data/secret) and
