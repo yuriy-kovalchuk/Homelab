@@ -109,3 +109,24 @@ spec:
         - ports:
             - port: "9093"
               protocol: TCP
+---
+# Tempo's metrics generator (service graphs, span metrics) remote-writes here.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mimir-ingress-from-tempo
+  namespace: mimir
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: distributor
+      app.kubernetes.io/instance: mimir
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: tempo
+            app.kubernetes.io/name: tempo
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
