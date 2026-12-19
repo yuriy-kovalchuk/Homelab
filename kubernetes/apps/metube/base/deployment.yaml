@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: metube
-          image: ghcr.io/alexta69/metube:2025-05-01@sha256:47611e7196e2da6619b3a387dd4f0aabfa3ceda3a7c736a5d28211c59b32f6d3
+          image: ghcr.io/alexta69/metube:2026.12.17@sha256:a1e9f7e68fe269eaacd4d6cead981dc2c740f8fe338e1064041a61bd80f65bf8
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
