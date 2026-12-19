@@ -18,6 +18,9 @@ spec:
       labels:
         app: romm
     spec:
+      # The Service is called romm, so service links would set ROMM_PORT to
+      # tcp://<ip>:8080, and RomM reads ROMM_PORT as nginx's listen port.
+      enableServiceLinks: false
       # The image's s6-overlay init runs as root: it owns /run and drops
       # privileges for nginx/gunicorn itself. See PolicyException apps-romm.
       securityContext:
@@ -34,6 +37,9 @@ spec:
               value: postgresql
             - name: DB_HOST
               value: pg-cluster-romm-rw
+            # RomM defaults to MariaDB's 3306 even with the postgresql driver.
+            - name: DB_PORT
+              value: "5432"
             - name: DB_NAME
               value: romm
             - name: DB_USER
