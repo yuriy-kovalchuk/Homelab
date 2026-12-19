@@ -22,49 +22,21 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # Seeds our --max-context override onto the PVC as a normal writable
-        # file instead of mounting the ConfigMap there directly: the engine's
-        # auto wrapper does cfg_path.touch() on it every launch (a "most
-        # recently used" marker), which fails outright on a read-only
-        # ConfigMap subPath mount (ConfigMap volumes can never be writable,
-        # no matter how they're mounted). Copying overwrites it fresh on
-        # every pod start, so it's still self-healing/declarative -- just one
-        # step removed from a live mount.
-        - name: seed-model-configs
-          image: alpine:3.25.1
-          command:
-            - sh
-            - -c
-            - |
-              set -eu
-              cp /configs/strata-iq3_s.json /data/config/strata-iq3_s.json
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-          volumeMounts:
-            - name: model-configs
-              mountPath: /configs
-              readOnly: true
-            - name: data
-              mountPath: /data
       containers:
         - name: strata
-          # Built by git.yuriykovalchuk.dev/yuriy/Strata CI (Strata 628f749 = v0.2.13.1,
-          # engine 0.1.59.1, gfx1201, ROCm 7.2.4, repo 2f515b4). The pinned configs in
-          # configmap-model-configs.yaml keep 0.1.x setup's choices -- regenerate one
-          # with STRATA_MODE=auto and no seeded file to pick up newer setup defaults.
-          image: harbor.yuriykovalchuk.dev/homelab/strata:628f749-gfx1201-rocm7.2.4-2f515b4@sha256:d24fb1cb5be272cc87b641118d2540b07aaa2593b97685ba8ca61afe6a2b7007
+          # Upstream's ready-made image for RDNA4 (RX 9000 / R9700, gfx1200/gfx1201): Strata
+          # 0.2.35 = the Terminal (`strata launch`) + the HIP engine package + upstream's
+          # tools/docker/entrypoint.sh. It replaces our own source build
+          # (git.yuriykovalchuk.dev/yuriy/Strata). It bundles the strata, hy4, inkling2, ling32
+          # and q4_lite engines, NOT strata-nemochonk (no Linux R9700 build upstream).
+          # The first start moves /data/models, /data/packs and /data/mtp into
+          # /data/Strata-data (a rename, no copy); run settings live in /data/install,
+          # presets and the API key in /data/state.
+          image: ghcr.io/niko1221/strata:0.2.35-rocm-gfx120x@sha256:a62d41cf8a8434be9688187a30ef86901a1fed0a261ce3f65b6dfd32b695b373
           env:
-            # auto: if MODEL has no config yet, run Strata's setup first, then serve.
-            # This pod has no internet egress, so setup runs offline on the files
-            # strata-model-download put on /data (it skips shards with a .done marker and
-            # reuses the MTP layer): it only packs the model and writes the config.
-            # Setup must run here, not in the download Job: it needs the GPU.
-            - name: STRATA_MODE
-              value: auto
+            # 256,000 of the trained 262,144 (KV is int8, below).
+            - name: CONTEXT
+              value: "256000"
             # Which model to serve (with FAMILY below): the defaults on first apply
             # only. Flux ignores both values (clusters/workload-prd/flux-system/llm.yaml),
             # switch them with `kubectl set env`, see ../README.md. The ignore rule
@@ -72,52 +44,36 @@ spec:
             # place and appends a new name at the end, so the live list matches).
             - name: MODEL
               value: IQ3_S
-            # Without an API key Strata only answers Host names it knows (DNS
-            # rebinding guard); the gateway and in-cluster names have to be listed.
-            - name: STRATA_ALLOWED_HOSTS
-              value: strata.yuriykovalchuk.dev,strata,strata.llm-strata,strata.llm-strata.svc,strata.llm-strata.svc.cluster.local
-            # qwen = Qwen3.8-Flash-Next (MODEL IQ3_S), qwen36 = Qwen3.6-35B-A3B (MODEL Q8_0)
+            # KV cache format: int8 as before (fp16 doubles it and shrinks the expert cache).
+            - name: KV
+              value: int8
+            # qwen = Qwen3.8-Flash-Next (MODEL IQ3_S), qwen36 = Qwen3.6-35B-A3B (MODEL Q8_0 / UD-Q6_K_XL)
             - name: FAMILY
               value: qwen
-            # Picture reader for the model's config: cpu | gpu | no (see ../README.md).
-            # Kept last on purpose -- the Flux ignore rule points at env[1] and env[3].
-            # Flux owns this one (not ignored): the reader IQ3_S really serves is the one
-            # in its seeded config, so change it and the ConfigMap in the same commit.
+            # Picture reader: off | on | cpu | gpu. cpu as before (no VRAM off the expert cache).
             - name: VISION
               value: cpu
-            # Exact expert routing, no speed-for-quality trades (after VISION: the
-            # Flux ignore rule points at env[1] and env[3]). The engine inherits the
-            # pod env; a model config's own "env" would override it.
-            # Tail skip is ON by default on gfx1201 whenever some experts are not
-            # in VRAM (IQ3_S, Qwen3.6 Q8_0): a missed expert that every token of a
-            # verify window routes at rank 7 or lower is neither copied nor computed.
-            # Upstream measured teacher-forced KL 0.077 vs off (0.20 on agent text)
-            # for +6-15% decode.
-            - name: STRATA_ROUTE_TAIL_SKIP
-              value: "0"
-            # Residency-biased routing (router prefers experts already on the card).
-            # Off by default and CUDA-only today, but 0.2.7 once turned it on by
-            # itself; pinning 0 keeps a future default from flipping it back.
-            - name: STRATA_ROUTE_PRIOR
-              value: "0"
-            # Exact long-context attention. Since 0.2.11 gfx12 scores which blocks of
-            # the past context attention reads on the matrix cores once a prompt is past
-            # 28,672 tokens: +5.7% prompt at 98K, but it changes the answers (first-token
-            # KL 0.0018 mean, 0.0055 max upstream). We serve 256K and want the exact path.
-            # Per switch, not STRATA_GFX12_DEFAULTS=0: that would also drop the
-            # bit-exact gfx12 speed switches.
-            - name: STRATA_SELECT_WMMA
-              value: "0"
-            # Keep the model's own bf16 hyper-connection weights. On by default on
-            # gfx12: the engine re-quantizes them to Q8_0 at load for +2.5-4% decode
-            # ("answers differ slightly", KL 0.0003-0.0010 over noise upstream).
-            - name: STRATA_HC_Q8
-              value: "0"
-            # No CPU share in the prompt path. Since 0.2.9 a single gfx12 card has the
-            # CPU take some experts of prompt chunks up to 1,536 tokens (+18-31% on
-            # 500-1,000-token prompts, first-token KL ~0.02 at 1K upstream).
-            - name: STRATA_PREFILL_CPU_SHARE
-              value: "0"
+            # Exact answers: every engine default that trades accuracy for speed on gfx12
+            # is turned off (a value set here is never overridden by the engine; the
+            # launcher saves it into the preset and the run settings' env). Grep the engine
+            # log for "change the answers" / "answers differ" after every bump.
+            #   ROUTE_TAIL_SKIP=0    skip low-rank missed experts (default 0 since 0.2.17; pinned)
+            #   ROUTE_PRIOR=0        residency-biased routing (default off; pinned)
+            #   SELECT_WMMA=0        matrix-core QSA scorer past 28,672 tokens (gfx12 default; KL 0.002)
+            #   HC_Q8=0              bf16 hyper-connection weights re-quantized to Q8_0
+            #   PREFILL_CPU_SHARE=0  CPU experts in short prompts (gfx12 default; KL 0.02 at 1K)
+            #   MMQ_KQ=0             K-quant experts (UD-Q*_K_XL) on MMQ prompt kernels (gfx12 default; KL 0.03)
+            # Left on: the R9700 EXACT path (0.2.32+, bit-identical greedy ids, faster) and
+            # drafting (verified, the answer is the plain answer). No TUNE.
+            - name: STRATA_SET
+              value: >-
+                STRATA_ROUTE_TAIL_SKIP=0 STRATA_ROUTE_PRIOR=0 STRATA_SELECT_WMMA=0
+                STRATA_HC_Q8=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_MMQ_KQ=0
+            # Host names the server answers without an API key (DNS rebinding guard).
+            # No API_KEY is set: the first start makes one and keeps it in
+            # /data/state/api-key (`kubectl -n llm-strata exec deploy/strata -- cat /data/state/api-key`).
+            - name: STRATA_ALLOWED_HOSTS
+              value: strata.yuriykovalchuk.dev,strata,strata.llm-strata,strata.llm-strata.svc,strata.llm-strata.svc.cluster.local
           ports:
             - name: http
               containerPort: 8080
@@ -163,6 +119,3 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: strata-data
-        - name: model-configs
-          configMap:
-            name: strata-model-configs

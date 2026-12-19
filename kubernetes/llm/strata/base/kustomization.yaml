@@ -6,4 +6,3 @@ resources:
   - model-download
   - deployment.yaml
   - service.yaml
-  - configmap-model-configs.yaml

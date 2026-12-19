@@ -1,20 +1,22 @@
 # <url> <path under strata-data> [<sha256>]
 #
-# Files go exactly where Strata's setup looks for them; the .done marker the
-# downloader writes is also setup's own "already downloaded" marker. The engine
-# pod has no egress, so setup (which needs the GPU) only packs these offline.
+# Files go exactly where Strata looks for them: since 0.2.x (the upstream image)
+# that is /data/Strata-data/models/... (the first start of that image moved the
+# older /data/models there). The .done marker the downloader writes is also
+# Strata's own "already downloaded" marker. The engine pod has no egress, so the
+# launcher only prepares these offline.
 #
 # Qwen3.8-Flash-Next GSQ-RCO, at the revision Strata's setup.py pins
 # (HF_REVISIONS). Shard 2 (the 29 GB lookup table) is the same file for every
 # size: for another size list only its shard 1, setup hardlinks shard 2. The
-# MTP draft layer (/data/mtp) is already on the volume and shared.
-https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
+# MTP draft layer (/data/Strata-data/mtp) is already on the volume and shared.
+https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf Strata-data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf Strata-data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
 
 # its picture reader (0.9 GB; setup only uses it when VISION is cpu/gpu). It goes in
 # models/, next to the size folders, not inside one: setup looks for one file shared by
 # every size. The SHA-256 is Strata's own pin (setup.py's ISTA_FILES).
-https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/mmproj-Qwen3.8-Flash-Next-BF16.gguf models/mmproj-Qwen3.8-Flash-Next-BF16.gguf b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0
+https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/mmproj-Qwen3.8-Flash-Next-BF16.gguf Strata-data/models/mmproj-Qwen3.8-Flash-Next-BF16.gguf b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0
 
 # Qwen3.6-35B-A3B (FAMILY=qwen36 MODEL=Q8_0), Unsloth's GGUF with the MTP block,
 # at the revision and SHA-256 Strata's setup.py pins (QWEN36_FILES). Setup finds
@@ -22,12 +24,29 @@ https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f
 # experts that do not fit the R9700 stay in RAM and run on the CPU.
 # Not UD-Q8_K_XL: it keeps layers 34/38/39 partly in BF16, which Strata 0.2.2's
 # expert and dense kernels do not take.
-https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-Q8_0.gguf models/qwen36-Q8_0/Qwen3.6-35B-A3B-Q8_0.gguf c1283d8b80c3e38b2735ddbc9766d3b3126f44d6c484be419d4e101d09a76131
+https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-Q8_0.gguf Strata-data/models/qwen36-Q8_0/Qwen3.6-35B-A3B-Q8_0.gguf c1283d8b80c3e38b2735ddbc9766d3b3126f44d6c484be419d4e101d09a76131
 # its image encoder (setup attaches it only with VISION=cpu/gpu, and for this own-path
 # family it looks for it in the model's own folder, not in models/)
-https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/mmproj-F16.gguf models/qwen36-Q8_0/mmproj-F16.gguf 71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160
+https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/mmproj-F16.gguf Strata-data/models/qwen36-Q8_0/mmproj-F16.gguf 71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160
 
 # Qwen3.6-35B-A3B UD-Q6_K_XL (FAMILY=qwen36 MODEL=UD-Q6_K_XL): every expert fits the
 # R9700, so no CPU share (Q8_0 keeps only 130 of 256 per layer in VRAM). Same pins.
-https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf models/qwen36-UD-Q6_K_XL/Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf 35fce994cd36104a7dc1bd8a4bdf13778145664c00fdef6773aebc9246e5019c
-https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/mmproj-F16.gguf models/qwen36-UD-Q6_K_XL/mmproj-F16.gguf 71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160
+https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf Strata-data/models/qwen36-UD-Q6_K_XL/Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf 35fce994cd36104a7dc1bd8a4bdf13778145664c00fdef6773aebc9246e5019c
+https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/mmproj-F16.gguf Strata-data/models/qwen36-UD-Q6_K_XL/mmproj-F16.gguf 71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160
+
+# Mistral 5 NemoChonk-Nano-95B-A7B (FAMILY=nemochonk), Strata's own .strata build, at the
+# revision and SHA-256 that Strata 0.2.35 pins (strata_control/nemochonk_family.py). Ultra
+# (47.2 GiB, experts kept at 4.25-bit MXFP4, the full-quality build) + the DMTP5 drafter and
+# the Vision shard beside it, and its tokenizer/ folder. Needs the strata-nemochonk engine,
+# which the upstream R9700 image does not carry yet.
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/NemoChonk-Nano-95B-A7B-Ultra.strata Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Ultra.strata ee07f145f15acf958082bae3028c328d13b88d1acc2140597dc1cffc2c84eb1c
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/NemoChonk-Nano-95B-A7B-DMTP5.strata Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata af6e03223b72cf7533fee38bd378751f35c94bb081b6051ea75d68ab227aa86a
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/NemoChonk-Nano-95B-A7B-Vision.strata Strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Vision.strata 61441ddcea8bba6e78495407f3e85ce6b2d04b9c15a16012b664d32c4b7259bf
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/tekken.json Strata-data/models/nemochonk/tokenizer/tekken.json 27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/tokenizer.json Strata-data/models/nemochonk/tokenizer/tokenizer.json d1a79d6979bfe8037c6ef5cb42812ce9e0740261cdcdcd3e42e6e0d7d81547e3
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/chat_template.jinja Strata-data/models/nemochonk/tokenizer/chat_template.jinja e4e23e1b23855c04f60e1b70371cf91e6d1f925e7e720b816a5df4ec5bcbf093
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/tokenizer_config.json Strata-data/models/nemochonk/tokenizer/tokenizer_config.json 2d171e0b4de9e8064a80bd6a4e3b50e419d32dff0bc2b1a84581bfda941e9347
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/generation_config.json Strata-data/models/nemochonk/tokenizer/generation_config.json cb53cc295b30798eca63e152db641fd89ef51bc06908fb1d99327d1a90998906
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/config.json Strata-data/models/nemochonk/tokenizer/config.json 3fd9a94bfee93cfed66adb442b2913a5d5e63e38f86b3abd17476aa395ce4ef6
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/params.json Strata-data/models/nemochonk/tokenizer/params.json 71eac6d54e6636845b090254b840e7950992e0be5ff4a0fe0ef5e8fa03b4a297
+https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata/resolve/d3b310494081437ae27c6617e733d733ce43a098/tokenizer/preprocessor_config.json Strata-data/models/nemochonk/tokenizer/preprocessor_config.json 68d5667bc45bbb31d39b02bd73f6a566e16876c082246c10c9dda89b66da125e
