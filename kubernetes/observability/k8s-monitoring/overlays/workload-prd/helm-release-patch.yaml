@@ -402,6 +402,12 @@ spec:
       # Cilium Envoy's metrics listener already holds on every node). Beyla
       # 3.46 serves both endpoints from one listener on separate paths
       # (/metrics, /internal/metrics), so one free port is enough: 19090.
+      #
+      # Known gap on Talos: its kernel (clang ThinLTO) inlines tcp_sendmsg, so
+      # Beyla's send-side kprobe never fires and it never sees the response of a
+      # non-Go server (Node, Python, .NET, nginx...). Those spans carry status 0
+      # and Beyla drops their durations; Go apps (uprobes) are complete.
+      # Upstream: open-telemetry/opentelemetry-ebpf-instrumentation#3701.
       enabled: true
       collector: alloy-metrics
       destinations:
