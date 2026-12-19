@@ -1,0 +1,87 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: http-add-on-interceptor
+  namespace: keda
+spec:
+  description: "Gateway traffic reaches the interceptor proxy; it routes to backend pods"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: http-add-on
+      app.kubernetes.io/component: interceptor
+  ingress:
+    # Only the Gateway's Envoy (reserved:ingress): the proxy is reachable
+    # through the gateway and nothing else.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    # directPodRouting dials backend pod IPs; only namespaces with an
+    # InterceptorRoute may be reached. Extend this list per new app.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: whoami
+        - matchLabels:
+            io.kubernetes.pod.namespace: httpbin
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: http-add-on-scaler
+  namespace: keda
+spec:
+  description: "Allow the scaler to reach the kube-apiserver"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: http-add-on
+      app.kubernetes.io/component: scaler
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: http-add-on-operator
+  namespace: keda
+spec:
+  description: "Allow the operator to reach the kube-apiserver"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: http-add-on
+      app.kubernetes.io/component: operator
+  egress:
+    - toEntities:
+        - kube-apiserver
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

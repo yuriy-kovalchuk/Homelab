@@ -1,0 +1,16 @@
+# Lets the whoami HTTPRoute reference the interceptor proxy Service in the
+# keda namespace (cross-namespace backendRefs need a grant at the target).
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: whoami-httproute-to-interceptor
+  namespace: keda
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: whoami
+  to:
+    - group: ""
+      kind: Service
+      name: keda-add-ons-http-interceptor-proxy

@@ -23,6 +23,7 @@ resources:
   - core-cert-manager.yaml
   - core-external-secrets.yaml
   - core-keda.yaml
+  - core-keda-http-add-on.yaml
   - core-kyverno.yaml
   - observability-alertmanager.yaml
   - observability-grafana.yaml

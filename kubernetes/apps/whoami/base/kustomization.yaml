@@ -3,3 +3,6 @@ kind: Kustomization
 resources:
   - deployment.yaml
   - service.yaml
+  - scaled-object.yaml
+  - interceptor-route.yaml
+  - reference-grant.yaml

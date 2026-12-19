@@ -1,0 +1,17 @@
+apiVersion: http.keda.sh/v1beta1
+kind: InterceptorRoute
+metadata:
+  name: whoami
+  namespace: whoami
+spec:
+  target:
+    service: whoami
+    port: 80
+  rules:
+    - hosts:
+        - whoami.yuriykovalchuk.dev
+  scalingMetric:
+    requestRate:
+      targetValue: 5
+      window: 1m
+      granularity: 1s
