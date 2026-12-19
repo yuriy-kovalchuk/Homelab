@@ -12,3 +12,4 @@ resources:
   - ../../trivy-converter/overlays/workload-prd
   - ../../clean-pods/overlays/workload-prd
   - ../../longhorn-maintenance/overlays/workload-prd
+  - ../../tetragon/overlays/workload-prd
