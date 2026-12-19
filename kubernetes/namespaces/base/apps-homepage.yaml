@@ -3,4 +3,5 @@ kind: Namespace
 metadata:
   name: homepage
   labels:
+    beyla.grafana.com/instrument: "true"
     goldilocks.fairwinds.com/enabled: "true"

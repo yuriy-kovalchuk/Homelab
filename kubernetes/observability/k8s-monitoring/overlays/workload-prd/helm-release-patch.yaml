@@ -431,6 +431,10 @@ spec:
                     beyla.grafana.com/instrument: "true"
               exclude_instrument:
                 - exe_path: "{*alloy*,*otelcol*,*beyla*}"
+                # CNPG Postgres instances: the apps' own spans already show
+                # their queries; the instance manager only adds probe noise.
+                - k8s_pod_labels:
+                    cnpg.io/podRole: instance
 
     annotationAutodiscovery:
       enabled: true
