@@ -32,7 +32,7 @@ spec:
     # Built by the tetragon-ui repo's Forgejo CI: <appVersion>-<commit>.
     image:
       repository: harbor.yuriykovalchuk.dev/homelab/tetragon-ui
-      tag: "0.1.0-bf480d3"
+      tag: "0.2.0-2540170"
     # Self-signed CA, its Issuer and the two leaves, from cert-manager (core).
     certManager:
       enabled: true
@@ -49,5 +49,7 @@ spec:
           memory: 96Mi
         limits:
           memory: 384Mi
+      # GOMEMLIMIT: about 90% of the limit above.
+      goMemLimit: 345MiB
     relay:
       socketPath: /var/run/tetragon/tetragon.sock

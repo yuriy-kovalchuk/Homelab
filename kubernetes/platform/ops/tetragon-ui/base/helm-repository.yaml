@@ -9,4 +9,4 @@ spec:
   interval: 1h
   url: oci://harbor.yuriykovalchuk.dev/homelab/charts/tetragon-ui
   ref:
-    tag: "0.1.0"
+    tag: "0.2.0"
