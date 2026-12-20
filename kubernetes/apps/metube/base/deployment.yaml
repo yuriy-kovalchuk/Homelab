@@ -36,7 +36,7 @@ spec:
                 - ALL
           env:
             # Video stays on MeTube's own volume; audio goes to the music share's inbox,
-            # where the hourly beets import (apps/navidrome) tags it and moves it into
+            # where the daily beets import (apps/navidrome) tags it and moves it into
             # navidrome's library.
             - name: DOWNLOAD_DIR
               value: /downloads

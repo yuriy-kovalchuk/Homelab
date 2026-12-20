@@ -114,7 +114,7 @@ Versions are pinned in each HelmRelease and manifest.
 | platform-ops | Trivy operator + PolicyReport adapter, Policy Reporter, VPA + Goldilocks, cloudflared, yk-dns-manager (internal DNS in OPNsense), Hubble UI, Envoy stats, Flux UI, Longhorn maintenance, clean-pods, Tetragon (runtime events to Loki) |
 | observability | Mimir, Loki, Tempo (single binary), Alloy (k8s-monitoring), Grafana, Alertmanager (Slack), talos-monitoring. Data in RustFS; Mimir ingesters one per node |
 | hypervisor | KubeVirt + CDI (workers only) |
-| apps | Immich (photos, CPU ML), Jellyfin (films and series, VAAPI on the 680M; test on `longhorn-1r`), Navidrome (music on a TrueNAS NFS share; an hourly beets CronJob tags MeTube's audio downloads into it), MeTube (yt-dlp web UI; shares the navidrome namespace), RomM (ROM library, CNPG), Whisper ASR (speech-to-text, CPU), OpenCloud, Paperless, Forgejo + forgejo-runner / forgejo-runner-talos (bahamut only), Homepage, NetBox, pdfcraft, yk-portfolio, yk-update-checker, httpbin, whoami |
+| apps | Immich (photos, CPU ML), Jellyfin (films and series, VAAPI on the 680M; test on `longhorn-1r`), Navidrome (music on a TrueNAS NFS share; a daily beets CronJob tags MeTube's audio downloads into it), MeTube (yt-dlp web UI; shares the navidrome namespace), RomM (ROM library, CNPG), Whisper ASR (speech-to-text, CPU), OpenCloud, Paperless, Forgejo + forgejo-runner / forgejo-runner-talos (bahamut only), Homepage, NetBox, pdfcraft, yk-portfolio, yk-update-checker, httpbin, whoami |
 | llm | llama.cpp (Vulkan), Strata, radiance (HIP, `qwen4-35b-a3b`), Open WebUI. One R9700 workload at a time |
 
 In the tree but not deployed: `core/local-path-provisioner`.

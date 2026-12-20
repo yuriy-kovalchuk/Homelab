@@ -36,7 +36,7 @@ spec:
             - port: "443"
               protocol: TCP
 ---
-# beets (the hourly import CronJob): no ingress; egress to MusicBrainz (metadata),
+# beets (the daily import CronJob): no ingress; egress to MusicBrainz (metadata),
 # AcoustID (fingerprint lookups) and the Cover Art Archive (cover images, served
 # from archive.org).
 apiVersion: cilium.io/v2

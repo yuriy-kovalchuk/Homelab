@@ -10,7 +10,7 @@ import:
   quiet: yes                 # no questions: take a strong match, skip anything else
   quiet_fallback: skip       # an unsure match stays in the inbox instead of going in with YouTube's tags
   duplicate_action: skip
-  incremental: no            # an item skipped now is tried again next hour
+  incremental: no            # an item skipped now is tried again the next day
   resume: no
   log: /config/import.log
 

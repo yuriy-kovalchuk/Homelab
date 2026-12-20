@@ -1,5 +1,5 @@
 #!/bin/sh
-# The hourly import: MeTube's downloads in /media/inbox -> tagged files in /media/library.
+# The daily import: MeTube's downloads in /media/inbox -> tagged files in /media/library.
 set -u
 BEET="beet -c /etc/beets/config.yaml"
 mkdir -p /media/inbox /media/library
