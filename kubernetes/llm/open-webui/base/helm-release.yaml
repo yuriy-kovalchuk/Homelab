@@ -37,6 +37,9 @@ spec:
     # ENABLE_PERSISTENT_CONFIG off, so Open WebUI's stored settings are ignored.
     openaiBaseApiUrls:
       - "http://litellm.llm-litellm.svc.cluster.local:4000/v1"
+    # LiteLLM's master key, from Vault (secrets/base/llm-open-webui.yaml).
+    openaiApiKeysExistingSecret: litellm-api-key
+    openaiApiKeysExistingSecretKey: api_key
     ingress:
       enabled: false
 

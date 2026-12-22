@@ -179,3 +179,14 @@ variable "paperless_db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "litellm_master_key" {
+  description = "LiteLLM proxy master key (sk- + random), sent by every client of ai.yuriykovalchuk.dev"
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = startswith(var.litellm_master_key, "sk-") && length(var.litellm_master_key) >= 35
+    error_message = "LiteLLM wants the master key to start with \"sk-\"; use sk- + at least 32 random characters."
+  }
+}

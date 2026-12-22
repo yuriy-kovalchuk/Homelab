@@ -85,10 +85,10 @@ litellm_settings:
   # the route every engine serves best, instead of LiteLLM's default /v1/responses.
   use_chat_completions_url_for_anthropic_messages: true
 
-# No master key and no database, like the engines (no API key): access is
-# closed by the CiliumNetworkPolicy (gateway and Open WebUI only). This is the
-# only way in: the engines have no routes and accept only LiteLLM. Without a
-# database there are no virtual keys, spend logs or admin UI. Since 1.114 the
-# proxy refuses to start without a key unless this is set.
+# Every request needs the master key (Authorization: Bearer, or x-api-key on
+# the Anthropic route); /health/liveliness and /health/readiness stay open for
+# the probes. It comes from Vault (secrets/base/llm-litellm.yaml) as
+# LITELLM_MASTER_KEY. No database: one key for every client, no virtual keys,
+# spend logs or admin UI.
 general_settings:
-  dangerously_permit_weak_or_unset_master_key: true
+  master_key: os.environ/LITELLM_MASTER_KEY
