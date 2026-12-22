@@ -42,8 +42,11 @@ kubectl -n llm-strata set env deploy/strata FAMILY=qwen MODEL=IQ3_S    # back to
 kubectl -n llm-strata set env deploy/strata FAMILY=nemochonk MODEL=Ultra  # NemoChonk-Nano-95B-A7B
 ```
 
-Changing the env restarts the pod (strategy `Recreate`); the launcher saves the new
-choice into the preset. If Strata is parked:
+Changing the env restarts the pod (strategy `Recreate`). Each model runs under its own
+preset: Flash-Next (`qwen`/`IQ3_S`) under `docker`, any other under `<family>-<model>`
+(e.g. `nemochonk-ultra`), set by the Deployment's `command`. The launcher names a run
+config after its preset and refuses to start a second model under one that belongs to
+another ("The saved launch at …/launch/docker.json belongs to …"). If Strata is parked:
 
 ```sh
 kubectl -n llm-strata scale deploy/strata --replicas=1

@@ -41,12 +41,20 @@ spec:
           # changes that line the edit does not apply and Strata stays keyed (fails safe):
           # the warning below says so. Access is limited by the network policy (open-webui
           # and the gateway) and the DNS-rebinding guard (STRATA_ALLOWED_HOSTS below).
+          # One preset per model: the launcher names a run config after its preset
+          # (/data/state/strata/launch/<preset>.json) and refuses to start a second model
+          # under the same one ("belongs to ..., not ..."). Flash-Next keeps "docker", the
+          # preset it was set up under; any other FAMILY/MODEL gets "<family>-<model>".
           command:
             - /usr/bin/tini
             - --
             - sh
             - -c
             - |
+              if [ -z "${PRESET:-}" ] && [ "$FAMILY/$MODEL" != qwen/IQ3_S ]; then
+                PRESET=$(printf '%s-%s' "$FAMILY" "$MODEL" | tr 'A-Z_' 'a-z-')
+                export PRESET
+              fi
               sed 's|^set -- launch --no-tui --access lan |set -- launch --no-tui --access lan --no-api-key |' \
                 /opt/strata/entrypoint.sh > /tmp/entrypoint.sh
               grep -q -- '--access lan --no-api-key' /tmp/entrypoint.sh \
