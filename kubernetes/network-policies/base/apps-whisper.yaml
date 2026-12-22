@@ -1,19 +1,22 @@
-# Whisper ASR: reachable only through the gateway; egress only to the
-# internet (the ASR model downloads from Hugging Face on first use). DNS,
-# probes and scraping come from cluster-wide/.
+# Whisper ASR: reachable only through LiteLLM (ai.yuriykovalchuk.dev,
+# /v1/audio/transcriptions); egress only to the internet (the ASR model
+# downloads from Hugging Face on first use). DNS, probes and scraping come
+# from cluster-wide/.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: whisper
   namespace: whisper
 spec:
-  description: "Whisper ASR webservice: gateway ingress on 9000, internet egress for model downloads"
+  description: "Whisper ASR webservice: LiteLLM ingress on 9000, internet egress for model downloads"
   endpointSelector:
     matchLabels:
       app: whisper
   ingress:
-    - fromEntities:
-        - ingress
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
       toPorts:
         - ports:
             - port: "9000"

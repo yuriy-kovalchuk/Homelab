@@ -12,8 +12,9 @@ spec:
     - "ai.yuriykovalchuk.dev"
   rules:
     # OpenAI routes with and without /v1 (/v1/chat/completions, /chat/completions,
-    # /v1/models, /v1/responses...) and Anthropic's /v1/messages: the proxy serves
-    # them all and picks the engine from the request's "model".
+    # /v1/models, /v1/responses, /v1/audio/transcriptions...) and Anthropic's
+    # /v1/messages: the proxy serves them all and picks the engine (or Whisper)
+    # from the request's "model".
     - matches:
         - path:
             type: PathPrefix

@@ -24,8 +24,8 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
-  # The three engines and nothing else (DNS is allowed cluster-wide): no
-  # internet, no kube-apiserver (no token is mounted).
+  # The three engines and Whisper ASR, nothing else (DNS is allowed
+  # cluster-wide): no internet, no kube-apiserver (no token is mounted).
   egress:
     - toEndpoints:
         - matchLabels:
@@ -50,4 +50,12 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: whisper
+            app: whisper
+      toPorts:
+        - ports:
+            - port: "9000"
               protocol: TCP

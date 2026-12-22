@@ -15,7 +15,7 @@
     - LiteLLM:
         icon: mdi-router-network
         href: https://ai.yuriykovalchuk.dev/v1/models
-        description: One OpenAI/Anthropic endpoint for every engine, routed by model
+        description: One OpenAI/Anthropic endpoint for every engine and Whisper, routed by model
         namespace: llm-litellm
         app: litellm
         podSelector: app=litellm
@@ -39,8 +39,7 @@
         podSelector: app=llama-cpp
     - Whisper ASR:
         icon: mdi-microphone-message
-        href: https://whisper.yuriykovalchuk.dev
-        description: Speech to text (CPU)
+        description: Speech to text (CPU), through LiteLLM as whisper-1
         namespace: whisper
         app: whisper
         podSelector: app=whisper

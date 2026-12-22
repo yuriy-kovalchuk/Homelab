@@ -2,7 +2,8 @@
 # "model" picks the engine. Public names are the engines' own ids, so a client
 # or an Open WebUI chat keeps the same model name whether it goes through
 # LiteLLM or straight to the engine. A model added to an engine (llama.cpp
-# preset, radiance config, a Strata family) needs an entry here too.
+# preset, radiance config, a Strata family) needs an entry here too. Speech
+# to text (/v1/audio/transcriptions) goes to Whisper ASR the same way.
 #
 # Only one R9700 engine runs at a time; a request for a parked engine's model
 # fails at once (connection refused, no retry) until that engine is scaled up.
@@ -61,6 +62,17 @@ model_list:
       model: openai/strata
       api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
       api_key: none
+
+  # --- Whisper ASR (namespace whisper, apps layer; CPU, not an R9700 engine):
+  #     its OpenAI-style /v1/audio/transcriptions and /v1/audio/translations.
+  #     It answers "whisper-1" with whatever ASR_MODEL it runs (base).
+  - model_name: whisper-1
+    litellm_params:
+      model: openai/whisper-1
+      api_base: http://whisper.whisper.svc.cluster.local:9000/v1
+      api_key: none
+    model_info:
+      mode: audio_transcription
 
 router_settings:
   # One deployment per name and engines that come and go: fail fast instead
