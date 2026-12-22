@@ -56,6 +56,36 @@ model_list:
     model_info:
       mode: audio_transcription
 
+# MCP gateway: clients connect to /mcp (streamable HTTP) with the master key and
+# see each server's tools prefixed with its name (grafana-query_prometheus).
+# Every allowed tool's description goes to the model with each request, so the
+# list stays short: 14 tools are about 6K tokens.
+mcp_servers:
+  grafana:
+    url: http://mcp-grafana.llm-mcp.svc.cluster.local:8000/mcp
+    transport: http
+    description: Read-only Grafana (Mimir metrics, Loki logs, Tempo traces, dashboards, alert rules)
+    # mcp-grafana's caller token (secrets/base/llm-litellm.yaml).
+    auth_type: bearer_token
+    authentication_token: os.environ/MCP_GRAFANA_TOKEN
+    # Enforced on calls too, not only hidden from tools/list. mcp-grafana
+    # already runs with --disable-write.
+    allowed_tools:
+      - search_dashboards
+      - get_dashboard_summary
+      - get_dashboard_panel_queries
+      - list_datasources
+      - list_prometheus_metric_names
+      - list_prometheus_label_values
+      - query_prometheus
+      - list_loki_label_names
+      - list_loki_label_values
+      - query_loki_logs
+      - search_tempo_traces
+      - get_tempo_trace
+      - alerting_rules_read
+      - alerting_silences_read
+
 router_settings:
   # Old names still in use, kept routing but left out of /v1/models: the
   # engines' own ids from before the <model>-<quant>-<engine> names (ykode

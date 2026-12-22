@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-grafana
+  namespace: llm-mcp
+spec:
+  # One replica: streamable-HTTP MCP sessions live in the server's memory, and
+  # LiteLLM is its only client. llm-mcp has no replicas ignore rule in
+  # clusters/workload-prd/flux-system/llm.yaml on purpose: Flux owns the count.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-grafana
+  template:
+    metadata:
+      labels:
+        app: mcp-grafana
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        # The image's user mcp-grafana (uid 1000, gid 999).
+        runAsUser: 1000
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-grafana
+          image: docker.io/grafana/mcp-grafana:2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d
+          # The image's entrypoint pins --transport sse: replace it.
+          command:
+            - /app/mcp-grafana
+          args:
+            - --transport=streamable-http
+            - --address=0.0.0.0:8000
+            # /healthz on its own listener, which skips the Host check below.
+            - --healthz-address=0.0.0.0:8080
+            # Host header allowlist (DNS-rebinding guard): the name LiteLLM uses.
+            - --allowed-hosts=mcp-grafana.llm-mcp.svc.cluster.local:8000
+            # Read-only: every create/update/delete tool is removed, and
+            # query_datasource runs only Prometheus instant and range queries.
+            - --disable-write
+            # Only what this Grafana has (Mimir, Loki, Tempo, Mimir ruler).
+            # LiteLLM narrows it further with allowed_tools (litellm/base/config.yaml):
+            # each tool's description costs context on every request.
+            - --enabled-tools=search,dashboard,datasource,prometheus,loki,tempo,alerting
+          env:
+            - name: GRAFANA_URL
+              value: http://grafana.grafana.svc.cluster.local
+            - name: GRAFANA_ORG_ID
+              value: "1"
+            # Grafana's admin login (secrets/base/llm-mcp.yaml explains why).
+            - name: GRAFANA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-grafana-grafana
+                  key: username
+            - name: GRAFANA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-grafana-grafana
+                  key: password
+            # Every MCP request must carry this bearer token (LiteLLM sends it).
+            - name: MCP_GRAFANA_SERVER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-grafana-token
+                  key: server_token
+          ports:
+            - name: mcp
+              containerPort: 8000
+              protocol: TCP
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            # A Go binary; not measured yet: check Goldilocks after a week.
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 20
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

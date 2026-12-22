@@ -19,6 +19,15 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+    # mcp-grafana (llm-mcp), the read-only MCP server behind LiteLLM.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-mcp
+            app: mcp-grafana
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

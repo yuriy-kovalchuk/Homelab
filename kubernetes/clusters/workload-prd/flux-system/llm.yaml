@@ -25,8 +25,8 @@ spec:
   # Only spec/replicas is exempt — image, args and everything else still
   # reconcile normally.
   # One rule per GPU namespace of this layer: add one for every new llm-* engine
-  # namespace. llm-litellm has none on purpose: the proxy is not parked, Flux
-  # keeps it at 2 replicas.
+  # namespace. llm-litellm and llm-mcp have none on purpose: the proxy and the
+  # MCP servers are not parked, Flux owns their counts.
   ignore:
     - paths:
         - /spec/replicas

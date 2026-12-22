@@ -18,6 +18,12 @@
         namespace: llm-litellm
         app: litellm
         podSelector: app=litellm
+    - mcp-grafana:
+        icon: mdi-tools
+        description: Read-only Grafana tools for the models, through LiteLLM's /mcp
+        namespace: llm-mcp
+        app: mcp-grafana
+        podSelector: app=mcp-grafana
     - Strata:
         icon: mdi-layers-triple
         description: Qwen3.8 Flash-Next — R9700

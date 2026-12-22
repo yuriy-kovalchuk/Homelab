@@ -1,0 +1,32 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mcp-grafana
+  namespace: llm-mcp
+spec:
+  description: "mcp-grafana — MCP from LiteLLM only, egress to Grafana only"
+  endpointSelector:
+    matchLabels:
+      app: mcp-grafana
+  # LiteLLM's /mcp gateway is its only client (it also needs the caller token).
+  # The kubelet's /healthz probes are allowed cluster-wide.
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+  # Grafana and nothing else (DNS is allowed cluster-wide): queries reach Mimir,
+  # Loki and Tempo through Grafana's datasource proxy. No internet.
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: grafana
+            app.kubernetes.io/name: grafana
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

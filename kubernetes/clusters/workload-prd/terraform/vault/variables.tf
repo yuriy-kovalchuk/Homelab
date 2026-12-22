@@ -190,3 +190,14 @@ variable "litellm_master_key" {
     error_message = "LiteLLM wants the master key to start with \"sk-\"; use sk- + at least 32 random characters."
   }
 }
+
+variable "mcp_grafana_server_token" {
+  description = "Bearer token LiteLLM sends to mcp-grafana (caller authentication)"
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.mcp_grafana_server_token) >= 32
+    error_message = "Use at least 32 random characters, e.g. openssl rand -hex 32."
+  }
+}

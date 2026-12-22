@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-mcp
+  labels:
+    # MCP servers behind LiteLLM's /mcp (one Deployment each). restricted:
+    # non-root, read-only root, every capability dropped. No PolicyException.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

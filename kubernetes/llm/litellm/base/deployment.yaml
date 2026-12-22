@@ -52,6 +52,12 @@ spec:
                 secretKeyRef:
                   name: litellm-master-key
                   key: master_key
+            # Caller token for mcp-grafana (config.yaml mcp_servers.grafana).
+            - name: MCP_GRAFANA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-mcp-tokens
+                  key: grafana
           ports:
             - name: http
               containerPort: 4000

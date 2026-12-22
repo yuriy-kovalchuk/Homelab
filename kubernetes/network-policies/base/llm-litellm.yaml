@@ -24,8 +24,8 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
-  # The two engines and Whisper ASR, nothing else (DNS is allowed
-  # cluster-wide): no internet, no kube-apiserver (no token is mounted).
+  # The two engines, Whisper ASR and the MCP servers, nothing else (DNS is
+  # allowed cluster-wide): no internet, no kube-apiserver (no token is mounted).
   egress:
     - toEndpoints:
         - matchLabels:
@@ -50,4 +50,12 @@ spec:
       toPorts:
         - ports:
             - port: "9000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-mcp
+            app: mcp-grafana
+      toPorts:
+        - ports:
+            - port: "8000"
               protocol: TCP
