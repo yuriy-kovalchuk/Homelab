@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm
+  namespace: llm-litellm
+spec:
+  # Stateless (no database): two replicas on different nodes so a drain never
+  # takes the entry point down. llm-litellm has no replicas ignore rule in
+  # clusters/workload-prd/flux-system/llm.yaml on purpose: Flux owns the count.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: litellm
+  template:
+    metadata:
+      labels:
+        app: litellm
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: litellm
+      containers:
+        - name: litellm
+          image: ghcr.io/berriai/litellm:v1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
+          # The image's entrypoint runs the all-in-one proxy for flag-only args.
+          args:
+            - --config
+            - /etc/litellm/config.yaml
+            - --port
+            - "4000"
+          env:
+            # No internet egress: use the model cost map shipped in the image
+            # instead of fetching it from GitHub at start.
+            - name: LITELLM_LOCAL_MODEL_COST_MAP
+              value: "True"
+          ports:
+            - name: http
+              containerPort: 4000
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /etc/litellm
+              readOnly: true
+            # The only paths the image writes to at run time.
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /app/.cache
+            - name: state
+              mountPath: /var/lib/litellm
+          resources:
+            # ~890 MB resident after start and a few requests (measured, v1.114.2).
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+          startupProbe:
+            httpGet:
+              path: /health/liveliness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/liveliness
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 6
+      volumes:
+        - name: config
+          configMap:
+            # Generated with a content hash (kustomization.yaml): a change to
+            # config.yaml rolls the pods, which read it only at start.
+            name: litellm-config
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: cache
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: state
+          emptyDir:
+            sizeLimit: 64Mi

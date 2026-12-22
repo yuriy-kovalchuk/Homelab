@@ -15,29 +15,14 @@ spec:
             - port: "8080"
               protocol: TCP
   egress:
+    # LiteLLM, the one entry point for every engine; no engine directly.
     - toEndpoints:
         - matchLabels:
-            io.kubernetes.pod.namespace: llm
-            app: llama-cpp
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
       toPorts:
         - ports:
-            - port: "8080"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: llm-strata
-            app: strata
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: llm-radiance
-            app: radiance
-      toPorts:
-        - ports:
-            - port: "8080"
+            - port: "4000"
               protocol: TCP
     - toEntities:
         - kube-apiserver

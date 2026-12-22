@@ -280,51 +280,21 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: "open-webui"
-    - name: https-llama-cpp
+    - name: https-ai
       port: 443
       protocol: HTTPS
-      hostname: "llama.yuriykovalchuk.dev"
+      hostname: "ai.yuriykovalchuk.dev"
       tls:
         mode: Terminate
         certificateRefs:
-          - name: llama-cpp-gw-tls
+          - name: ai-gw-tls
             kind: Secret
       allowedRoutes:
         namespaces:
           from: Selector
           selector:
             matchLabels:
-              kubernetes.io/metadata.name: "llm"
-    - name: https-strata
-      port: 443
-      protocol: HTTPS
-      hostname: "strata.yuriykovalchuk.dev"
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: strata-gw-tls
-            kind: Secret
-      allowedRoutes:
-        namespaces:
-          from: Selector
-          selector:
-            matchLabels:
-              kubernetes.io/metadata.name: "llm-strata"
-    - name: https-radiance
-      port: 443
-      protocol: HTTPS
-      hostname: "radiance.yuriykovalchuk.dev"
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: radiance-gw-tls
-            kind: Secret
-      allowedRoutes:
-        namespaces:
-          from: Selector
-          selector:
-            matchLabels:
-              kubernetes.io/metadata.name: "llm-radiance"
+              kubernetes.io/metadata.name: "llm-litellm"
     - name: https-yk-portfolio
       port: 443
       protocol: HTTPS

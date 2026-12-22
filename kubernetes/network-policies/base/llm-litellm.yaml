@@ -1,0 +1,53 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: litellm
+  namespace: llm-litellm
+spec:
+  endpointSelector:
+    matchLabels:
+      app: litellm
+  # The gateway (clients through ai.yuriykovalchuk.dev) and Open WebUI. Health
+  # probes are allowed cluster-wide.
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: open-webui
+            app.kubernetes.io/name: open-webui
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
+  # The three engines and nothing else (DNS is allowed cluster-wide): no
+  # internet, no kube-apiserver (no token is mounted).
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm
+            app: llama-cpp
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-strata
+            app: strata
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-radiance
+            app: radiance
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

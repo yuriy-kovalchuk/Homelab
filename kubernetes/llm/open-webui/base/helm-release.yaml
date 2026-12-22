@@ -32,10 +32,13 @@ spec:
       enabled: false
       redis:
         enabled: false
+    # Every engine through LiteLLM, which routes on the model name (the engines
+    # accept nothing else). Only read
+    # on a fresh database: Open WebUI keeps Connections in its own config table
+    # (openai.api_base_urls) and that wins over this env from then on, so the
+    # live list is changed in Admin Settings > Connections.
     openaiBaseApiUrls:
-      - "http://llama-cpp.llm.svc.cluster.local:8080/v1"
-      - "http://strata.llm-strata.svc.cluster.local:8080/v1"
-      - "http://radiance.llm-radiance.svc.cluster.local:8080/v1"
+      - "http://litellm.llm-litellm.svc.cluster.local:4000/v1"
     ingress:
       enabled: false
 

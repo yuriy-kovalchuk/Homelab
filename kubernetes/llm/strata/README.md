@@ -67,8 +67,9 @@ at start, under the image's own `tini`). The preset then records `no_key: true`.
   launch line, and Strata made a key instead (it fails safe). The entrypoint's
   "No API_KEY was set, so Strata made one" line is printed either way and is wrong
   when the flag applied.
-- Who can reach it: the network policy (open-webui and the gateway) and the server's
-  DNS-rebinding guard (`STRATA_ALLOWED_HOSTS`).
+- Who can reach it: the network policy (LiteLLM only: there is no route, every client
+  goes through `ai.yuriykovalchuk.dev`) and the server's DNS-rebinding guard
+  (`STRATA_ALLOWED_HOSTS`).
 - To go back to a key, drop the `command` and set `API_KEY` (or let the first start
   make one: `/data/state/api-key`).
 

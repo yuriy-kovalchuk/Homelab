@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-litellm
+  labels:
+    # restricted like llm-radiance: the proxy runs as the image's uid 65532 with
+    # a read-only root, every capability dropped and no GPU. No PolicyException.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

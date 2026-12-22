@@ -15,11 +15,11 @@ data:
       host: "0.0.0.0"
       port: 8080
       # No API key, like strata: access is closed by the CiliumNetworkPolicy
-      # (gateway + open-webui only). Without a key the admin routes
+      # (LiteLLM only). Without a key the admin routes
       # (/diagnostics, LoRA load, prefix-cache reset, session delete) still
       # answer only loopback callers.
-      # The API is only called server-side (open-webui, CLI clients through the
-      # gateway): no browser page on another origin may read it.
+      # The API is only called server-side (LiteLLM, the one entry point): no
+      # browser page on another origin may read it.
       no-cors: true
     memory:
       # radiance's own one-card setting for the R9700 (deploy/compose/tp1.radiance.yaml)

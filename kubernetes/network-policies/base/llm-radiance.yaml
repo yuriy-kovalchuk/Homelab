@@ -7,20 +7,14 @@ spec:
   endpointSelector:
     matchLabels:
       app: radiance
-  # Only Open WebUI and the gateway (CLI clients through
-  # radiance.yuriykovalchuk.dev) reach the API. Health probes and Alloy scraping
-  # are allowed cluster-wide.
+  # Only LiteLLM reaches the API (llm-litellm.yaml: every client, Open WebUI
+  # included, goes through it). Health probes and Alloy scraping are allowed
+  # cluster-wide.
   ingress:
     - fromEndpoints:
         - matchLabels:
-            io.kubernetes.pod.namespace: open-webui
-            app.kubernetes.io/name: open-webui
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - fromEntities:
-        - ingress
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
       toPorts:
         - ports:
             - port: "8080"

@@ -1,0 +1,86 @@
+# One OpenAI/Anthropic-compatible entry point for every engine: the request's
+# "model" picks the engine. Public names are the engines' own ids, so a client
+# or an Open WebUI chat keeps the same model name whether it goes through
+# LiteLLM or straight to the engine. A model added to an engine (llama.cpp
+# preset, radiance config, a Strata family) needs an entry here too.
+#
+# Only one R9700 engine runs at a time; a request for a parked engine's model
+# fails at once (connection refused, no retry) until that engine is scaled up.
+model_list:
+  # --- llama.cpp (namespace llm), router mode: ids are the preset sections
+  #     in llama-cpp/base/models-preset-configmap.yaml.
+  - model_name: Inkling-2-Mini-UD-Q4_K_XL
+    litellm_params:
+      model: openai/Inkling-2-Mini-UD-Q4_K_XL
+      api_base: http://llama-cpp.llm.svc.cluster.local:8080/v1
+      api_key: none
+  - model_name: Qwen4-35B-A3B-UD-Q4_K_XL
+    litellm_params:
+      model: openai/Qwen4-35B-A3B-UD-Q4_K_XL
+      api_base: http://llama-cpp.llm.svc.cluster.local:8080/v1
+      api_key: none
+
+  # --- radiance (namespace llm-radiance): the one model in its config.
+  - model_name: qwen4-35b-a3b
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: http://radiance.llm-radiance.svc.cluster.local:8080/v1
+      api_key: none
+
+  # --- Strata (namespace llm-strata) serves one model at a time, switched
+  #     with `kubectl set env` (strata/README.md). It answers any name that
+  #     is not another Strata model's id with the model it has loaded, and
+  #     refuses a Strata id that is not the loaded one (model_not_found). A
+  #     family name ("qwen3.8-flash-next") also matches its loaded size
+  #     ("qwen3.8-flash-next-iq3_s").
+  #     The host must be one of STRATA_ALLOWED_HOSTS (DNS-rebinding guard).
+  - model_name: nemochonk-ultra          # FAMILY=nemochonk MODEL=Ultra
+    litellm_params:
+      model: openai/nemochonk-ultra
+      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
+      api_key: none
+  - model_name: qwen3.8-flash-next       # FAMILY=qwen MODEL=IQ3_S, by family name
+    litellm_params:
+      model: openai/qwen3.8-flash-next
+      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
+      api_key: none
+  - model_name: qwen3.8-flash-next-iq3_s # the same, by its full id (.ykode/settings.yaml)
+    litellm_params:
+      model: openai/qwen3.8-flash-next-iq3_s
+      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
+      api_key: none
+  - model_name: qwen3.6-35b-a3b          # FAMILY=qwen36, either MODEL (Q8_0, UD-Q6_K_XL)
+    litellm_params:
+      model: openai/qwen3.6-35b-a3b
+      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
+      api_key: none
+  # Whatever Strata has loaded: "strata" is no Strata id, so the loaded
+  # model answers it.
+  - model_name: strata
+    litellm_params:
+      model: openai/strata
+      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
+      api_key: none
+
+router_settings:
+  # One deployment per name and engines that come and go: fail fast instead
+  # of retrying a parked engine, and never put a name in cooldown, so it
+  # works again the moment its engine is ready.
+  num_retries: 0
+  disable_cooldowns: true
+  # Long generations and cold loads (radiance waits up to 600 s for a load).
+  timeout: 1800
+
+litellm_settings:
+  request_timeout: 1800
+  # Anthropic /v1/messages for an openai/ model goes out as /v1/chat/completions,
+  # the route every engine serves best, instead of LiteLLM's default /v1/responses.
+  use_chat_completions_url_for_anthropic_messages: true
+
+# No master key and no database, like the engines (no API key): access is
+# closed by the CiliumNetworkPolicy (gateway and Open WebUI only). This is the
+# only way in: the engines have no routes and accept only LiteLLM. Without a
+# database there are no virtual keys, spend logs or admin UI. Since 1.114 the
+# proxy refuses to start without a key unless this is set.
+general_settings:
+  dangerously_permit_weak_or_unset_master_key: true

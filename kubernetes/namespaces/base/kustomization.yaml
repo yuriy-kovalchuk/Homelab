@@ -19,6 +19,7 @@ resources:
   - apps-navidrome.yaml
   - apps-romm.yaml
   - apps-whisper.yaml
+  - llm-litellm.yaml
   - llm-radiance.yaml
   - llm-strata.yaml
   - core-cert-manager.yaml
