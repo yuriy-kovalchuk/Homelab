@@ -17,6 +17,18 @@ spec:
               protocol: TCP
             - port: "2222"
               protocol: TCP
+    # Git over SSH (Gateway listener ssh-forgejo, TCPRoute forgejo-ssh): the
+    # gateway forwards TCP from the address of the node holding 10.0.4.50, not
+    # as `ingress`. A control plane is labelled kube-apiserver, a worker
+    # remote-node (host when on the pod's own node).
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "2222"
+              protocol: TCP
     # Runners poll for jobs (forgejo-http.forgejo.svc:3000).
     - fromEndpoints:
         - matchLabels:
