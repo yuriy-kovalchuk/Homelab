@@ -52,8 +52,8 @@ another ("The saved launch at …/launch/docker.json belongs to …"). If Strata
 kubectl -n llm-strata scale deploy/strata --replicas=1
 ```
 
-The R9700 is exclusive: scale `llama-cpp` (namespace `llm`) and `radiance` (namespace
-`llm-radiance`) to 0 first, or the strata pod stays Pending.
+The R9700 is exclusive: scale `radiance` (namespace `llm-radiance`) to 0 first, or the
+strata pod stays Pending.
 
 ## No API key
 

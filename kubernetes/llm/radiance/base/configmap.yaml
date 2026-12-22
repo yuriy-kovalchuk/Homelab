@@ -61,7 +61,7 @@ data:
         # 0.07 s at 32 on one R9700, Qwen4-35B-A3B). 32 slots pin ~2 GiB.
         checkpoint-slots: 32
         prefix-cache-mib: 2048
-        # The model card's thinking defaults, as llama.cpp's preset.
+        # The model card's thinking defaults.
         temp: 1.0
         top-p: 0.95
         top-k: 20

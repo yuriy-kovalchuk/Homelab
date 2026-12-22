@@ -82,7 +82,7 @@ spec:
           securityContext:
             privileged: true
           # Builds use every core; the request makes the scheduler account for
-          # them next to the llama/strata pods on bahamut. No limits: LLVM and
+          # them next to the strata/radiance pods on bahamut. No limits: LLVM and
           # kernel links spike well past any sensible fixed cap.
           resources:
             requests:

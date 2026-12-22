@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - apps-forgejo-runner.yaml
   - apps-immich.yaml
-  - apps-llama-cpp.yaml
   - apps-open-webui.yaml
   - apps-romm.yaml
   - apps-yk-update-checker.yaml

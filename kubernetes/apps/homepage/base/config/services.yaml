@@ -31,12 +31,6 @@
         namespace: llm-radiance
         app: radiance
         podSelector: app=radiance
-    - llama.cpp Vulkan:
-        icon: mdi-robot-outline
-        description: llama-server — R9700
-        namespace: llm
-        app: llama-cpp
-        podSelector: app=llama-cpp
     - Whisper ASR:
         icon: mdi-microphone-message
         description: Speech to text (CPU), through LiteLLM as whisper-1

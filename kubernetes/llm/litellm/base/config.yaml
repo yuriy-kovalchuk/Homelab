@@ -1,26 +1,13 @@
 # One OpenAI/Anthropic-compatible entry point for every engine: the request's
 # "model" picks the engine. Public names are the engines' own ids, so a client
 # or an Open WebUI chat keeps the same model name whether it goes through
-# LiteLLM or straight to the engine. A model added to an engine (llama.cpp
-# preset, radiance config, a Strata family) needs an entry here too. Speech
+# LiteLLM or straight to the engine. A model added to an engine (radiance
+# config, a Strata family) needs an entry here too. Speech
 # to text (/v1/audio/transcriptions) goes to Whisper ASR the same way.
 #
 # Only one R9700 engine runs at a time; a request for a parked engine's model
 # fails at once (connection refused, no retry) until that engine is scaled up.
 model_list:
-  # --- llama.cpp (namespace llm), router mode: ids are the preset sections
-  #     in llama-cpp/base/models-preset-configmap.yaml.
-  - model_name: Inkling-2-Mini-UD-Q4_K_XL
-    litellm_params:
-      model: openai/Inkling-2-Mini-UD-Q4_K_XL
-      api_base: http://llama-cpp.llm.svc.cluster.local:8080/v1
-      api_key: none
-  - model_name: Qwen4-35B-A3B-UD-Q4_K_XL
-    litellm_params:
-      model: openai/Qwen4-35B-A3B-UD-Q4_K_XL
-      api_base: http://llama-cpp.llm.svc.cluster.local:8080/v1
-      api_key: none
-
   # --- radiance (namespace llm-radiance): the one model in its config.
   - model_name: qwen4-35b-a3b
     litellm_params:

@@ -6,7 +6,6 @@ resources:
   - apps-homepage.yaml
   - apps-httpbin.yaml
   - apps-immich.yaml
-  - apps-llama-cpp.yaml
   - apps-netbox.yaml
   - apps-open-webui.yaml
   - apps-opencloud.yaml

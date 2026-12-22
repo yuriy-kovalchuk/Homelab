@@ -49,7 +49,7 @@ GPUs (claimed through Kubernetes DRA by PCI device ID):
 
 | Node | GPU | PCI ID | Used by |
 |------|-----|--------|---------|
-| bahamut | AMD Radeon AI PRO R9700 (Navi 48, gfx1201), on OCuLink | `0x7551` | llama-cpp, strata, radiance (DRA `gpu.amd.com`, boot default) or one KubeVirt VM (`amd.com/r9700` + audio `0xab40` + USB controllers `c7:00.3` (8BitDo, Bluetooth) and `c9:00.3` (keyboard, mouse) + MT7925 Wi-Fi `05:00.0` after `kubernetes/hypervisor/gpu-passthrough/r9700/gpu-mode.sh vfio`), one at a time |
+| bahamut | AMD Radeon AI PRO R9700 (Navi 48, gfx1201), on OCuLink | `0x7551` | strata, radiance (DRA `gpu.amd.com`, boot default) or one KubeVirt VM (`amd.com/r9700` + audio `0xab40` + USB controllers `c7:00.3` (8BitDo, Bluetooth) and `c9:00.3` (keyboard, mouse) + MT7925 Wi-Fi `05:00.0` after `kubernetes/hypervisor/gpu-passthrough/r9700/gpu-mode.sh vfio`), one at a time |
 | bahamut | Radeon 780M iGPU (HawkPoint, gfx1103) | `0x1900` | unclaimed |
 | ixion | Radeon 680M iGPU (Rembrandt, gfx1035) | `0x1681` | Jellyfin (VAAPI transcoding) |
 

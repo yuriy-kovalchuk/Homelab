@@ -14,7 +14,7 @@ spec:
             count: 1
             selectors:
               - cel:
-                  # The R9700 (0x7551), shared with strata and llama-cpp:
+                  # The R9700 (0x7551), shared with strata:
                   # only one of them holds it, the others stay
                   # Pending until it is scaled to 0.
                   expression: 'device.attributes["gpu.amd.com"].deviceID == "0x7551"'

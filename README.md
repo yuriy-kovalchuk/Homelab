@@ -62,7 +62,7 @@ kubernetes/
 ├── platform/ops/        Trivy, VPA/Goldilocks, Policy Reporter, cloudflared, Hubble UI, DNS manager, cleanup jobs, Tetragon
 ├── observability/       Mimir, Loki, Tempo, Alloy, Grafana, Alertmanager (+ alerting-rules/)
 ├── apps/                User-facing apps; NetBox inventory in apps/netbox/inventory/
-├── llm/                 llama.cpp, Strata, radiance, LiteLLM, Open WebUI
+├── llm/                 Strata, radiance, LiteLLM, Open WebUI
 └── hypervisor/          KubeVirt, CDI, GPU passthrough (workers only) and vms/
 proxmox-nodes/
 ├── terraform/           Terragrunt: VMs, TrueNAS datasets and apps, ACME, tailnet
@@ -115,7 +115,7 @@ Versions are pinned in each HelmRelease and manifest.
 | observability | Mimir, Loki, Tempo (single binary), Alloy (k8s-monitoring), Grafana, Alertmanager (Slack), talos-monitoring. Data in RustFS; Mimir ingesters one per node |
 | hypervisor | KubeVirt + CDI (workers only) |
 | apps | Immich (photos, CPU ML), Jellyfin (films and series, VAAPI on the 680M; test on `longhorn-1r`), Navidrome (music on a TrueNAS NFS share; a daily beets CronJob tags MeTube's audio downloads into it), MeTube (yt-dlp web UI; shares the navidrome namespace), RomM (ROM library, CNPG), Whisper ASR (speech-to-text, CPU, only through LiteLLM as `whisper-1`), OpenCloud, Paperless, Forgejo + forgejo-runner / forgejo-runner-talos (bahamut only), Homepage, NetBox, pdfcraft, yk-portfolio, yk-update-checker, httpbin, whoami |
-| llm | llama.cpp (Vulkan), Strata, radiance (HIP, `qwen4-35b-a3b`), LiteLLM (the only endpoint, `ai.yuriykovalchuk.dev`, routes on the model; engines have no routes), Open WebUI. One R9700 workload at a time |
+| llm | Strata, radiance (HIP, `qwen4-35b-a3b`), LiteLLM (the only endpoint, `ai.yuriykovalchuk.dev`, routes on the model; engines have no routes), Open WebUI. One R9700 workload at a time |
 
 In the tree but not deployed: `core/local-path-provisioner`.
 

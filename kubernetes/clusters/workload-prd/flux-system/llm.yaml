@@ -14,7 +14,7 @@ spec:
     name: homelab
   path: ./kubernetes/llm/overlays/workload-prd
   # Unlike apps, removing a model server from Git deletes it, its PVCs included:
-  # the model volumes (llama-cpp-storage, strata-data, ...) hold only downloads.
+  # the model volumes (strata-data, radiance-storage) hold only downloads.
   # open-webui's PVC holds chats: never rename or remove it without a backup.
   prune: true
   wait: false
@@ -28,11 +28,6 @@ spec:
   # namespace. llm-litellm has none on purpose: the proxy is not parked, Flux
   # keeps it at 2 replicas.
   ignore:
-    - paths:
-        - /spec/replicas
-      target:
-        kind: Deployment
-        namespace: llm
     - paths:
         - /spec/replicas
       target:
