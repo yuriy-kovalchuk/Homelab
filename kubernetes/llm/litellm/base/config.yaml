@@ -1,59 +1,54 @@
 # One OpenAI/Anthropic-compatible entry point for every engine: the request's
-# "model" picks the engine. Public names are the engines' own ids, so a client
-# or an Open WebUI chat keeps the same model name whether it goes through
-# LiteLLM or straight to the engine. A model added to an engine (radiance
-# config, a Strata family) needs an entry here too. Speech
-# to text (/v1/audio/transcriptions) goes to Whisper ASR the same way.
+# "model" picks the engine. Every real model has exactly one public name,
+# <model>-<quant>-<engine>, lowercase; litellm_params.model is the id the
+# engine itself knows. A model added to an engine (radiance config, a Strata
+# family) needs an entry here too. Speech to text (/v1/audio/transcriptions)
+# goes to Whisper ASR the same way.
 #
 # Only one R9700 engine runs at a time; a request for a parked engine's model
 # fails at once (connection refused, no retry) until that engine is scaled up.
 model_list:
   # --- radiance (namespace llm-radiance): the one model in its config.
-  - model_name: qwen4-35b-a3b
+  - model_name: qwen4-35b-a3b-iq6r-s-v4-radiance  # + DFlash2 drafter, vision
     litellm_params:
       model: openai/qwen4-35b-a3b
       api_base: http://radiance.llm-radiance.svc.cluster.local:8080/v1
       api_key: none
 
   # --- Strata (namespace llm-strata) serves one model at a time, switched
-  #     with `kubectl set env` (strata/README.md). It answers any name that
-  #     is not another Strata model's id with the model it has loaded, and
-  #     refuses a Strata id that is not the loaded one (model_not_found). A
-  #     family name ("qwen3.8-flash-next") also matches its loaded size
-  #     ("qwen3.8-flash-next-iq3_s").
+  #     with `kubectl set env FAMILY=... MODEL=...` (strata/README.md). Each
+  #     name sends Strata its exact id, so asking for one that is not loaded
+  #     gets model_not_found ("currently serving ..."), never another model.
   #     The host must be one of STRATA_ALLOWED_HOSTS (DNS-rebinding guard).
-  - model_name: nemochonk-ultra          # FAMILY=nemochonk MODEL=Ultra
+  - model_name: nemochonk-nano-95b-a7b-ultra-strata  # FAMILY=nemochonk MODEL=Ultra (+ DMTP5, vision)
     litellm_params:
       model: openai/nemochonk-ultra
       api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
       api_key: none
-  - model_name: qwen3.8-flash-next       # FAMILY=qwen MODEL=IQ3_S, by family name
-    litellm_params:
-      model: openai/qwen3.8-flash-next
-      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
-      api_key: none
-  - model_name: qwen3.8-flash-next-iq3_s # the same, by its full id (.ykode/settings.yaml)
+  - model_name: qwen3.8-flash-next-iq3_s-strata      # FAMILY=qwen MODEL=IQ3_S (+ MTP)
     litellm_params:
       model: openai/qwen3.8-flash-next-iq3_s
       api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
       api_key: none
-  - model_name: qwen3.6-35b-a3b          # FAMILY=qwen36, either MODEL (Q8_0, UD-Q6_K_XL)
+  # The Qwen3.6 ids are the family name plus the size, lowercase (Strata's
+  # own_path_fit.py); neither build has been launched here yet, so check
+  # /v1/models on the first switch.
+  - model_name: qwen3.6-35b-a3b-q8_0-strata          # FAMILY=qwen36 MODEL=Q8_0 (+ MTP)
     litellm_params:
-      model: openai/qwen3.6-35b-a3b
+      model: openai/qwen3.6-35b-a3b-q8_0
       api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
       api_key: none
-  # Whatever Strata has loaded: "strata" is no Strata id, so the loaded
-  # model answers it.
-  - model_name: strata
+  - model_name: qwen3.6-35b-a3b-ud-q6_k_xl-strata    # FAMILY=qwen36 MODEL=UD-Q6_K_XL (+ MTP)
     litellm_params:
-      model: openai/strata
+      model: openai/qwen3.6-35b-a3b-ud-q6_k_xl
       api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
       api_key: none
 
   # --- Whisper ASR (namespace whisper, apps layer; CPU, not an R9700 engine):
   #     its OpenAI-style /v1/audio/transcriptions and /v1/audio/translations.
-  #     It answers "whisper-1" with whatever ASR_MODEL it runs (base).
-  - model_name: whisper-1
+  #     It answers "whisper-1" with whatever ASR_MODEL it runs: keep the name
+  #     in step with ASR_MODEL (base).
+  - model_name: whisper-base-faster-whisper
     litellm_params:
       model: openai/whisper-1
       api_base: http://whisper.whisper.svc.cluster.local:9000/v1
@@ -62,6 +57,20 @@ model_list:
       mode: audio_transcription
 
 router_settings:
+  # Old names still in use, kept routing but left out of /v1/models: the
+  # engines' own ids from before the <model>-<quant>-<engine> names (ykode
+  # settings) and OpenAI's default speech model name. Drop each once nothing
+  # sends it.
+  model_group_alias:
+    nemochonk-ultra:
+      model: nemochonk-nano-95b-a7b-ultra-strata
+      hidden: true
+    qwen4-35b-a3b:
+      model: qwen4-35b-a3b-iq6r-s-v4-radiance
+      hidden: true
+    whisper-1:
+      model: whisper-base-faster-whisper
+      hidden: true
   # One deployment per name and engines that come and go: fail fast instead
   # of retrying a parked engine, and never put a name in cooldown, so it
   # works again the moment its engine is ready.

@@ -33,7 +33,7 @@
         podSelector: app=radiance
     - Whisper ASR:
         icon: mdi-microphone-message
-        description: Speech to text (CPU), through LiteLLM as whisper-1
+        description: Speech to text (CPU), through LiteLLM as whisper-base-faster-whisper
         namespace: whisper
         app: whisper
         podSelector: app=whisper
