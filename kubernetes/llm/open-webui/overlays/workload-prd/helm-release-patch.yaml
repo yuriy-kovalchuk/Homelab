@@ -14,6 +14,20 @@ spec:
         value: "1"
       - name: OFFLINE_MODE
         value: "true"
+      # Config as code: every setting comes from these env vars (and the chart's)
+      # or Open WebUI's built-in default, never from its database. With
+      # persistence on, the first start copies every setting into the `config`
+      # table and the stored row wins from then on, so a value changed here
+      # never applied. Admin-panel changes now last only until the pod restarts:
+      # make them here. The stored rows are left alone (setting this back to
+      # true brings them back).
+      - name: ENABLE_PERSISTENT_CONFIG
+        value: "false"
+      # The one setting chosen in the admin panel before this (2026-12-22); the
+      # other stored values were defaults of older releases or pointed at
+      # removed services (sd-server image generation, the old engine URLs).
+      - name: ENABLE_SIGNUP
+        value: "false"
   # Runs on a worker (ixion), not bahamut: no GPU, and bahamut is off at times.
   # Preferred, not required: falls back to the control planes while ixion is
   # off. One post-render patch covers every Deployment and StatefulSet the chart

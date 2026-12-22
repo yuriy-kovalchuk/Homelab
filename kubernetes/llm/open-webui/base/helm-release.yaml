@@ -33,10 +33,8 @@ spec:
       redis:
         enabled: false
     # Every engine through LiteLLM, which routes on the model name (the engines
-    # accept nothing else). Only read
-    # on a fresh database: Open WebUI keeps Connections in its own config table
-    # (openai.api_base_urls) and that wins over this env from then on, so the
-    # live list is changed in Admin Settings > Connections.
+    # accept nothing else). Applied on every start: the overlay turns
+    # ENABLE_PERSISTENT_CONFIG off, so Open WebUI's stored settings are ignored.
     openaiBaseApiUrls:
       - "http://litellm.llm-litellm.svc.cluster.local:4000/v1"
     ingress:
