@@ -25,15 +25,15 @@ spec:
       containers:
         - name: strata
           # Upstream's ready-made image for RDNA4 (RX 9000 / R9700, gfx1200/gfx1201): Strata
-          # 0.2.36 = the Terminal (`strata launch`) + the HIP engine package + upstream's
+          # 0.2.38 = the Terminal (`strata launch`) + the HIP engine package + upstream's
           # tools/docker/entrypoint.sh. It replaces our own source build
-          # (git.yuriykovalchuk.dev/yuriy/Strata). It bundles the strata, hy4, inkling2, ling32,
-          # q4_lite and nemochonk engines (strata-nemochonk 0.1.87; the 0.1.88 pp-pool hotfix of
-          # v0.2.36.1 has no image yet).
+          # (git.yuriykovalchuk.dev/yuriy/Strata). It bundles the strata (0.1.84, as in 0.2.36),
+          # hy4, inkling2, ling32, q4_lite (0.1.89), glimmer (0.1.90) and nemochonk engines
+          # (strata-nemochonk 0.1.88-linux-x86_64-hip-rx9070, with the pp-pool hotfix).
           # The first start moves /data/models, /data/packs and /data/mtp into
           # /data/Strata-data (a rename, no copy); run settings live in /data/install,
           # presets and the API key in /data/state.
-          image: ghcr.io/niko1221/strata:0.2.36-rocm-gfx120x@sha256:c85a752cf0e79be8e4a3b8090a72b49df42ba718c24f659912392acb1dc23488
+          image: ghcr.io/niko1221/strata:0.2.38-rocm-gfx120x@sha256:aa6267e4ff43762231221381336a7c3fb7f938be3700f2a38a42ab095b96dbf6
           # No API key. Upstream's entrypoint always launches with `--access lan`, and the
           # launcher will not serve beyond loopback without a key unless it is given
           # `--no-api-key` (which the entrypoint never passes): so run upstream's entrypoint

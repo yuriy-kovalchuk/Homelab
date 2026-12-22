@@ -25,7 +25,7 @@ left over from 0.1.x and no longer read.
 | `qwen` | `IQ3_S` | Qwen3.8-Flash-Next GSQ-RCO IQ3_S (176B MoE, 256K context) | `models/IQ3_S/`, `packs/iq3_s/`, `mtp/` |
 | `qwen36` | `Q8_0` | Qwen3.6-35B-A3B Q8_0 with MTP (35B MoE, 3B active) | `models/qwen36-Q8_0/` |
 | `qwen36` | `UD-Q6_K_XL` | Qwen3.6-35B-A3B UD-Q6_K_XL with MTP (every expert in VRAM) | `models/qwen36-UD-Q6_K_XL/` |
-| `nemochonk` | `Ultra` | Mistral 5 NemoChonk-Nano-95B-A7B, Strata's `.strata` build | `models/nemochonk/` (**no engine yet**, see below) |
+| `nemochonk` | `Ultra` | Mistral 5 NemoChonk-Nano-95B-A7B, Strata's `.strata` build (95B MoE, 7B active) | `models/nemochonk/` (see below) |
 
 A model must be fully downloaded (the `strata-model-download` Job `Complete`) before
 switching to it: the pod has no internet egress, so the launcher only prepares files
@@ -39,6 +39,7 @@ that are already there.
 ```sh
 kubectl -n llm-strata set env deploy/strata FAMILY=qwen36 MODEL=Q8_0   # Qwen3.6-35B-A3B
 kubectl -n llm-strata set env deploy/strata FAMILY=qwen MODEL=IQ3_S    # back to Flash-Next
+kubectl -n llm-strata set env deploy/strata FAMILY=nemochonk MODEL=Ultra  # NemoChonk-Nano-95B-A7B
 ```
 
 Changing the env restarts the pod (strategy `Recreate`); the launcher saves the new
@@ -91,11 +92,21 @@ The first start of a model checks its files and prepares the pack and draft laye
 
 ## NemoChonk
 
-The files are downloaded (`models/nemochonk/`: Ultra, the DMTP5 drafter, the Vision
-shard and `tokenizer/`), but upstream's R9700 image carries no `strata-nemochonk`
-engine and upstream publishes no Linux R9700 build of it. Serving it needs an image of
-our own: upstream's plus `strata-nemochonk` compiled for gfx1201
-(`-DNEMOCHONK_HIP=ON`, `engine/src/nemochonk`).
+Upstream's R9700 image carries the `strata-nemochonk` engine since 0.2.36 (0.2.38:
+`0.1.88-linux-x86_64-hip-rx9070`, with the pp-pool hotfix), and the files are downloaded
+(`models/nemochonk/`: Ultra, the DMTP5 drafter, the Vision shard and `tokenizer/`, at the
+revision 0.2.38 still pins). Switch with `FAMILY=nemochonk MODEL=Ultra` as above. What
+the other env values do for it:
+
+- `KV=int8` is a Flash-Next word: the NemoChonk engine takes `bf16 | q8_0 | q4_0` and
+  setup falls back to its default, bf16 (about 9 KiB a token, ~2.2 GiB at 256,000).
+- `CONTEXT=256000` is fine (the model goes to 1M; upstream's default is 131,072).
+- `VISION=cpu` is also what it picks on its own for a card under 40 GiB.
+- `STRATA_SET` holds Flash-Next engine settings; NemoChonk's engine does not read them
+  (the launcher warns about names it does not know, it does not refuse).
+- Ultra is 47.2 GiB: the engine puts the hot experts on the R9700 (32 GB) and the rest in
+  RAM (~20 GiB, which should fit the 58 Gi limit; not tried yet). DMTP5 drafting is on
+  by default on RDNA4 (lossless).
 
 ## Pitfalls
 
