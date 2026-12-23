@@ -96,10 +96,9 @@ The first start of a model checks its files and prepares the pack and draft laye
 
 ## NemoChonk
 
-Upstream's R9700 image carries the `strata-nemochonk` engine since 0.2.36 (0.2.38:
-`0.1.88-linux-x86_64-hip-rx9070`, with the pp-pool hotfix), and the files are downloaded
+Upstream's R9700 image carries the `strata-nemochonk` engine since 0.2.36, and the files are downloaded
 (`models/nemochonk/`: Ultra, the DMTP5 drafter, the Vision shard and `tokenizer/`, at the
-revision 0.2.38 still pins). Switch with `FAMILY=nemochonk MODEL=Ultra` as above. What
+revision 0.2.40 still pins). Switch with `FAMILY=nemochonk MODEL=Ultra` as above. What
 the other env values do for it:
 
 - `KV=int8` is a Flash-Next word: the NemoChonk engine takes `bf16 | q8_0 | q4_0` and
@@ -109,8 +108,16 @@ the other env values do for it:
 - `STRATA_SET` holds Flash-Next engine settings; NemoChonk's engine does not read them
   (the launcher warns about names it does not know, it does not refuse).
 - Ultra is 47.2 GiB: the engine puts the hot experts on the R9700 (32 GB) and the rest in
-  RAM (~20 GiB, which should fit the 58 Gi limit; not tried yet). DMTP5 drafting is on
-  by default on RDNA4 (lossless).
+  RAM. On 0.2.38 the pod peaked at ~55 GiB of the 58 Gi limit, with no OOM kills.
+- DMTP5 drafting is on by default on RDNA4, but 0.2.38 dropped it here: the launcher saw
+  the card as `AMD GPU 0` and logged "this graphics card does not draft with DMTP-5"
+  (median 53 tok/s without it). 0.2.39 and later handle an unreadable card name. Check
+  after every bump that this prints `"drafting": {"on": true`:
+  ```sh
+  kubectl -n llm-strata exec deploy/strata -- /opt/strata/terminal/python/bin/python3 -c \
+    'import urllib.request as u; print(u.urlopen("http://127.0.0.1:8080/metrics").read().decode())' \
+    | grep -o '"drafting": {"on": [a-z]*'
+  ```
 
 ## Pitfalls
 
