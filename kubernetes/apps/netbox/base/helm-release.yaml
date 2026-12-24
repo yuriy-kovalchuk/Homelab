@@ -67,16 +67,12 @@ spec:
         limits:
           memory: 512Mi
 
+    # NetBox 4.7 has no `housekeeping` command: the worker runs its daily
+    # "System Housekeeping" job instead, and the chart's CronJob only fails.
     housekeeping:
-      enabled: true
-      resources:
-        requests:
-          cpu: 50m
-          memory: 128Mi
-        limits:
-          memory: 512Mi
+      enabled: false
 
-    # Shared by the web pod, the worker and housekeeping, which can land on
+    # Shared by the web pod and the worker, which can land on
     # different nodes, so it must be ReadWriteMany.
     # On the official TrueNAS CSI driver since 2026-12-18 (recreated empty: the
     # democratic-csi volume held no media).
