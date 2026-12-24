@@ -14,6 +14,11 @@ import:
   resume: no
   log: /config/import.log
 
+match:
+  # Quiet imports take only a "strong" match. The default (0.04) rejects right songs
+  # whose artist MusicBrainz has renamed (Miley Cyrus -> MILEY scores 0.11).
+  strong_rec_thresh: 0.12
+
 paths:
   default: $albumartist/$album%aunique{}/$track $title
   # A single track keeps the album its download was tagged with (YouTube Music sets
