@@ -57,17 +57,17 @@ spec:
             requests:
               cpu: "2"
               # Host side: the container's page cache while it loads, staging,
-              # and what Qwen4-35B-A3B (the only model served) pins for good:
+              # and what Qwen4-35B-A3B (the larger of the two models) pins:
               # its n-gram table (~19 GiB), 32 checkpoint slots (~2 GiB) and a
-              # 2 GiB prefix tier, ~23 GiB that is never reclaimable, so the
-              # request covers it.
+              # 2 GiB prefix tier, ~23 GiB that is not reclaimable while it is
+              # loaded, so the request covers it.
               memory: 32Gi
             limits:
               cpu: "8"
               # radiance caps its pinned host memory at 75% of this limit,
-              # 30 GiB, and keeps 8 GiB of it free. The headroom above the
-              # request is for parked RAM copies if more models are served
-              # again (one model alone never parks).
+              # 30 GiB, and keeps 8 GiB of it free. An evicted model is unloaded,
+              # not parked (park: unload in the config), so only one model's
+              # pins count at a time.
               memory: 40Gi
           # Loading reads Qwen4's ~49 GB container from the volume and builds
           # the plan: minutes over iSCSI (bahamut's 2.5 GbE caps it near

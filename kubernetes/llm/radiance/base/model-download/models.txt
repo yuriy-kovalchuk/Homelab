@@ -29,3 +29,10 @@ https://huggingface.co/StillDeadcode/inkling-2-mini-iq4r-v4/resolve/e1eca628d2c9
 # Replaces davetha's IQ4R-V4 (qwen4-35b-a3b-iq4r-v4.rad, 39.8 GiB), which stays on the volume as
 # a fallback until it is deleted by hand (removing a line here deletes nothing).
 https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/resolve/d9d4be884da6da7b7b80cdc77fd3de6c38202bee/qwen4-35b-a3b-iq6r-s-v4-df2.rad qwen4-35b-a3b-iq6r-s-v4-df2.rad adbf8e35c5d5b927c5041366210df95e494acc37f3136cfe563d2805901d6eb3
+
+# Muse Glimmer 1.5 30B IQ4R + DFlash2 (Danielkgr's community build of Meta's BF16 release;
+# StillDeadcode has published none). 4-bit trellis trunk by GPTQ (attention output 5-bit), int8
+# head, IQ8R drafter with a 2-bit draft head, BF16 vision tower; 22.44 GiB. On the author's
+# held-out text: top-1 91.36 % and KL 0.108 against BF16, where the IQ8R build (34 GiB, two
+# cards) has 97.67 % and 0.016.
+https://huggingface.co/Danielkgr/Muse-Glimmer-1.5-30B-IQ4R-Radiance/resolve/b2cc2604d3030ede81749d50f21e8d001f5c7340/Muse-Glimmer-1.5-30B-IQ4R.rad muse-glimmer-1.5-30b-iq4r-df2.rad ab4b0d5df3a23d80851ef94325d73519c2d259b972a2940c7cf20bf5e6fb5a09

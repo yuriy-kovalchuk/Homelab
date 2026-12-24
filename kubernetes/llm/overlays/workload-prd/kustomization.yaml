@@ -2,7 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../strata/overlays/workload-prd  # Strata (HIP, gfx1201) — Flash-Next with expert caching + MTP; R9700 on bahamut
-  - ../../radiance/overlays/workload-prd  # radiance (HIP, gfx1201) — Qwen4-35B-A3B IQ6R-S with DFlash2; R9700 on bahamut, parked, takes turns with strata
+  - ../../radiance/overlays/workload-prd  # radiance (HIP, gfx1201) — Qwen4-35B-A3B IQ6R-S and Muse Glimmer 1.5 30B IQ4R, both with DFlash2; R9700 on bahamut, parked, takes turns with strata
   - ../../litellm/overlays/workload-prd  # LiteLLM proxy: one OpenAI/Anthropic endpoint (ai.yuriykovalchuk.dev), routes on the request's model
   - ../../mcp-grafana/overlays/workload-prd  # mcp-grafana: read-only Grafana tools, reached only through LiteLLM's /mcp
   - ../../open-webui/overlays/workload-prd

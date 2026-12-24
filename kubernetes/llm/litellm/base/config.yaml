@@ -8,10 +8,16 @@
 # Only one R9700 engine runs at a time; a request for a parked engine's model
 # fails at once (connection refused, no retry) until that engine is scaled up.
 model_list:
-  # --- radiance (namespace llm-radiance): the one model in its config.
+  # --- radiance (namespace llm-radiance): the models in its config, one on the
+  #     card at a time. Naming the other one swaps them, which takes minutes.
   - model_name: qwen4-35b-a3b-iq6r-s-v4-radiance  # + DFlash2 drafter, vision
     litellm_params:
       model: openai/qwen4-35b-a3b
+      api_base: http://radiance.llm-radiance.svc.cluster.local:8080/v1
+      api_key: none
+  - model_name: muse-glimmer-1.5-30b-iq4r-radiance  # + DFlash2 drafter, vision
+    litellm_params:
+      model: openai/muse-glimmer-1.5-30b
       api_base: http://radiance.llm-radiance.svc.cluster.local:8080/v1
       api_key: none
 

@@ -1,7 +1,7 @@
 # ykode settings for this project. A key here overrides ~/.ykode/settings.yaml;
 # a key left out keeps the global value. /settings edits this file.
 base_url: https://ai.yuriykovalchuk.dev
-model: qwen3.8-flash-next-iq3_s
+model: nemochonk-nano-95b-a7b-ultra-strata
 thinking_level: high
 context:
     safety_margin: 16000

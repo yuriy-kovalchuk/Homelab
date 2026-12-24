@@ -45,6 +45,9 @@ spec:
             # LiteLLM narrows it further with allowed_tools (litellm/base/config.yaml):
             # each tool's description costs context on every request.
             - --enabled-tools=search,dashboard,datasource,prometheus,loki,tempo,alerting
+            # No calls home (on by default: tool-usage reports to Grafana Labs every
+            # 4 h). The network policy blocks the internet anyway.
+            - --usage-stats=disabled
           env:
             - name: GRAFANA_URL
               value: http://grafana.grafana.svc.cluster.local
