@@ -18,4 +18,6 @@ spec:
       # (IQ2_XS and IQ3_XXS since deleted; IQ3_S + mtp/packs is ~92 GB). A new
       # size's setup-time disk-space precheck wants ~31 GB free even though the
       # shard-2 copy ends up hardlinked, not duplicated.
-      storage: 300Gi
+      # 400Gi: room for the Qwen4 .rad (45.5 GiB) next to the GGUFs, so it is read
+      # from the node's NVMe and not over iSCSI.
+      storage: 400Gi
