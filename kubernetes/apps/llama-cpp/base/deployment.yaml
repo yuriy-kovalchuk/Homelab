@@ -1,0 +1,96 @@
+# A small chat model on CPU, so Maya can answer while the R9700 is busy or its
+# engines are parked. Reached only through LiteLLM.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-cpp
+  namespace: llama-cpp
+spec:
+  replicas: 1
+  # The volume attaches to one node at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llama-cpp
+  template:
+    metadata:
+      labels:
+        app: llama-cpp
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: ixion
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The model-download Job fills the volume; this pod has no egress.
+        - name: models
+          image: alpine:3.25.1
+          command: ["sh", "-c", "until [ -f /models/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf.done ]; do sleep 5; done"]
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts: &mounts
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server-b13709@sha256:0bdbfe8a95b3dfb83830697b688eaf14dbd2ca890eab3eb88626d7d42e28d1e9
+          args:
+            - --model=/models/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf
+            - --alias=gemma-4-e2b
+            - --host=0.0.0.0
+            - --port=8080
+            - --offline
+            # Physical cores, and one conversation at a time.
+            - --threads=8
+            - --parallel=1
+            - --ctx-size=8192
+            # Prompt cache in MiB; the default is 8192.
+            - --cache-ram=256
+            # A spoken reply should start at once.
+            - --reasoning=off
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext: *locked
+          # 503 until the model is loaded.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: 250m
+              memory: 3Gi
+            limits:
+              cpu: "8"
+              memory: 5Gi
+          volumeMounts: *mounts
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: llama-cpp-models

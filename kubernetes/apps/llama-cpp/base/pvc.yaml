@@ -1,0 +1,13 @@
+# Model file (2.6 GB), with room for a second one to compare.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: llama-cpp-models
+  namespace: llama-cpp
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 8Gi

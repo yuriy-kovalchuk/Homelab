@@ -62,6 +62,14 @@ model_list:
     model_info:
       mode: audio_transcription
 
+  # llama.cpp (namespace llama-cpp, apps layer; CPU): a small chat model that is
+  # always on, whichever R9700 engine runs.
+  - model_name: gemma-4-e2b-qat-q4_k_xl-llama-cpp
+    litellm_params:
+      model: openai/gemma-4-e2b
+      api_base: http://llama-cpp.llama-cpp.svc.cluster.local:8080/v1
+      api_key: none
+
   # transcribe.cpp (namespace transcribe-cpp, apps layer; CPU): speech-to-text
   # models to compare with Whisper ASR above, one port each. The first request
   # after five idle minutes also loads the model.
