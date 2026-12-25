@@ -96,3 +96,7 @@
 **/ansible/roles/external/
 **/bootstrap/firewall/compose/.env
 __pycache__/
+
+# Voice recordings are private: they live on the qwen3-tts-voices volume
+/kubernetes/apps/qwen3-tts/**/*.wav
+/kubernetes/apps/qwen3-tts/**/voices/

@@ -11,3 +11,18 @@ spec:
   resources:
     requests:
       storage: 10Gi
+---
+# Reference clips for the cloned voices. They are private: Maya's
+# scripts/upload-voices copies them here from a computer, never through Git.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-tts-voices
+  namespace: qwen3-tts
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 1Gi
