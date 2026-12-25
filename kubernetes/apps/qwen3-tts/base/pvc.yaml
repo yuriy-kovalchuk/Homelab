@@ -26,3 +26,33 @@ spec:
   resources:
     requests:
       storage: 1Gi
+---
+# Shared by the engines on ixion and bahamut, so there is one copy of the models
+# and one of the voices. They replace the claims of each engine.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-tts-shared-models
+  namespace: qwen3-tts
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 10Gi
+---
+# Private reference clips, uploaded by Maya's scripts/upload-voices, never
+# through Git.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-tts-shared-voices
+  namespace: qwen3-tts
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 1Gi

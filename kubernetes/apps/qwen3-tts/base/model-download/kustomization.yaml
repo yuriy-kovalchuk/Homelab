@@ -15,7 +15,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/template/spec/volumes/0/persistentVolumeClaim/claimName
-        value: qwen3-tts-models
+        value: qwen3-tts-shared-models
       # The engines run as uid 1000 and only read the volume.
       - op: add
         path: /spec/template/spec/securityContext/runAsNonRoot
@@ -29,8 +29,3 @@ patches:
       - op: add
         path: /spec/template/spec/securityContext/fsGroup
         value: 1000
-      # The volume attaches to one node at a time: stay with the engines.
-      - op: add
-        path: /spec/template/spec/nodeSelector
-        value:
-          kubernetes.io/hostname: ixion
