@@ -1,14 +1,14 @@
 # Whisper ASR: reachable only through LiteLLM (ai.yuriykovalchuk.dev,
-# /v1/audio/transcriptions); egress only to the internet (the ASR model
-# downloads from Hugging Face on first use). DNS, probes and scraping come
-# from cluster-wide/.
+# /v1/audio/transcriptions), no egress: the model is on its volume. Another
+# ASR_MODEL needs internet egress on 443 (and HF_HUB_OFFLINE off) for its first
+# start. DNS, probes and scraping come from cluster-wide/.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: whisper
   namespace: whisper
 spec:
-  description: "Whisper ASR webservice: LiteLLM ingress on 9000, internet egress for model downloads"
+  description: "Whisper ASR webservice: LiteLLM ingress on 9000, no egress"
   endpointSelector:
     matchLabels:
       app: whisper
@@ -20,18 +20,4 @@ spec:
       toPorts:
         - ports:
             - port: "9000"
-              protocol: TCP
-  egress:
-    # Internet only: `world` would also cover the LAN.
-    - toCIDRSet:
-        - cidr: 0.0.0.0/0
-          except:
-            - 10.0.0.0/8
-            - 172.16.0.0/12
-            - 192.168.0.0/16
-            - 100.64.0.0/10
-            - 169.254.0.0/16
-      toPorts:
-        - ports:
-            - port: "443"
               protocol: TCP
