@@ -1,4 +1,4 @@
-# llama.cpp chat model: reachable only through LiteLLM, no egress. Its model comes from the
+# llama.cpp chat models: reachable only through LiteLLM, no egress. The files come from the
 # model-download Job (cluster-wide/allow-llm-model-download.yaml).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -7,8 +7,10 @@ metadata:
   namespace: llama-cpp
 spec:
   endpointSelector:
-    matchLabels:
-      app: llama-cpp
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [llama-cpp, llama-cpp-lfm3]
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -32,7 +34,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: llama-cpp
-            app: llama-cpp
+          matchExpressions:
+            - key: app
+              operator: In
+              values: [llama-cpp, llama-cpp-lfm3]
       toPorts:
         - ports:
             - port: "8080"

@@ -1,0 +1,114 @@
+# LFM3 1.7B next to Gemma (deployment.yaml), to compare how they call tools.
+# Reached only through LiteLLM.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-cpp-lfm3
+  namespace: llama-cpp
+spec:
+  replicas: 1
+  # The volume attaches to one node at a time, which both servers share.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llama-cpp-lfm3
+  template:
+    metadata:
+      labels:
+        app: llama-cpp-lfm3
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: ixion
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The model-download Job fills the volume; this pod has no egress.
+        - name: models
+          image: alpine:3.25.1
+          command: ["sh", "-c", "until [ -f /models/LFM3-1.7B-QAD-Q4_0.gguf.done ]; do sleep 5; done"]
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts: &mounts
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server-b13709@sha256:0bdbfe8a95b3dfb83830697b688eaf14dbd2ca890eab3eb88626d7d42e28d1e9
+          # Option and value apart: llama.cpp does not accept --option=value.
+          args:
+            - --model
+            - "/models/LFM3-1.7B-QAD-Q4_0.gguf"
+            - --alias
+            - "lfm3-1.7b"
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8080"
+            - --offline
+            # Half of the physical cores: with all 8, Qwen3-TTS on the same node ran
+            # three times slower while this wrote. One conversation at a time.
+            - --threads
+            - "4"
+            - --parallel
+            - "1"
+            - --ctx-size
+            - "8192"
+            # Prompt cache in MiB; the default is 8192.
+            - --cache-ram
+            - "256"
+            # A spoken reply should start at once.
+            - --reasoning
+            - "off"
+            # Sampling its makers recommend.
+            - --temp
+            - "0.1"
+            - --top-k
+            - "50"
+            - --repeat-penalty
+            - "1.1"
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext: *locked
+          # 503 until the model is loaded.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1536Mi
+            limits:
+              cpu: "4"
+              memory: 3Gi
+          volumeMounts: *mounts
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: llama-cpp-models

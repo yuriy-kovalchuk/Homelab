@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - pvc.yaml
   - deployment.yaml
+  - lfm3.yaml
   - service.yaml
   - model-download

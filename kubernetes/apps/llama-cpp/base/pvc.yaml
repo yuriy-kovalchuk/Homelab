@@ -1,4 +1,4 @@
-# Model file (2.6 GB), with room for a second one to compare.
+# Model files: 2.6 and 1.1 GB.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
