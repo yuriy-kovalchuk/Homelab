@@ -1,0 +1,27 @@
+# Copies of the CPU engine's volumes: each attaches to one node at a time.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-tts-gpu-models
+  namespace: qwen3-tts
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 4Gi
+---
+# Private reference clips, uploaded by Maya's scripts/upload-voices, never through Git.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-tts-gpu-voices
+  namespace: qwen3-tts
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 1Gi

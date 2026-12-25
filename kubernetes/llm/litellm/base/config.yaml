@@ -157,6 +157,14 @@ model_list:
       api_key: none
     model_info:
       mode: audio_speech
+  # The same model on bahamut's Radeon 780M, to compare with the CPU above.
+  - model_name: qwen3-tts-0.6b-base-q8_0-qwentts-vulkan
+    litellm_params:
+      model: openai/qwen3-tts-gpu
+      api_base: http://gpu.qwen3-tts.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: audio_speech
 
 # MCP gateway: clients connect to /mcp (streamable HTTP) with the master key and
 # see each server's tools prefixed with its name (grafana-query_prometheus).

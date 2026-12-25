@@ -1,0 +1,128 @@
+# The clone engine (clone.yaml) on a GPU, next to the CPU one to compare them.
+# bahamut's Radeon 780M: nothing else claims it, so it never waits for the R9700
+# engines. The R9700 (gfx1201) needs a newer Mesa than this Ubuntu 22.04 image has.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3-tts-gpu
+  namespace: qwen3-tts
+spec:
+  replicas: 1
+  # RWO volumes and an exclusive GPU claim: the old pod must go first.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: qwen3-tts
+      model: gpu
+  template:
+    metadata:
+      labels:
+        app: qwen3-tts
+        model: gpu
+    spec:
+      automountServiceAccountToken: false
+      # The claim pins the pod to bahamut.
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: qwen3-tts-780m
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The model-download Job fills the volume; this pod has no egress.
+        - name: models
+          image: alpine:3.25.1
+          command:
+            - sh
+            - -c
+            - until [ -f "/models/$TALKER.done" ] && [ -f /models/qwen-tokenizer-12hz-Q8_0.gguf.done ]; do sleep 5; done
+          env:
+            - name: TALKER
+              value: qwen-talker-0.6b-base-Q8_0.gguf
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: qwentts
+          # Vulkan build of the same commit as the CPU engine, with Mesa's RADV.
+          image: harbor.yuriykovalchuk.dev/ghcr/serveurpersocom/qwentts.cpp:vulkan-a8a7716b530e49fed537c57711247c12fbbb903c@sha256:2a2fde777cfd6da3b45a783872c72c07f2f7d1ac49a2084bde28c4df834d214e
+          env:
+            - name: MODEL_PATH
+              value: /models/qwen-talker-0.6b-base-Q8_0.gguf
+            - name: CODEC_PATH
+              value: /models/qwen-tokenizer-12hz-Q8_0.gguf
+            - name: MODEL_ALIAS
+              value: qwen3-tts-gpu
+            # Compiled shaders; uid 1000 has no home directory.
+            - name: MESA_SHADER_CACHE_DIR
+              value: /tmp/mesa
+            # One request at a time; the server queues the others in order.
+            - name: MAX_BATCH
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              cpu: "4"
+              # The 780M has no memory of its own: the model counts here too.
+              memory: 6Gi
+            # /dev/dri/renderD* (mode 0666), injected by the DRA driver.
+            claims:
+              - name: gpu
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            # Writable for the upload script.
+            - name: voices
+              mountPath: /voices
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: qwen3-tts-gpu-models
+        - name: voices
+          persistentVolumeClaim:
+            claimName: qwen3-tts-gpu-voices

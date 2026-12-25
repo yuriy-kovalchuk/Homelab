@@ -6,3 +6,4 @@ resources:
   - clone.yaml
   - service.yaml
   - model-download
+  - gpu

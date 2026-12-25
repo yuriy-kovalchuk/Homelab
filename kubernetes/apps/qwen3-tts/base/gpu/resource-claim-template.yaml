@@ -1,0 +1,18 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: qwen3-tts-780m
+  namespace: qwen3-tts
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.amd.com
+            allocationMode: ExactCount
+            count: 1
+            selectors:
+              - cel:
+                  # Radeon 780M (gfx1103) on bahamut.
+                  expression: 'device.attributes["gpu.amd.com"].deviceID == "0x1900"'
