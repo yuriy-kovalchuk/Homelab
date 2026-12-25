@@ -3,7 +3,7 @@ kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: allow-llm-model-download
 spec:
-  description: "Hugging Face (huggingface.co + its CDN) for the llm layer's model-download Jobs (kubernetes/llm/model-download); the engine pods themselves have no egress"
+  description: "Hugging Face (huggingface.co + its CDN) for the model-download Jobs (kubernetes/llm/model-download) of the llm layer and Qwen3-TTS; the engine pods themselves have no egress"
   endpointSelector:
     matchLabels:
       app.kubernetes.io/component: model-download
@@ -13,6 +13,7 @@ spec:
         values:
           - llm-strata
           - llm-radiance
+          - qwen3-tts
   egress:
     # Internet only: `world` would also cover the LAN.
     - toCIDRSet:

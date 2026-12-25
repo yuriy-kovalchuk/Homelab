@@ -30,14 +30,16 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
+        # The model-download Job fills the volume; this pod has no egress.
         - name: models
           image: alpine:3.25.1
-          command: ["sh", "/scripts/download.sh"]
+          command:
+            - sh
+            - -c
+            - until [ -f "/models/$TALKER.done" ] && [ -f /models/qwen-tokenizer-12hz-Q8_0.gguf.done ]; do sleep 5; done
           env:
             - name: TALKER
               value: qwen-talker-1.7b-voicedesign-Q8_0.gguf
-            - name: TALKER_SHA256
-              value: 575610ab1ddcca4dca6bd9a64bcd859d93bbad8764f9cab24e1dbc0c51f62276
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -53,8 +55,6 @@ spec:
           volumeMounts:
             - name: models
               mountPath: /models
-            - name: scripts
-              mountPath: /scripts
               readOnly: true
       containers:
         - name: qwentts
@@ -102,6 +102,3 @@ spec:
         - name: models
           persistentVolumeClaim:
             claimName: qwen3-tts-models
-        - name: scripts
-          configMap:
-            name: qwen3-tts-models

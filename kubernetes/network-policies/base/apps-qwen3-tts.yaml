@@ -1,5 +1,5 @@
-# Qwen3-TTS: reachable only through LiteLLM; egress only to the internet (the
-# init container downloads the models from Hugging Face).
+# Qwen3-TTS: reachable only through LiteLLM, no egress. Its models come from the
+# model-download Job (cluster-wide/allow-llm-model-download.yaml).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -17,20 +17,6 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
-              protocol: TCP
-  egress:
-    # Internet only: `world` would also cover the LAN.
-    - toCIDRSet:
-        - cidr: 0.0.0.0/0
-          except:
-            - 10.0.0.0/8
-            - 172.16.0.0/12
-            - 192.168.0.0/16
-            - 100.64.0.0/10
-            - 169.254.0.0/16
-      toPorts:
-        - ports:
-            - port: "443"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2
