@@ -108,7 +108,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-tts-models
+            claimName: qwen3-tts-shared-models
         - name: voices
           persistentVolumeClaim:
-            claimName: qwen3-tts-voices
+            claimName: qwen3-tts-shared-voices

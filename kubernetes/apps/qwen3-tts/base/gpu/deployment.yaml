@@ -8,7 +8,7 @@ metadata:
   namespace: qwen3-tts
 spec:
   replicas: 1
-  # RWO volumes and an exclusive GPU claim: the old pod must go first.
+  # An exclusive GPU claim: the old pod must go first.
   strategy:
     type: Recreate
   selector:
@@ -122,7 +122,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-tts-gpu-models
+            claimName: qwen3-tts-shared-models
         - name: voices
           persistentVolumeClaim:
-            claimName: qwen3-tts-gpu-voices
+            claimName: qwen3-tts-shared-voices
