@@ -1,0 +1,26 @@
+# One port per model (deployment.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: transcribe-cpp
+  namespace: transcribe-cpp
+spec:
+  selector:
+    app: transcribe-cpp
+  ports:
+    - name: cohere-2-nano
+      port: 8001
+    - name: cohere-2
+      port: 8002
+    - name: parakeet-ultra
+      port: 8003
+    - name: parakeet-unified
+      port: 8004
+    - name: qwen3-asr-0-6b
+      port: 8005
+    - name: qwen3-asr-1-7b
+      port: 8006
+    - name: whisper-base
+      port: 8007
+    - name: whisper-large-v3-turbo
+      port: 8008

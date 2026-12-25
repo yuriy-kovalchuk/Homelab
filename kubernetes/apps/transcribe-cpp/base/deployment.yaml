@@ -1,0 +1,236 @@
+# transcribe.cpp speech to text on CPU: eight models to compare, one server each.
+# A server loads its model on the first request and frees it after five idle
+# minutes; one server for all of them would load all 8.4 GB at once. Test one
+# model at a time, and not on the first request, which includes the load.
+# Image: git.yuriykovalchuk.dev/yuriy/transcribe-docker.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transcribe-cpp
+  namespace: transcribe-cpp
+spec:
+  replicas: 1
+  # The volume attaches to one node at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: transcribe-cpp
+  template:
+    metadata:
+      labels:
+        app: transcribe-cpp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The model-download Job fills the volume; this pod has no egress.
+        - name: models
+          image: alpine:3.25.1
+          command:
+            - sh
+            - -c
+            - for f in "$@"; do until [ -f "/models/$f.done" ]; do sleep 5; done; done
+            - sh
+            - cohere-transcribe-2.0-nano-Q8_0.gguf
+            - cohere-transcribe-2.0-Q8_0.gguf
+            - parakeet-ultra-Q8_0.gguf
+            - parakeet-unified-en-0.6b-Q8_0.gguf
+            - Qwen3-ASR-0.6B-Q8_0.gguf
+            - Qwen3-ASR-1.7B-Q8_0.gguf
+            - whisper-base-Q8_0.gguf
+            - whisper-large-v3-turbo-Q8_0.gguf
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts: &mounts
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: cohere-2-nano
+          image: &image harbor.yuriykovalchuk.dev/homelab/transcribe-server:d53a897-avx2-r1
+          args: ["--port", "8001", "--model", "cohere-transcribe-2.0-nano=/models/cohere-transcribe-2.0-nano-Q8_0.gguf"]
+          env: &env
+            # Physical cores: more threads spin on each other.
+            - name: TRANSCRIBE_THREADS
+              value: "8"
+            # Setting it also turns on loading at the first request.
+            - name: TRANSCRIBE_IDLE_TIMEOUT_LOADED
+              value: "300"
+          ports:
+            - containerPort: 8001
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 2Gi
+          volumeMounts: *mounts
+        - name: cohere-2
+          image: *image
+          args: ["--port", "8002", "--model", "cohere-transcribe-2.0=/models/cohere-transcribe-2.0-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8002
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8002
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 5Gi
+          volumeMounts: *mounts
+        - name: parakeet-ultra
+          image: *image
+          args: ["--port", "8003", "--model", "parakeet-ultra=/models/parakeet-ultra-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8003
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8003
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 2Gi
+          volumeMounts: *mounts
+        - name: parakeet-unified
+          image: *image
+          args: ["--port", "8004", "--model", "parakeet-unified-en-0.6b=/models/parakeet-unified-en-0.6b-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8004
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8004
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 2Gi
+          volumeMounts: *mounts
+        - name: qwen3-asr-0-6b
+          image: *image
+          args: ["--port", "8005", "--model", "qwen3-asr-0.6b=/models/Qwen3-ASR-0.6B-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8005
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8005
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 2Gi
+          volumeMounts: *mounts
+        - name: qwen3-asr-1-7b
+          image: *image
+          args: ["--port", "8006", "--model", "qwen3-asr-1.7b=/models/Qwen3-ASR-1.7B-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8006
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8006
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 5Gi
+          volumeMounts: *mounts
+        - name: whisper-base
+          image: *image
+          args: ["--port", "8007", "--model", "whisper-base=/models/whisper-base-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8007
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8007
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 2Gi
+          volumeMounts: *mounts
+        - name: whisper-large-v3-turbo
+          image: *image
+          args: ["--port", "8008", "--model", "whisper-large-v3-turbo=/models/whisper-large-v3-turbo-Q8_0.gguf"]
+          env: *env
+          ports:
+            - containerPort: 8008
+          securityContext: *locked
+          # Answers without loading the model.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8008
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "8"
+              memory: 2Gi
+          volumeMounts: *mounts
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: transcribe-cpp-models

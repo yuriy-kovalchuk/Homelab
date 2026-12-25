@@ -22,6 +22,7 @@ resources:
   - apps-whisper.yaml
   - apps-kokoro.yaml
   - apps-qwen3-tts.yaml
+  - apps-transcribe-cpp.yaml
   - llm-litellm.yaml
   - llm-mcp.yaml
   - llm-radiance.yaml

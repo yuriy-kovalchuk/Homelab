@@ -12,7 +12,7 @@
 resource "harbor_project" "homelab" {
   name                   = "homelab"
   public                 = true
-  storage_quota          = 15
+  storage_quota          = 100
   vulnerability_scanning = true
 
   # PHASE 4 — see the note in proxy-caches.tf. Enabling it here first is the

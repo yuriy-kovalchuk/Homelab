@@ -1,0 +1,67 @@
+# transcribe.cpp speech to text: reachable only through LiteLLM, no egress. Its models come from the
+# model-download Job (cluster-wide/allow-llm-model-download.yaml).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: transcribe-cpp
+  namespace: transcribe-cpp
+spec:
+  endpointSelector:
+    matchLabels:
+      app: transcribe-cpp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8001"
+              protocol: TCP
+            - port: "8002"
+              protocol: TCP
+            - port: "8003"
+              protocol: TCP
+            - port: "8004"
+              protocol: TCP
+            - port: "8005"
+              protocol: TCP
+            - port: "8006"
+              protocol: TCP
+            - port: "8007"
+              protocol: TCP
+            - port: "8008"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: litellm-transcribe-cpp
+  namespace: llm-litellm
+spec:
+  endpointSelector:
+    matchLabels:
+      app: litellm
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: transcribe-cpp
+            app: transcribe-cpp
+      toPorts:
+        - ports:
+            - port: "8001"
+              protocol: TCP
+            - port: "8002"
+              protocol: TCP
+            - port: "8003"
+              protocol: TCP
+            - port: "8004"
+              protocol: TCP
+            - port: "8005"
+              protocol: TCP
+            - port: "8006"
+              protocol: TCP
+            - port: "8007"
+              protocol: TCP
+            - port: "8008"
+              protocol: TCP

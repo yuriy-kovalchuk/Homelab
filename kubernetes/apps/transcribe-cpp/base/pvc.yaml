@@ -1,0 +1,13 @@
+# Model files (8.4 GB), read only at load.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: transcribe-cpp-models
+  namespace: transcribe-cpp
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 12Gi
