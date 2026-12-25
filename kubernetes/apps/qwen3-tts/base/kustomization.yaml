@@ -7,12 +7,14 @@ resources:
   - service.yaml
 configMapGenerator:
   - name: qwen3-tts-models
+    namespace: qwen3-tts
     files:
       - download.sh
   # Reference clip for the cloned voice "maya" (10 s of 24 kHz mono WAV is about
   # 480 KB; a ConfigMap holds 1 MiB). Save both files from Maya's Voice lab into
   # voices/, uncomment this, and set clone.yaml to 1 replica.
   # - name: qwen3-tts-voices
+  #   namespace: qwen3-tts
   #   files:
   #     - voices/maya.wav
   #     - voices/maya.txt
