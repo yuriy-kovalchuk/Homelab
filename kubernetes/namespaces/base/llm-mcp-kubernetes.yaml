@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-mcp-kubernetes
+  labels:
+    # The Kubernetes MCP server, apart from llm-mcp: it cannot check a caller
+    # token, and pods of one namespace may always reach each other.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

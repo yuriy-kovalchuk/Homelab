@@ -210,6 +210,21 @@ mcp_servers:
       - get_tempo_trace
       - alerting_rules_read
       - alerting_silences_read
+  kubernetes:
+    url: http://mcp-kubernetes.llm-mcp-kubernetes.svc.cluster.local:8080/mcp
+    transport: http
+    description: Read-only cluster state (pods, workloads, events, usage, Flux)
+    # No caller token: the server has none to check, so its network policy admits
+    # only LiteLLM. What it can see is in llm/mcp-kubernetes/base/rbac.yaml.
+    allowed_tools:
+      - events_list
+      - nodes_top
+      - pods_get
+      - pods_list
+      - pods_list_in_namespace
+      - pods_top
+      - resources_get
+      - resources_list
 
 router_settings:
   # Old names still in use, kept routing but left out of /v1/models: the

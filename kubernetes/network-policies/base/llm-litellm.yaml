@@ -59,3 +59,11 @@ spec:
         - ports:
             - port: "8000"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-mcp-kubernetes
+            app: mcp-kubernetes
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

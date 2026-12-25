@@ -1,0 +1,29 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mcp-kubernetes
+  namespace: llm-mcp-kubernetes
+spec:
+  description: "mcp-kubernetes — MCP from LiteLLM only, egress to the Kubernetes API only"
+  endpointSelector:
+    matchLabels:
+      app: mcp-kubernetes
+  # This policy is the only thing that authenticates a caller: the server has no
+  # caller token. The kubelet's /healthz probes are allowed cluster-wide.
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  # The API server and nothing else (DNS is allowed cluster-wide). No internet.
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
