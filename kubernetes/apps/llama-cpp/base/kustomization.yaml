@@ -6,3 +6,8 @@ resources:
   - lfm3.yaml
   - service.yaml
   - model-download
+configMapGenerator:
+  - name: llama-cpp-lfm3-presets
+    namespace: llama-cpp
+    files:
+      - lfm3-models.ini

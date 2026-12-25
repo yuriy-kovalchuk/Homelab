@@ -74,6 +74,16 @@ model_list:
       model: openai/lfm3-1.7b
       api_base: http://llama-cpp-lfm3.llama-cpp.svc.cluster.local:8080/v1
       api_key: none
+    model_info:
+      max_input_tokens: 8192
+  # The same model with room for more. The engine reloads to switch between them.
+  - model_name: lfm3-1.7b-16k-qad-q4_0-llama-cpp
+    litellm_params:
+      model: openai/lfm3-1.7b-16k
+      api_base: http://llama-cpp-lfm3.llama-cpp.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      max_input_tokens: 16384
 
   # transcribe.cpp (namespace transcribe-cpp, apps layer; CPU): speech-to-text
   # models to compare with Whisper ASR above, one port each. The first request
