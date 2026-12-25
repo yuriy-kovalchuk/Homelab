@@ -64,9 +64,10 @@ spec:
             - --port
             - "8080"
             - --offline
-            # Physical cores, and one conversation at a time.
+            # Half of the physical cores: with all 8, Qwen3-TTS on the same node ran
+            # three times slower while this wrote. One conversation at a time.
             - --threads
-            - "8"
+            - "4"
             - --parallel
             - "1"
             - --ctx-size
@@ -97,7 +98,7 @@ spec:
               cpu: 250m
               memory: 3Gi
             limits:
-              cpu: "8"
+              cpu: "4"
               memory: 5Gi
           volumeMounts: *mounts
       volumes:

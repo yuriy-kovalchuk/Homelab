@@ -67,6 +67,9 @@ spec:
               value: /models/qwen-tokenizer-12hz-Q8_0.gguf
             - name: MODEL_ALIAS
               value: qwen3-tts-clone
+            # One request at a time; the server queues the others in order.
+            - name: MAX_BATCH
+              value: "1"
           ports:
             - name: http
               containerPort: 8080
@@ -87,7 +90,8 @@ spec:
               port: http
           resources:
             requests:
-              cpu: "1"
+              # Its share when ixion is busy: this is the voice Maya uses.
+              cpu: "4"
               memory: 2Gi
             # ggml starts one thread per two of the node's CPUs (8 on ixion) and
             # they spin on each other: a lower limit throttles all of them.
