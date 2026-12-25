@@ -22,8 +22,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kokoro
-          # The CPU image includes the model and voices, so it can start offline.
-          image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44
+          # Pull the CPU image through Harbor because ixion could not resolve GHCR.
+          # The image includes the model and voices.
+          image: harbor.yuriykovalchuk.dev/ghcr/remsky/kokoro-fastapi-cpu:v0.10.0@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
