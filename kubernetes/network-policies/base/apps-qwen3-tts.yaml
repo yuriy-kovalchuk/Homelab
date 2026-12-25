@@ -1,0 +1,53 @@
+# Qwen3-TTS: reachable only through LiteLLM; egress only to the internet (the
+# init container downloads the models from Hugging Face).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: qwen3-tts
+  namespace: qwen3-tts
+spec:
+  endpointSelector:
+    matchLabels:
+      app: qwen3-tts
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # Internet only: `world` would also cover the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: litellm-qwen3-tts
+  namespace: llm-litellm
+spec:
+  endpointSelector:
+    matchLabels:
+      app: litellm
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: qwen3-tts
+            app: qwen3-tts
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

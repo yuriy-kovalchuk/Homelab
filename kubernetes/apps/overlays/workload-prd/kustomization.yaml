@@ -19,6 +19,7 @@ resources:
   - ../../romm/overlays/workload-prd
   - ../../whisper/overlays/workload-prd
   - ../../kokoro/overlays/workload-prd
+  - ../../qwen3-tts/overlays/workload-prd
 # Everything in this layer runs on workers only, never on a control plane
 # (see workers-only-pod-template.yaml).
 patches:

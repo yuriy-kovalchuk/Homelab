@@ -1,0 +1,13 @@
+# Model files, read only at load.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-tts-models
+  namespace: qwen3-tts
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 10Gi

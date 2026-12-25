@@ -1,0 +1,107 @@
+# VoiceDesign: the request's "instructions" describe the speaker. It makes up a
+# new voice each time, so use it to find Maya's voice, then clone that clip.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3-tts-design
+  namespace: qwen3-tts
+spec:
+  replicas: 1
+  # Never two copies of the model in ixion's memory.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: qwen3-tts
+      model: design
+  template:
+    metadata:
+      labels:
+        app: qwen3-tts
+        model: design
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: models
+          image: alpine:3.25.1
+          command: ["sh", "/scripts/download.sh"]
+          env:
+            - name: TALKER
+              value: qwen-talker-1.7b-voicedesign-Q8_0.gguf
+            - name: TALKER_SHA256
+              value: 575610ab1ddcca4dca6bd9a64bcd859d93bbad8764f9cab24e1dbc0c51f62276
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      containers:
+        - name: qwentts
+          # CPU build of qwentts.cpp, through Harbor like Kokoro.
+          image: harbor.yuriykovalchuk.dev/ghcr/serveurpersocom/qwentts.cpp:cpu-a8a7716b530e49fed537c57711247c12fbbb903c@sha256:1b324d70765ee202a91589cb439ccb935df96975d8b4e74bc8bd465f1ebfa35f
+          env:
+            - name: MODEL_PATH
+              value: /models/qwen-talker-1.7b-voicedesign-Q8_0.gguf
+            - name: CODEC_PATH
+              value: /models/qwen-tokenizer-12hz-Q8_0.gguf
+            - name: MODEL_ALIAS
+              value: qwen3-tts-design
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+            # ggml starts one thread per two of the node's CPUs (8 on ixion) and
+            # they spin on each other: a lower limit throttles all of them.
+            limits:
+              cpu: "8"
+              memory: 6Gi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: qwen3-tts-models
+        - name: scripts
+          configMap:
+            name: qwen3-tts-models
