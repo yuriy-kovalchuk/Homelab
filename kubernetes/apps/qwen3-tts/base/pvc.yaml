@@ -1,34 +1,5 @@
-# Model files, read only at load.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: qwen3-tts-models
-  namespace: qwen3-tts
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: truenas-csi-iscsi
-  resources:
-    requests:
-      storage: 10Gi
----
-# Reference clips for the cloned voices. They are private: Maya's
-# scripts/upload-voices copies them here from a computer, never through Git.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: qwen3-tts-voices
-  namespace: qwen3-tts
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: truenas-csi-iscsi
-  resources:
-    requests:
-      storage: 1Gi
----
-# Shared by the engines on ixion and bahamut, so there is one copy of the models
-# and one of the voices. They replace the claims of each engine.
+# Shared by the engines on ixion and bahamut: one copy of the models, one of the
+# voices.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
