@@ -1,0 +1,37 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kokoro
+  namespace: kokoro
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kokoro
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8880"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: litellm-kokoro
+  namespace: llm-litellm
+spec:
+  endpointSelector:
+    matchLabels:
+      app: litellm
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kokoro
+            app: kokoro
+      toPorts:
+        - ports:
+            - port: "8880"
+              protocol: TCP

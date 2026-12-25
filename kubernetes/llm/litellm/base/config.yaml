@@ -62,6 +62,15 @@ model_list:
     model_info:
       mode: audio_transcription
 
+  # Kokoro runs on CPU in the apps layer and serves English and Italian voices.
+  - model_name: kokoro-82m-kokoro-fastapi
+    litellm_params:
+      model: openai/tts-1
+      api_base: http://kokoro.kokoro.svc.cluster.local:8880/v1
+      api_key: none
+    model_info:
+      mode: audio_speech
+
 # MCP gateway: clients connect to /mcp (streamable HTTP) with the master key and
 # see each server's tools prefixed with its name (grafana-query_prometheus).
 # Every allowed tool's description goes to the model with each request, so the
