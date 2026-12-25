@@ -1,4 +1,4 @@
-# Base: speaks as the clips on the qwen3-tts-voices volume, under their file
+# Base: speaks as the clips on the qwen3-tts-shared-voices volume, under their file
 # names. It reads them when it starts (pvc.yaml).
 apiVersion: apps/v1
 kind: Deployment
@@ -6,7 +6,8 @@ metadata:
   name: qwen3-tts-clone
   namespace: qwen3-tts
 spec:
-  replicas: 1
+  # Off: gpu/ makes the same voice four times faster. Set to 1 while bahamut is down.
+  replicas: 0
   # Never two copies of the model in ixion's memory.
   strategy:
     type: Recreate
