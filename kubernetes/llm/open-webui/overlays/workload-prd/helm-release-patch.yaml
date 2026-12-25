@@ -28,15 +28,21 @@ spec:
       # removed services (sd-server image generation, the old engine URLs).
       - name: ENABLE_SIGNUP
         value: "false"
-      # MCP tools: LiteLLM's /mcp gateway as one tool server (it fronts
-      # mcp-grafana, read-only). The key is LiteLLM's master key, the secret the
-      # chart already reads for OPENAI_API_KEYS; Kubernetes expands $(LITELLM_API_KEY)
-      # because it is defined above it. Enable the tools per chat (the + menu).
+      # Speech-to-text and MCP use the same LiteLLM key as the chat connection.
       - name: LITELLM_API_KEY
         valueFrom:
           secretKeyRef:
             name: litellm-api-key
             key: api_key
+      - name: AUDIO_STT_ENGINE
+        value: openai
+      - name: AUDIO_STT_OPENAI_API_BASE_URL
+        value: http://litellm.llm-litellm.svc.cluster.local:4000/v1
+      - name: AUDIO_STT_OPENAI_API_KEY
+        value: "$(LITELLM_API_KEY)"
+      - name: AUDIO_STT_MODEL
+        value: whisper-base-faster-whisper
+      # Enable the read-only Grafana tools per chat from the + menu.
       - name: TOOL_SERVER_CONNECTIONS
         value: '[{"type":"mcp","url":"http://litellm.llm-litellm.svc.cluster.local:4000/mcp","path":"","auth_type":"bearer","key":"$(LITELLM_API_KEY)","config":{"enable":true},"info":{"id":"litellm","name":"LiteLLM MCP","description":"Grafana (read-only): metrics, logs, traces, dashboards, alert rules"}}]'
   # Runs on a worker (ixion), not bahamut: no GPU, and bahamut is off at times.
