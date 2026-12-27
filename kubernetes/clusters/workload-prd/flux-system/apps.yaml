@@ -30,6 +30,20 @@ spec:
         kind: Deployment
         name: ^forgejo-runner-talos$
         namespace: forgejo-runner
+    # Parked with `kubectl scale` to lend their iGPU to another engine: jellyfin
+    # holds ixion's 680M, qwen3-tts-gpu bahamut's 780M.
+    - paths:
+        - /spec/replicas
+      target:
+        kind: Deployment
+        name: ^jellyfin$
+        namespace: jellyfin
+    - paths:
+        - /spec/replicas
+      target:
+        kind: Deployment
+        name: ^qwen3-tts-gpu$
+        namespace: qwen3-tts
     - paths:
         - /spec/replicas
       target:
