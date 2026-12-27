@@ -98,7 +98,7 @@ The first start of a model checks its files and prepares the pack and draft laye
 
 Upstream's R9700 image carries the `strata-nemochonk` engine since 0.2.36, and the files are downloaded
 (`models/nemochonk/`: Ultra, the DMTP5 drafter, the Vision shard and `tokenizer/`, at the
-revision 0.2.40 still pins). Switch with `FAMILY=nemochonk MODEL=Ultra` as above. What
+revision 0.2.44 still pins). Switch with `FAMILY=nemochonk MODEL=Ultra` as above. What
 the other env values do for it:
 
 - `KV=int8` is a Flash-Next word: the NemoChonk engine takes `bf16 | q8_0 | q4_0` and
