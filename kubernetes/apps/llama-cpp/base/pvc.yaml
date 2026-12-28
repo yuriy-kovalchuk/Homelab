@@ -1,4 +1,4 @@
-# Model files: 2.6 and 1.1 GB.
+# Model files: 2.6, 1.1 and 38.4 GB (16.6 GB of weights and a 21.8 GB n-gram table). It can grow but not shrink.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -10,4 +10,4 @@ spec:
   storageClassName: truenas-csi-iscsi
   resources:
     requests:
-      storage: 8Gi
+      storage: 48Gi

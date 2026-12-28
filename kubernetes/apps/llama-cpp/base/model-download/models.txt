@@ -1,3 +1,7 @@
 # <url> <path under llama-cpp-models> <sha256>
 https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889
 https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2/LFM3-1.7B-QAD-Q4_0.gguf LFM3-1.7B-QAD-Q4_0.gguf 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
+# Qwen4-35B-A3B, 3.5 bits (GSQ-RCO IQ3_S), in two files: the weights, and the n-gram table that llama.cpp reads from the volume
+# as it needs it. The table is the smaller Q8_0 one; it has to carry the name of the model's second file.
+https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf 4177fa7433d4f4d98a079d2520ae85316151ed883b2a2f2fd1ab05d18c2d73c6
+https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00002-of-00002.gguf 537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e
