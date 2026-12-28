@@ -1,0 +1,51 @@
+# Run by hand (README.md), not by Flux: no kustomization lists this file.
+# The engine's self-tests: every kernel against an FP64 calculation. They need the whole
+# card and no model.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tonberry-selftest
+  namespace: llm-tonberry
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: tonberry-selftest
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: tonberry-r9700
+      containers:
+        - name: selftest
+          image: harbor.yuriykovalchuk.dev/homelab/tonberry:5f07978
+          command:
+            - /opt/tonberry/tonberry-engine
+            - selftest
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              memory: 8Gi
+            claims:
+              - name: gpu

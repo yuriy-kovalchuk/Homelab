@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tonberry
+  namespace: llm-tonberry
+spec:
+  # Parked at 0 like the other R9700 Deployments (Flux ignores /spec/replicas in
+  # this namespace): scale strata and radiance to 0, then this to 1.
+  # The models come from the tonberry-model-download Job (base/model-download).
+  replicas: 0
+  selector:
+    matchLabels:
+      app: tonberry
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: tonberry
+    spec:
+      terminationGracePeriodSeconds: 60
+      automountServiceAccountToken: false
+      # uid 1000, as the namespace's restricted level asks: the image has no user
+      # of its own, the engine writes nothing, and the card's devices come from
+      # DRA. Checked on the card with this context (results.md, test 120).
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tonberry
+          # Built by CI from git.yuriykovalchuk.dev/yuriy/tonberry ; the tag is
+          # the commit. One image: the Go server and the engine it starts.
+          image: harbor.yuriykovalchuk.dev/homelab/tonberry:5f07978
+          env:
+            # The model file: the first file of a GGUF, or a .rad. The default on first apply
+            # only: Flux ignores this value (clusters/workload-prd/flux-system/llm.yaml points
+            # at env[0]: keep it first). Switch with `kubectl set env`, see ../README.md.
+            # A GGUF's drafter is found in the folder dflash2/ beside it.
+            - name: MODEL_PATH
+              value: /models/qwen4-35b-a3b-v3.5/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+            # Tokens of context. One chat at a time; a new prompt that begins with the last
+            # one reads only what was added.
+            - name: CONTEXT
+              value: "65536"
+            # The most drafts a step: the engine takes as many as pay. 0 turns drafting off.
+            - name: DRAFTS
+              value: "7"
+            - name: PORT
+              value: "8080"
+            - name: HOST
+              value: 0.0.0.0
+            # Host names the server answers to (DNS rebinding guard).
+            - name: TONBERRY_ALLOWED_HOSTS
+              value: tonberry,tonberry.llm-tonberry,tonberry.llm-tonberry.svc,tonberry.llm-tonberry.svc.cluster.local
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          resources:
+            # Measured with the test pods: loading a GGUF keeps the file's pages and the
+            # drafter's copies in RAM for a while.
+            requests:
+              cpu: "1"
+              memory: 24Gi
+            limits:
+              cpu: "8"
+              memory: 40Gi
+          # /health is 503 until the model is loaded (40 s for the GGUF, 100 s for the .rad).
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 30
+            failureThreshold: 5
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: tonberry-models

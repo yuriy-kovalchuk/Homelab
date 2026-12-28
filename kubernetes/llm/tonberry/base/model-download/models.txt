@@ -1,0 +1,12 @@
+# <url> <path under tonberry-models> [<sha256>]
+#
+# Tonberry reads a GGUF in place: MODEL_PATH names the first file, the second
+# (the n-gram table) is found beside it, and the DFlash2 drafter lies in the
+# folder dflash2/ beside the model.
+#
+# Qwen4-35B-A3B UD-Q4_K_XL, Unsloth's "Dynamic v3.5" release of 28 December 2026:
+# the baseline every measurement is held to (the repository's results.md).
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/b068eeccbecff93347583944ec4d42bca763b8ce/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf qwen4-35b-a3b-v3.5/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/b068eeccbecff93347583944ec4d42bca763b8ce/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf qwen4-35b-a3b-v3.5/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/e2d573467f835d61d460885e34eb2b0fdd52f187/config.json qwen4-35b-a3b-v3.5/dflash2/config.json 62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f
+https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/e2d573467f835d61d460885e34eb2b0fdd52f187/model.safetensors qwen4-35b-a3b-v3.5/dflash2/model.safetensors 50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d

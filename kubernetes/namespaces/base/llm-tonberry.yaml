@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-tonberry
+  labels:
+    # restricted, like llm-radiance: tonberry and its download Job run as uid
+    # 1000 with every capability dropped and a read-only root filesystem, and
+    # the card comes through DRA, not hostPath or privileged. No Kyverno
+    # PolicyException.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

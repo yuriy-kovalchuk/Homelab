@@ -1,0 +1,19 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: tonberry-r9700
+  namespace: llm-tonberry
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.amd.com
+            allocationMode: ExactCount
+            count: 1
+            selectors:
+              - cel:
+                  # same physical card as strata and radiance (R9700, 0x7551):
+                  # only one of them can hold it, the others stay Pending.
+                  expression: 'device.attributes["gpu.amd.com"].deviceID == "0x7551"'

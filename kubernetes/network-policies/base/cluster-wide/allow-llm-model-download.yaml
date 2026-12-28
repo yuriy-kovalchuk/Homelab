@@ -13,6 +13,7 @@ spec:
         values:
           - llm-strata
           - llm-radiance
+          - llm-tonberry
           - qwen3-tts
           - transcribe-cpp
           - llama-cpp

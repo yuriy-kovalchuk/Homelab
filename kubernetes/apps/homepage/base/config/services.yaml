@@ -36,6 +36,12 @@
         namespace: llm-radiance
         app: radiance
         podSelector: app=radiance
+    - Tonberry:
+        icon: mdi-lantern
+        description: Qwen4-35B-A3B UD-Q4_K_XL — R9700
+        namespace: llm-tonberry
+        app: tonberry
+        podSelector: app=tonberry
     - Whisper ASR:
         icon: mdi-microphone-message
         description: Speech to text (CPU), through LiteLLM as whisper-base-faster-whisper

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tonberry-models
+  namespace: llm-tonberry
+spec:
+  # 1 replica, strict-local on bahamut like strata-data: the models are useless
+  # without the R9700, and a GGUF is read from the node's NVMe at load (the
+  # n-gram table, 11.5 GB, goes to the host's memory every start).
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-gpu
+  resources:
+    requests:
+      # Qwen4-35B-A3B UD-Q4_K_XL v3.5 (25.1 + 11.5 GB) + its drafter (0.8 GB)
+      # = 37.4 GB (34.8 GiB). 80Gi leaves room for one more quant beside it.
+      storage: 80Gi

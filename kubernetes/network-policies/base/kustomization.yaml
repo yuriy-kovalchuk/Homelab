@@ -29,6 +29,7 @@ resources:
   - llm-mcp-kubernetes.yaml
   - llm-radiance.yaml
   - llm-strata.yaml
+  - llm-tonberry.yaml
   - core-cert-manager.yaml
   - core-external-secrets.yaml
   - core-keda.yaml

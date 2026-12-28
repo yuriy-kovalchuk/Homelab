@@ -1,0 +1,23 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tonberry
+  namespace: llm-tonberry
+spec:
+  endpointSelector:
+    matchLabels:
+      app: tonberry
+  # Only LiteLLM reaches the API (llm-litellm.yaml). Health probes are allowed cluster-wide.
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  # No egress block: the cluster-wide allow-dns already puts every pod in egress
+  # default-deny, so the engine reaches nothing outside DNS: no internet, no
+  # kube-apiserver (its token is not mounted). The models come from the
+  # tonberry-model-download Job (cluster-wide/allow-llm-model-download.yaml).
