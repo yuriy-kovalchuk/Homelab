@@ -7,7 +7,9 @@ spec:
   # Parked at 0 like the other R9700 Deployments (Flux ignores /spec/replicas in
   # this namespace): scale strata and radiance to 0, then this to 1.
   # The models come from the tonberry-model-download Job (base/model-download).
-  replicas: 0
+  # 1 since 2026-12-29: tonberry is the engine that holds the card (strata and
+  # radiance stay at 0). Flux only seeds this value: change it with kubectl scale.
+  replicas: 1
   selector:
     matchLabels:
       app: tonberry
@@ -54,6 +56,12 @@ spec:
             - name: HOST
               value: 0.0.0.0
             # Host names the server answers to (DNS rebinding guard).
+            # The debug page at /debug: settings, the last requests' prefill and decode,
+            # a prompt box, and every reading of the card. On by default; stated here
+            # so it is one line to turn off ("0"). Reached by port-forward only: the
+            # network policy lets nothing but LiteLLM in.
+            - name: DEBUG_UI
+              value: "1"
             - name: TONBERRY_ALLOWED_HOSTS
               value: tonberry,tonberry.llm-tonberry,tonberry.llm-tonberry.svc,tonberry.llm-tonberry.svc.cluster.local
           ports:
