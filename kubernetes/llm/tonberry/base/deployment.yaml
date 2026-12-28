@@ -36,7 +36,7 @@ spec:
         - name: tonberry
           # Built by CI from git.yuriykovalchuk.dev/yuriy/tonberry ; the tag is
           # the commit. One image: the Go server and the engine it starts.
-          image: harbor.yuriykovalchuk.dev/homelab/tonberry:5f07978
+          image: harbor.yuriykovalchuk.dev/homelab/tonberry:02f367b
           env:
             # The model file: the first file of a GGUF, or a .rad. The default on first apply
             # only: Flux ignores this value (clusters/workload-prd/flux-system/llm.yaml points

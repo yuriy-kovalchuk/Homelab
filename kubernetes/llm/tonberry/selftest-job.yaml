@@ -31,7 +31,7 @@ spec:
           resourceClaimTemplateName: tonberry-r9700
       containers:
         - name: selftest
-          image: harbor.yuriykovalchuk.dev/homelab/tonberry:5f07978
+          image: harbor.yuriykovalchuk.dev/homelab/tonberry:02f367b
           command:
             - /opt/tonberry/tonberry-engine
             - selftest
