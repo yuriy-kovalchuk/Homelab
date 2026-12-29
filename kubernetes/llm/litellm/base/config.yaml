@@ -64,18 +64,21 @@ model_list:
     litellm_params:
       model: openai/Qwen4-35B-A3B-UD-IQ2_XS
       api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
     model_info:
       max_input_tokens: 65536
   - model_name: gemma-4-e2b-qat-q4_k_xl-chocobo
     litellm_params:
       model: openai/gemma-4-E2B-it-qat-UD-Q4_K_XL
       api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
     model_info:
       max_input_tokens: 65536
   - model_name: lfm3-1.7b-qad-q4_0-chocobo
     litellm_params:
       model: openai/LFM3-1.7B-QAD-Q4_0
       api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
     model_info:
       max_input_tokens: 65536
 
