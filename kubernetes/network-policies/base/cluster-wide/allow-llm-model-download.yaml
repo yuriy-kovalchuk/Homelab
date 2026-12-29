@@ -14,6 +14,7 @@ spec:
           - llm-strata
           - llm-radiance
           - llm-tonberry
+          - llm-chocobo
           - qwen3-tts
           - transcribe-cpp
           - llama-cpp

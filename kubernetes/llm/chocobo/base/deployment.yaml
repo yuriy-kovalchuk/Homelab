@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chocobo
+  namespace: llm-chocobo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chocobo
+  # One GPU and an RWO volume: the old pod has to go first.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: chocobo
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: chocobo
+          image: harbor.yuriykovalchuk.dev/homelab/chocobo:02501fa
+          args:
+            # Every text model in the folder, by name; one is loaded at a time,
+            # this one first.
+            - --models
+            - /models/text
+            - --model
+            - Qwen4-35B-A3B-UD-IQ2_XS
+            # Leaves about 1.7 GB of ixion's memory free with Qwen4; 32768 about
+            # 1 GB more (README).
+            - --context
+            - "65536"
+            - --texts
+            - "1"
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            # DNS-rebinding guard; IP addresses and localhost always pass.
+            - --hosts
+            - chocobo,chocobo.llm-chocobo,chocobo.llm-chocobo.svc,chocobo.llm-chocobo.svc.cluster.local
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          resources:
+            requests:
+              cpu: 250m
+              memory: 4Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+            claims:
+              - name: gpu
+          # 503 while the first model loads (about a minute), and again if the
+          # GPU is lost to the process: a restart cures that.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+      # Claims the 680M, which pins the pod to ixion.
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: chocobo-680m
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: chocobo-models

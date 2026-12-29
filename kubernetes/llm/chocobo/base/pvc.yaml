@@ -1,0 +1,13 @@
+# Only downloads, but for one file: see "The drafter" in the README.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chocobo-models
+  namespace: llm-chocobo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-csi-iscsi
+  resources:
+    requests:
+      storage: 45Gi

@@ -24,6 +24,7 @@ resources:
   - apps-qwen3-tts.yaml
   - apps-transcribe-cpp.yaml
   - apps-llama-cpp.yaml
+  - llm-chocobo.yaml
   - llm-litellm.yaml
   - llm-mcp.yaml
   - llm-mcp-kubernetes.yaml

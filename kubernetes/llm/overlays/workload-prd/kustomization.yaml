@@ -4,6 +4,7 @@ resources:
   - ../../strata/overlays/workload-prd  # Strata (HIP, gfx1201) — Flash-Next with expert caching + MTP; R9700 on bahamut
   - ../../tonberry/overlays/workload-prd  # tonberry — our own engine for the R9700 (Qwen4-35B-A3B from Unsloth's GGUF); on bahamut, parked, takes turns with strata and radiance
   - ../../radiance/overlays/workload-prd  # radiance (HIP, gfx1201) — Qwen4-35B-A3B IQ6R-S and Muse Glimmer 1.5 30B IQ4R, both with DFlash2; R9700 on bahamut, parked, takes turns with strata
+  - ../../chocobo/overlays/workload-prd  # chocobo — our own Vulkan engine for the iGPUs (Qwen4-35B-A3B, Gemma 4 E2B, LFM3); Radeon 680M on ixion
   - ../../litellm/overlays/workload-prd  # LiteLLM proxy: one OpenAI/Anthropic endpoint (ai.yuriykovalchuk.dev), routes on the request's model
   - ../../mcp-grafana/overlays/workload-prd  # mcp-grafana: read-only Grafana tools, reached only through LiteLLM's /mcp
   - ../../mcp-kubernetes/overlays/workload-prd  # mcp-kubernetes: read-only cluster state, reached only through LiteLLM's /mcp

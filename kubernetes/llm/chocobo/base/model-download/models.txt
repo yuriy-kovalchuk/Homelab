@@ -1,0 +1,11 @@
+# <url> <path under chocobo-models> <sha256>
+#
+# Every text model in text/ is served under its file name (chocobo --models).
+#
+# Qwen4-35B-A3B UD-IQ2_XS, Unsloth's "Dynamic v3.5" release: the weights, and the n-gram table that is read from the volume as it is
+# needed. The table is the more precise Q8_0 one, under the name of the model's second file.
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/b068eeccbecff93347583944ec4d42bca763b8ce/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf text/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf b8c795d710b3c5c52a2546948237c2816d2b968ac1555ff6e357e85b265fbbad
+https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf text/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf 537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e
+# Its drafter, text/Qwen4-35B-A3B-DFlash2.gguf, has no download: see the README.
+https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf text/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889
+https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2/LFM3-1.7B-QAD-Q4_0.gguf text/LFM3-1.7B-QAD-Q4_0.gguf 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452

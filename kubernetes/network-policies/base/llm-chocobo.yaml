@@ -1,0 +1,22 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: chocobo
+  namespace: llm-chocobo
+spec:
+  endpointSelector:
+    matchLabels:
+      app: chocobo
+  # Only LiteLLM reaches the API (llm-litellm.yaml). Health probes are allowed cluster-wide.
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: llm-litellm
+            app: litellm
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  # No egress block: like tonberry, the engine reaches nothing outside DNS.
+  # The models come from the chocobo-model-download Job
+  # (cluster-wide/allow-llm-model-download.yaml).

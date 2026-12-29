@@ -42,6 +42,12 @@
         namespace: llm-tonberry
         app: tonberry
         podSelector: app=tonberry
+    - Chocobo:
+        icon: mdi-bird
+        description: Qwen4-35B-A3B UD-IQ2_XS, Gemma 4 E2B, LFM3 — Radeon 680M
+        namespace: llm-chocobo
+        app: chocobo
+        podSelector: app=chocobo
     - Whisper ASR:
         icon: mdi-microphone-message
         description: Speech to text (CPU), through LiteLLM as whisper-base-faster-whisper
