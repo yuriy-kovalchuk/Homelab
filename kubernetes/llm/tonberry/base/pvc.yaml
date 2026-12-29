@@ -13,5 +13,6 @@ spec:
   resources:
     requests:
       # Qwen4-35B-A3B UD-Q4_K_XL v3.5 (25.1 + 11.5 GB) + its drafter (0.8 GB)
-      # = 37.4 GB (34.8 GiB). 80Gi leaves room for one more quant beside it.
-      storage: 80Gi
+      # = 37.4 GB (34.8 GiB), and NemoChonk-Nano-95B-A7B UD-Q4_K_XL (53.4 GB) + its
+      # drafting head (3.5 GB) = 56.9 GB (53.0 GiB): 87.8 GiB in all.
+      storage: 100Gi
