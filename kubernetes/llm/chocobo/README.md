@@ -26,6 +26,9 @@ Flux ignores `replicas`.
 
 ## Memory
 
+**Parked since 2026-12-29: do not start it with Qwen4 on ixion as it is.** With Qwen4 at 65,536 tokens the node had 1.7 GB free, fell to 1.0 GB
+after ten minutes, and was NotReady from about 21:21 to 21:26 UTC: apps and database pods on it restarted.
+
 With Qwen4 and a context of 65,536 tokens about 1.7 GB of ixion's memory stays free; 32,768 leaves about 1 GB more (`--context`). The model lies in
 memory shared with the GPU, which Kubernetes does not count: `kubectl top` and the scheduler see far more room than there is.
 The true number is `MemAvailable`: `kubectl -n llm-chocobo exec deploy/chocobo -- grep MemAvailable /proc/meminfo`.
