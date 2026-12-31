@@ -15,18 +15,3 @@ spec:
   resources:
     requests:
       storage: 64Gi
----
-# The volume before it, no longer used. Its files are all on the one above:
-# taking this out of Git deletes it.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: chocobo-models
-  namespace: llm-chocobo
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: truenas-csi-iscsi
-  resources:
-    requests:
-      storage: 45Gi
