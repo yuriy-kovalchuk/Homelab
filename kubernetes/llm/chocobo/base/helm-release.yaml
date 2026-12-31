@@ -47,6 +47,7 @@ spec:
           server:
             models: /served
             memory_floor_mib: 5120          # the node also runs other apps, and the GPU's memory is not counted by Kubernetes
+            scratch_mib: 12400              # 13 GB of model copies: Longhorn places nothing new on this node's disk below 25% free
       # Radeon 780M, never the R9700 (0x7551). All models.
       bahamut:
         gpu: {device: "0x1900"}
