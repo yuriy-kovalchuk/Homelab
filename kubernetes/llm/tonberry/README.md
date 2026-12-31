@@ -52,8 +52,9 @@ kubectl -n llm-tonberry logs -f job/tonberry-selftest
 kubectl delete -f kubernetes/llm/tonberry/selftest-job.yaml   # frees the card
 ```
 
-The server's log (`kubectl -n llm-tonberry logs deploy/tonberry`) has four lines for each request:
-`[request]`, `[prefill]`, `[decode]` and `[done]`, with speeds and times. `/metrics` has the
+The server's log (`kubectl -n llm-tonberry logs deploy/tonberry`) has a line when a request comes
+and one when it is over, with speeds and times; `settings.server.log: full` adds the details.
+`/metrics` has the
 engine's and the card's figures (temperature, power, clocks, memory). The debug page is at `/debug`:
 `kubectl -n llm-tonberry port-forward deploy/tonberry 8088:8080`, then `http://127.0.0.1:8088/debug`.
 
