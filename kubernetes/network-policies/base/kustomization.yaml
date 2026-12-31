@@ -19,7 +19,6 @@ resources:
   - apps-navidrome.yaml
   - apps-metube.yaml
   - apps-romm.yaml
-  - apps-llama-cpp.yaml
   - llm-chocobo.yaml
   - llm-litellm.yaml
   - llm-mcp.yaml

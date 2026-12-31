@@ -17,7 +17,6 @@ resources:
   - apps-jellyfin.yaml
   - apps-navidrome.yaml
   - apps-romm.yaml
-  - apps-llama-cpp.yaml
   - llm-chocobo.yaml
   - llm-litellm.yaml
   - llm-mcp.yaml
