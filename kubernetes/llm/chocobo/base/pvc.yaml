@@ -1,4 +1,23 @@
-# Only downloads, but for one file: see "The drafter" in the README.
+# The models, on TrueNAS over NFS: both nodes can read them, and chocobo copies
+# one to the node's own disk before it loads it. Never pruned: the drafter and
+# the voices have no download.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chocobo-models-shared
+  namespace: llm-chocobo
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 64Gi
+---
+# The volume before it, no longer used. Its files are all on the one above:
+# taking this out of Git deletes it.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

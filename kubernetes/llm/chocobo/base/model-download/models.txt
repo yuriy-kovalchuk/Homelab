@@ -1,6 +1,6 @@
-# <url> <path under chocobo-models> <sha256>
+# <url> <path under chocobo-models-shared> <sha256>
 #
-# Every text model in text/ is served under its file name (chocobo --models).
+# Models are served under their file names. On ixion only those that helm-release.yaml mounts.
 #
 # Qwen4-35B-A3B UD-IQ2_XS, Unsloth's "Dynamic v3.5" release: the weights, and the n-gram table that is read from the volume as it is
 # needed. The table is the more precise Q8_0 one, under the name of the model's second file.
@@ -9,3 +9,17 @@ https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17d
 # Its drafter, text/Qwen4-35B-A3B-DFlash2.gguf, has no download: see the README.
 https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf text/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889
 https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2/LFM3-1.7B-QAD-Q4_0.gguf text/LFM3-1.7B-QAD-Q4_0.gguf 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
+#
+# Speech: Qwen3-TTS with its codec, and Qwen3-ASR. The voices (voices/) have no download.
+https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/resolve/b7ee2e8c7459c3bea99da23e3d178125a7d1713c/qwen-talker-1.7b-voicedesign-Q8_0.gguf speech/qwen-talker-1.7b-voicedesign-Q8_0.gguf 575610ab1ddcca4dca6bd9a64bcd859d93bbad8764f9cab24e1dbc0c51f62276
+https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/resolve/b7ee2e8c7459c3bea99da23e3d178125a7d1713c/qwen-talker-0.6b-base-Q8_0.gguf speech/qwen-talker-0.6b-base-Q8_0.gguf d54dbaf10591421fa764ed630d764efa717ae40cd959bd48c66d4eb1af226426
+https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/resolve/b7ee2e8c7459c3bea99da23e3d178125a7d1713c/qwen-tokenizer-12hz-Q8_0.gguf speech/qwen-tokenizer-12hz-Q8_0.gguf 1883beeed99348fc35e23dd225e9082f93f6f8c109330a33d935baa8acdbfd94
+https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf/resolve/7e7c69a577fa2725dfedbe34b5e999336e30a19b/Qwen3-ASR-0.6B-Q8_0.gguf speech/Qwen3-ASR-0.6B-Q8_0.gguf f081b2d5e23bd669d92cc331d722a8a0681943b8e6f34b48996fd5c319b5acd8
+https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f/Qwen3-ASR-1.7B-Q8_0.gguf speech/Qwen3-ASR-1.7B-Q8_0.gguf 9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7
+# Kinds chocobo cannot run yet; Cohere Transcribe is planned.
+https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q8_0.gguf speech-other/cohere-transcribe-2.0-nano-Q8_0.gguf 2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89
+https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q8_0.gguf speech-other/cohere-transcribe-2.0-Q8_0.gguf 5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca
+https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf speech-other/parakeet-ultra-Q8_0.gguf 007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59
+https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf/resolve/843b1b175ace04f5a89d379c79e2518c0d065b25/parakeet-unified-en-0.6b-Q8_0.gguf speech-other/parakeet-unified-en-0.6b-Q8_0.gguf 4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795
+https://huggingface.co/handy-computer/whisper-base-gguf/resolve/42fcd2077de47c36d779309e0e91b76ec620f56d/whisper-base-Q8_0.gguf speech-other/whisper-base-Q8_0.gguf 81c069428bc8a24551a8169cf31cf09bcfd9d4cf50389ae281323c9aa9648c81
+https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf/resolve/18ada752005f5fddef499256f9a458d0b37a203a/whisper-large-v3-turbo-Q8_0.gguf speech-other/whisper-large-v3-turbo-Q8_0.gguf 257aa7ec9121c22c167d5e2c49e3e76b4ba0e6e27ebc13074eba0a80f8190220

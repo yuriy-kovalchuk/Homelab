@@ -1,0 +1,82 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: chocobo
+  namespace: llm-chocobo
+spec:
+  interval: 30m
+  releaseName: chocobo
+  chartRef:
+    kind: OCIRepository
+    name: chocobo
+    namespace: llm-chocobo
+  timeout: 5m
+  install:
+    createNamespace: false
+    remediation:
+      retries: -1
+  upgrade:
+    remediation:
+      retries: 3
+      remediateLastFailure: true
+  values:
+    # Where it runs, ixion (Radeon 680M) or bahamut (780M): this one word moves it.
+    node: ixion
+
+    nodes:
+      # Radeon 680M. LFM3, Gemma and speech, each file mounted by itself, so that no request can name Qwen4 here: the node went down twice with it on 2026-12-29.
+      ixion:
+        gpu: {device: "0x1681"}
+        nodeSelector: {kubernetes.io/hostname: ixion}
+        extraVolumeMounts:
+          - {name: models, mountPath: /served/LFM3-1.7B-QAD-Q4_0.gguf, subPath: text/LFM3-1.7B-QAD-Q4_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf, subPath: text/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf, readOnly: true}
+          # speech to text, text to speech, and the codec of the latter
+          - {name: models, mountPath: /served/Qwen3-ASR-0.6B-Q8_0.gguf, subPath: speech/Qwen3-ASR-0.6B-Q8_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/Qwen3-ASR-1.7B-Q8_0.gguf, subPath: speech/Qwen3-ASR-1.7B-Q8_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/qwen-talker-0.6b-base-Q8_0.gguf, subPath: speech/qwen-talker-0.6b-base-Q8_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/qwen-talker-1.7b-voicedesign-Q8_0.gguf, subPath: speech/qwen-talker-1.7b-voicedesign-Q8_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/qwen-tokenizer-12hz-Q8_0.gguf, subPath: speech/qwen-tokenizer-12hz-Q8_0.gguf, readOnly: true}
+        settings:
+          server:
+            models: /served
+            memory_floor_mib: 5120          # the node also runs other apps, and the GPU's memory is not counted by Kubernetes
+      # Radeon 780M, never the R9700 (0x7551). All models.
+      bahamut:
+        gpu: {device: "0x1900"}
+        nodeSelector: {kubernetes.io/hostname: bahamut}
+        tolerations:
+          - {key: workload, operator: Equal, value: gpu, effect: NoSchedule}
+        settings:
+          server:
+            models: /models                 # text and speech; what is in speech-other is of kinds Chocobo cannot run
+            memory_floor_mib: 8192
+          models:
+            Qwen4-35B-A3B-UD-IQ2_XS:
+              context: 65536
+              reasoning_effort: high
+              top_k: 20
+              min_p: 0
+              repetition_penalty: 1
+              thinking: {temperature: 1.0, top_p: 0.95, presence_penalty: 0}
+              direct: {temperature: 0.7, top_p: 0.8, presence_penalty: 1.5}
+
+    podLabels:
+      app: chocobo
+    models:
+      existingClaim: chocobo-models-shared        # on TrueNAS over NFS, readable from both nodes
+    scratch:
+      enabled: true                               # each model is copied to the node's own disk before it is loaded
+    # chats are not saved on the disk; steered models made in /debug are, on a volume that follows the server
+    state:
+      enabled: false
+    steering:
+      persistence: {enabled: true, size: 1Gi}
+    env:
+      - {name: TZ, value: Europe/Rome}
+    settings:
+      server:
+        load: none
+        idle_unload_seconds: 900
+      # voices: NAME.wav, and what is said in it in NAME.txt
+      defaults: {context: 65536, chats: 1, thinking_budget: -1, max_tokens: -1, voices: /models/voices}

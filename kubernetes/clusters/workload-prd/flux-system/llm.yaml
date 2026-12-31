@@ -14,7 +14,7 @@ spec:
     name: homelab
   path: ./kubernetes/llm/overlays/workload-prd
   # Unlike apps, removing a model server from Git deletes it, its PVCs included:
-  # the model volumes (strata-data, radiance-storage, tonberry-models, chocobo-models) hold only downloads.
+  # the model volumes (strata-data, radiance-storage, tonberry-models) hold only downloads.
   # open-webui's PVC holds chats: never rename or remove it without a backup.
   prune: true
   wait: false

@@ -1,0 +1,12 @@
+# Chocobo's own chart: its CI publishes one with every build of main, and each
+# version brings the image of its commit.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: chocobo
+  namespace: llm-chocobo
+spec:
+  interval: 12h
+  url: oci://harbor.yuriykovalchuk.dev/homelab/charts/chocobo
+  ref:
+    tag: "0.1.141"
