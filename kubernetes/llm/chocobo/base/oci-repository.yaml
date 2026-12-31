@@ -9,4 +9,4 @@ spec:
   interval: 12h
   url: oci://harbor.yuriykovalchuk.dev/homelab/charts/chocobo
   ref:
-    tag: "0.1.143"
+    tag: "0.1.154"
