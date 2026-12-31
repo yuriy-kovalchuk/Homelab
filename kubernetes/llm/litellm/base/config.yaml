@@ -97,6 +97,20 @@ model_list:
       api_key: none
     model_info:
       mode: audio_transcription
+  - model_name: cohere-transcribe-2.0-nano-q8_0-chocobo
+    litellm_params:
+      model: openai/cohere-transcribe-2.0-nano-Q8_0
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: audio_transcription
+  - model_name: cohere-transcribe-2.0-q8_0-chocobo
+    litellm_params:
+      model: openai/cohere-transcribe-2.0-Q8_0
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: audio_transcription
   # Text to speech: pcm (streamed) or wav, never mp3. VoiceDesign speaks as the request's "instructions" describe and needs an empty "voice"; Base
   # speaks as a voice of the models' volume ("maya").
   - model_name: qwen3-tts-1.7b-voicedesign-q8_0-chocobo

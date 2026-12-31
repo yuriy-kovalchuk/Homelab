@@ -24,7 +24,7 @@ spec:
     node: ixion
 
     nodes:
-      # Radeon 680M. LFM3, Gemma and speech, each file mounted by itself, so that no request can name Qwen4 here: the node went down twice with it on 2026-12-29.
+      # Radeon 680M. LFM3, Gemma, speech and pictures, each file mounted by itself, so that no request can name Qwen4 here: the node went down twice with it on 2026-12-29.
       ixion:
         gpu: {device: "0x1681"}
         nodeSelector: {kubernetes.io/hostname: ixion}
@@ -37,6 +37,12 @@ spec:
           - {name: models, mountPath: /served/qwen-talker-0.6b-base-Q8_0.gguf, subPath: speech/qwen-talker-0.6b-base-Q8_0.gguf, readOnly: true}
           - {name: models, mountPath: /served/qwen-talker-1.7b-voicedesign-Q8_0.gguf, subPath: speech/qwen-talker-1.7b-voicedesign-Q8_0.gguf, readOnly: true}
           - {name: models, mountPath: /served/qwen-tokenizer-12hz-Q8_0.gguf, subPath: speech/qwen-tokenizer-12hz-Q8_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/cohere-transcribe-2.0-nano-Q8_0.gguf, subPath: speech-other/cohere-transcribe-2.0-nano-Q8_0.gguf, readOnly: true}
+          - {name: models, mountPath: /served/cohere-transcribe-2.0-Q8_0.gguf, subPath: speech-other/cohere-transcribe-2.0-Q8_0.gguf, readOnly: true}
+          # pictures: the model, what reads its prompts, and what makes the pixels
+          - {name: models, mountPath: /served/qwen-image-2.1-turbo-Q4_K_M.gguf, subPath: pictures/qwen-image-2.1-turbo-Q4_K_M.gguf, readOnly: true}
+          - {name: models, mountPath: /served/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf, subPath: pictures/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf, readOnly: true}
+          - {name: models, mountPath: /served/qwen_image_2.1_vae_bf16.safetensors, subPath: pictures/qwen_image_2.1_vae_bf16.safetensors, readOnly: true}
         settings:
           server:
             models: /served
@@ -49,7 +55,7 @@ spec:
           - {key: workload, operator: Equal, value: gpu, effect: NoSchedule}
         settings:
           server:
-            models: /models                 # text and speech; what is in speech-other is of kinds Chocobo cannot run
+            models: /models                 # every folder; Parakeet and Whisper in speech-other are of kinds Chocobo cannot run
             memory_floor_mib: 8192
           models:
             Qwen4-35B-A3B-UD-IQ2_XS:

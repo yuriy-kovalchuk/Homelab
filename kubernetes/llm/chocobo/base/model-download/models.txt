@@ -20,7 +20,7 @@ https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/0e0a596e3959c3
 https://huggingface.co/unsloth/Qwen-Image-2.1-Turbo-GGUF/resolve/bd53e520a64472adaff780da0b2f2d7eb1605e30/qwen-image-2.1-turbo-Q4_K_M.gguf pictures/qwen-image-2.1-turbo-Q4_K_M.gguf 8940e8b522af886e0c0f5afddf720e82dd223cb9a43580b5f61c4d740452ac20
 https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF/resolve/b93a7ee713758252c555be4210c00540df954dc2/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf pictures/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf e3d1a6e87c5cb31e054f2c3bc0dd82ffde052f613de5eef3665b7bd33c9b703e
 https://huggingface.co/unsloth/Qwen-Image-2.1-FP8/resolve/bb21a8ba7f0371c19ad1f72c82a5e8fc10f39939/vae/qwen_image_2.1_vae_bf16.safetensors pictures/qwen_image_2.1_vae_bf16.safetensors 71879ffd5321e6d10c3c87513e2b474b1252efa7f3dec2969214a9bf06a6dd5c
-# Kinds chocobo cannot run yet; Cohere Transcribe is planned.
+# Cohere Transcribe; Parakeet and Whisper are of kinds chocobo cannot run yet.
 https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q8_0.gguf speech-other/cohere-transcribe-2.0-nano-Q8_0.gguf 2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89
 https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q8_0.gguf speech-other/cohere-transcribe-2.0-Q8_0.gguf 5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca
 https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf speech-other/parakeet-ultra-Q8_0.gguf 007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59
