@@ -74,7 +74,7 @@ spec:
             # KV cache format: int8 as before (fp16 doubles it and shrinks the expert cache).
             - name: KV
               value: int8
-            # qwen = Qwen3.8-Flash-Next (MODEL IQ3_S), qwen36 = Qwen3.6-35B-A3B (MODEL Q8_0 / UD-Q6_K_XL)
+            # qwen = Qwen3.8-Flash-Next (MODEL IQ3_S), nemochonk = NemoChonk-Nano-95B-A7B (MODEL Ultra)
             - name: FAMILY
               value: qwen
             # Picture reader: off | on | cpu | gpu. cpu as before (no VRAM off the expert cache).

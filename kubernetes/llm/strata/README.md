@@ -23,8 +23,6 @@ left over from 0.1.x and no longer read.
 | `FAMILY` | `MODEL` | Model | Files |
 |---|---|---|---|
 | `qwen` | `IQ3_S` | Qwen3.8-Flash-Next GSQ-RCO IQ3_S (176B MoE, 256K context) | `models/IQ3_S/`, `packs/iq3_s/`, `mtp/` |
-| `qwen36` | `Q8_0` | Qwen3.6-35B-A3B Q8_0 with MTP (35B MoE, 3B active) | `models/qwen36-Q8_0/` |
-| `qwen36` | `UD-Q6_K_XL` | Qwen3.6-35B-A3B UD-Q6_K_XL with MTP (every expert in VRAM) | `models/qwen36-UD-Q6_K_XL/` |
 | `nemochonk` | `Ultra` | Mistral 5 NemoChonk-Nano-95B-A7B, Strata's `.strata` build (95B MoE, 7B active) | `models/nemochonk/` (see below) |
 
 A model must be fully downloaded (the `strata-model-download` Job `Complete`) before
@@ -37,8 +35,7 @@ that are already there.
 (`clusters/workload-prd/flux-system/llm.yaml`), so they are switched live:
 
 ```sh
-kubectl -n llm-strata set env deploy/strata FAMILY=qwen36 MODEL=Q8_0   # Qwen3.6-35B-A3B
-kubectl -n llm-strata set env deploy/strata FAMILY=qwen MODEL=IQ3_S    # back to Flash-Next
+kubectl -n llm-strata set env deploy/strata FAMILY=qwen MODEL=IQ3_S    # Qwen3.8-Flash-Next
 kubectl -n llm-strata set env deploy/strata FAMILY=nemochonk MODEL=Ultra  # NemoChonk-Nano-95B-A7B
 ```
 
@@ -83,8 +80,8 @@ kubectl -n llm-strata exec deploy/strata -- tail -f /data/state/strata/launch/do
 ```
 
 The first start of a model checks its files and prepares the pack and draft layer
-(minutes, offline); loading takes from under a minute (Qwen3.6) to a few minutes
-(Flash-Next, ~47 GB of experts into RAM).
+(minutes, offline); loading takes a few minutes
+(Flash-Next: ~47 GB of experts into RAM).
 
 ## Add a model
 

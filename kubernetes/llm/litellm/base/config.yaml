@@ -36,19 +36,6 @@ model_list:
       model: openai/qwen3.8-flash-next-iq3_s
       api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
       api_key: none
-  # The Qwen3.6 ids are the family name plus the size, lowercase (Strata's
-  # own_path_fit.py); neither build has been launched here yet, so check
-  # /v1/models on the first switch.
-  - model_name: qwen3.6-35b-a3b-q8_0-strata          # FAMILY=qwen36 MODEL=Q8_0 (+ MTP)
-    litellm_params:
-      model: openai/qwen3.6-35b-a3b-q8_0
-      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
-      api_key: none
-  - model_name: qwen3.6-35b-a3b-ud-q6_k_xl-strata    # FAMILY=qwen36 MODEL=UD-Q6_K_XL (+ MTP)
-    litellm_params:
-      model: openai/qwen3.6-35b-a3b-ud-q6_k_xl
-      api_base: http://strata.llm-strata.svc.cluster.local:8080/v1
-      api_key: none
 
   # --- tonberry (namespace llm-tonberry, tonberry/README.md): our own engine for the R9700,
   #     one model at a time, switched with MODEL_PATH.
