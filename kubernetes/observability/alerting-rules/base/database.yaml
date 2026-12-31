@@ -15,7 +15,7 @@ spec:
             component: database
           annotations:
             summary: "CloudNativePG instance {{ $labels.namespace }}/{{ $labels.pod }} is down"
-            description: "The CNPG exporter reports the PostgreSQL instance {{ $labels.namespace }}/{{ $labels.pod }} as unreachable for more than 5 minutes."
+            description: "The exporter cannot reach PostgreSQL. Check: `kubectl get clusters.postgresql.cnpg.io -A` and the pod logs."
         # A crashlooping instance stops exporting cnpg_collector_up entirely, so
         # CNPGInstanceDown never fires for it. Count ready pods per Cluster from
         # kube-state-metrics instead.
@@ -32,7 +32,7 @@ spec:
             component: database
           annotations:
             summary: "CloudNativePG cluster {{ $labels.namespace }}/{{ $labels.owner_name }} has {{ $value }} instance(s) not ready"
-            description: "Not every instance of {{ $labels.namespace }}/{{ $labels.owner_name }} has been ready for 15 minutes. Check `kubectl -n {{ $labels.namespace }} get cluster {{ $labels.owner_name }}` and the pod logs."
+            description: "The database still runs, with less redundancy. Check: `kubectl get clusters.postgresql.cnpg.io -A` and the pod logs."
         - alert: CNPGClusterDown
           expr: |
             sum by (namespace, owner_name) (
@@ -45,7 +45,7 @@ spec:
             component: database
           annotations:
             summary: "CloudNativePG cluster {{ $labels.namespace }}/{{ $labels.owner_name }} has no ready instance"
-            description: "No instance of {{ $labels.namespace }}/{{ $labels.owner_name }} is ready: the application has no database."
+            description: "The application has no database. Check: `kubectl get clusters.postgresql.cnpg.io -A` and the pod logs."
         # An inactive physical slot pins WAL on the primary until the volume is
         # full; this is how pg-cluster-paperless ran out of disk in 2026-10.
         - alert: CNPGReplicationSlotInactive
@@ -56,7 +56,7 @@ spec:
             component: database
           annotations:
             summary: "Replication slot {{ $labels.slot_name }} in {{ $labels.namespace }} is inactive"
-            description: "The replica behind slot {{ $labels.slot_name }} on {{ $labels.pod }} has not been streaming for 30 minutes. The primary keeps all WAL for it; a replica that cannot rejoin must be destroyed and recreated."
+            description: "The primary keeps all WAL for a replica that is not streaming. A replica that cannot rejoin must be destroyed and recreated."
         - alert: CNPGReplicationSlotWALRetained
           expr: cnpg_pg_replication_slots_pg_wal_lsn_diff > 1024 * 1024 * 1024
           for: 15m
@@ -65,4 +65,15 @@ spec:
             component: database
           annotations:
             summary: "Slot {{ $labels.slot_name }} in {{ $labels.namespace }} retains {{ $value | humanize1024 }}B of WAL"
-            description: "The primary {{ $labels.pod }} is holding more than 1 GiB of WAL for slot {{ $labels.slot_name }}. Left alone it fills the data volume and the cluster stops."
+            description: "Left alone, it fills the data volume and the cluster stops. Find the replica that is behind."
+        # cnpg_collector_last_available_backup_timestamp stays 0 with the Barman Cloud
+        # plugin; the plugin exports its own metric.
+        - alert: CNPGBackupTooOld
+          expr: time() - max by (namespace) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp) > 30 * 3600
+          for: 30m
+          labels:
+            severity: warning
+            component: database
+          annotations:
+            summary: "Last database backup in {{ $labels.namespace }} is {{ $value | humanizeDuration }} old"
+            description: "Base backups run daily to RustFS. Check: `kubectl get backups.postgresql.cnpg.io -A` and that RustFS answers."

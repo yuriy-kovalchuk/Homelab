@@ -15,4 +15,4 @@ spec:
             component: gitops
           annotations:
             summary: "Flux {{ $labels.kind }} {{ $labels.namespace }}/{{ $labels.name }} is not ready"
-            description: "Flux {{ $labels.kind }} {{ $labels.namespace }}/{{ $labels.name }} has failed to reconcile for more than 30 minutes."
+            description: "Not reconciled for 30 minutes. Check: `kubectl get kustomizations.kustomize.toolkit.fluxcd.io,helmreleases -A`"

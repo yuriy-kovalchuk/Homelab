@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: network
+  namespace: alerting-rules
+spec:
+  groups:
+    - name: network
+      rules:
+        - alert: CiliumBGPSessionDown
+          expr: cilium_bgp_control_plane_session_state != 1
+          for: 10m
+          labels:
+            severity: warning
+            component: network
+          annotations:
+            summary: "BGP session from {{ $labels.node }} to {{ $labels.neighbor }} is down"
+            description: "The router has no route to LoadBalancer IPs through this node. Check: `cilium bgp peers`"
+        # `or vector(0)` also covers cloudflared being gone altogether.
+        - alert: CloudflareTunnelDown
+          expr: (sum(cloudflared_tunnel_ha_connections) or vector(0)) == 0
+          for: 5m
+          labels:
+            severity: critical
+            component: network
+          annotations:
+            summary: "The Cloudflare tunnel has no connections"
+            description: "Public services are unreachable from outside. Check: `kubectl -n cloudflared logs deploy/cloudflared`"

@@ -15,7 +15,7 @@ spec:
             component: capacity
           annotations:
             summary: "Cluster CPU requests are close to total allocatable"
-            description: "Sum of all pod CPU requests has exceeded 90% of total cluster allocatable CPU for more than 30 minutes — new pods may fail to schedule."
+            description: "Requests are above 90% of allocatable, new pods may not schedule. Lower requests: Goldilocks has the recommendations."
         - alert: KubeMemoryOvercommit
           expr: sum(kube_pod_container_resource_requests{resource="memory"}) / sum(kube_node_status_allocatable{resource="memory"}) > 0.9
           for: 30m
@@ -24,4 +24,4 @@ spec:
             component: capacity
           annotations:
             summary: "Cluster memory requests are close to total allocatable"
-            description: "Sum of all pod memory requests has exceeded 90% of total cluster allocatable memory for more than 30 minutes — new pods may fail to schedule."
+            description: "Requests are above 90% of allocatable, new pods may not schedule. Lower requests: Goldilocks has the recommendations."

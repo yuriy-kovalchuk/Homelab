@@ -15,7 +15,7 @@ spec:
             component: dns
           annotations:
             summary: "CoreDNS target {{ $labels.instance }} is down"
-            description: "CoreDNS instance {{ $labels.instance }} has been unreachable for more than 5 minutes — cluster-wide DNS resolution is at risk."
+            description: "Cluster-wide DNS is at risk. Check: `kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide`"
         - alert: KubeAPIErrorsHigh
           expr: sum(rate(apiserver_request_total{code=~"5..", verb!="CONNECT"}[5m])) / sum(rate(apiserver_request_total{verb!="CONNECT"}[5m])) > 0.05
           for: 15m
@@ -24,7 +24,7 @@ spec:
             component: control-plane
           annotations:
             summary: "kube-apiserver error rate is high"
-            description: "More than 5% of kube-apiserver requests have returned a 5xx error over the last 15 minutes."
+            description: "More than 5% of requests return a 5xx. Check etcd and the kube-apiserver logs on the control planes."
         - alert: KubeAPILatencyHigh
           expr: histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb!~"WATCH|CONNECT"}[5m])) by (le)) > 1
           for: 15m
@@ -33,4 +33,22 @@ spec:
             component: control-plane
           annotations:
             summary: "kube-apiserver p99 latency is high"
-            description: "kube-apiserver p99 request latency has been above 1s for more than 15 minutes (excluding WATCH/CONNECT)."
+            description: "p99 is above 1s, WATCH and CONNECT excluded. Check etcd and the load on the control planes."
+        - alert: EtcdMemberNoLeader
+          expr: talos_etcd_has_leader == 0
+          for: 5m
+          labels:
+            severity: critical
+            component: control-plane
+          annotations:
+            summary: "etcd on {{ $labels.node }} has no leader"
+            description: "Without a quorum the API server is read-only at best. Check that all three control planes are up."
+        - alert: EtcdAlarm
+          expr: talos_etcd_alarm > 0
+          for: 1m
+          labels:
+            severity: critical
+            component: control-plane
+          annotations:
+            summary: "etcd on {{ $labels.node }} raised {{ $labels.alarm }}"
+            description: "NOSPACE stops all writes until etcd is defragmented and disarmed. CORRUPT means a member has to be replaced."

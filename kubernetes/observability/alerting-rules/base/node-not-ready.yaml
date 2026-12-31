@@ -9,11 +9,12 @@ spec:
       rules:
         - alert: NodeNotReady
           expr: kube_node_status_condition{condition="Ready", status="true"} == 0
-          for: 15m
+          # Shorter than the 15m of the pod alerts it inhibits, so it fires first.
+          for: 10m
           keep_firing_for: 5m
           labels:
             severity: critical
             component: node
           annotations:
             summary: "Node {{ $labels.node }} is not ready"
-            description: "Node {{ $labels.node }} has had condition Ready != True for more than 15 minutes. Likely causes: kubelet crash, network partition, or hardware failure."
+            description: "Kubelet crash, network partition, hardware failure or powered off. Pod and replica alerts are muted while this fires."

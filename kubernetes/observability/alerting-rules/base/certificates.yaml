@@ -15,7 +15,7 @@ spec:
             component: certificates
           annotations:
             summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires soon"
-            description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days."
+            description: "Less than 14 days left, so renewal has not happened. Check: `kubectl get certificaterequests,orders,challenges -A`"
         - alert: CertificateNotReady
           expr: certmanager_certificate_ready_status{condition="False"} == 1
           for: 30m
@@ -24,4 +24,4 @@ spec:
             component: certificates
           annotations:
             summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
-            description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} has been in a not-ready state for more than 30 minutes — renewal or issuance is likely failing."
+            description: "Issuance or renewal is failing. Check: `kubectl get certificaterequests,orders,challenges -A`"

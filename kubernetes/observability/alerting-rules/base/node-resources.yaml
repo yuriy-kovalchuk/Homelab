@@ -15,7 +15,7 @@ spec:
             component: node
           annotations:
             summary: "Node {{ $labels.node }} has memory pressure"
-            description: "Node {{ $labels.node }} has had condition MemoryPressure == True for more than 15 minutes."
+            description: "The kubelet is evicting pods. Check: `kubectl top pods -A --sort-by=memory`"
         - alert: NodeDiskPressure
           expr: kube_node_status_condition{condition="DiskPressure", status="true"} == 1
           for: 15m
@@ -24,16 +24,16 @@ spec:
             component: node
           annotations:
             summary: "Node {{ $labels.node }} has disk pressure"
-            description: "Node {{ $labels.node }} has had condition DiskPressure == True for more than 15 minutes."
+            description: "The kubelet is evicting pods and deleting images. Check what fills /var on the node."
         - alert: NodeFilesystemAlmostOutOfSpace
-          expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} * 100 < 10
+          expr: node_filesystem_avail_bytes{mountpoint="/var"} / node_filesystem_size_bytes{mountpoint="/var"} * 100 < 10
           for: 15m
           labels:
             severity: warning
             component: node
           annotations:
-            summary: "Node {{ $labels.instance }} root filesystem almost full"
-            description: "Root filesystem on {{ $labels.instance }} has less than 10% space available."
+            summary: "Node {{ $labels.instance }} /var is almost full"
+            description: "Under 10% free. /var holds images, logs and Longhorn replicas; eviction comes next."
         - alert: NodeCPUUsageHigh
           expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
           for: 15m
@@ -42,4 +42,22 @@ spec:
             component: node
           annotations:
             summary: "Node {{ $labels.instance }} CPU usage is high"
-            description: "Node {{ $labels.instance }} has had CPU usage above 85% for more than 15 minutes. valefor, ifrit and shiva have only 4 cores — this can starve Longhorn's per-node instance-manager reservation."
+            description: "Above 85% for 15 minutes. The control planes have only 4 cores, which can starve Longhorn's instance-manager."
+        - alert: NodeMemoryLow
+          expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100 < 10
+          for: 10m
+          labels:
+            severity: warning
+            component: node
+          annotations:
+            summary: "Node {{ $labels.instance }} has {{ $value | printf \"%.0f\" }}% memory left"
+            description: "The kubelet reports pressure only later. Check: `kubectl top pods -A --sort-by=memory`"
+        - alert: NodeClockNotSynchronised
+          expr: node_timex_sync_status == 0
+          for: 15m
+          labels:
+            severity: warning
+            component: node
+          annotations:
+            summary: "Clock of node {{ $labels.instance }} is not synchronised"
+            description: "Drift breaks TLS, etcd and Vault logins. Check NTP egress and the Talos time servers."

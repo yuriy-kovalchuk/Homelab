@@ -15,7 +15,7 @@ spec:
             component: workload
           annotations:
             summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is crash looping"
-            description: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been in CrashLoopBackOff for more than 15 minutes."
+            description: "Check the last crash: `kubectl logs --previous`"
         - alert: KubeDeploymentReplicasMismatch
           expr: (kube_deployment_spec_replicas - kube_deployment_status_replicas_available) > 0
           for: 15m
@@ -24,7 +24,7 @@ spec:
             component: workload
           annotations:
             summary: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has unavailable replicas"
-            description: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has not matched the desired number of available replicas for more than 15 minutes."
+            description: "Fewer replicas than wanted for 15 minutes. Check the events: `kubectl describe`"
         - alert: ContainerOOMKilled
           expr: increase(container_oom_events_total[15m]) > 0
           for: 0m
@@ -32,8 +32,8 @@ spec:
             severity: warning
             component: workload
           annotations:
-            summary: "Container in {{ $labels.namespace }}/{{ $labels.pod }} was OOM killed"
-            description: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} was OOM killed in the last 15 minutes."
+            summary: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} was OOM killed"
+            description: "It hit its memory limit in the last 15 minutes. Raise the limit or find the leak."
         - alert: KubeImagePullBackOff
           expr: max_over_time(kube_pod_container_status_waiting_reason{reason="ImagePullBackOff"}[5m]) >= 1
           for: 15m
@@ -42,7 +42,7 @@ spec:
             component: workload
           annotations:
             summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} can't pull its image"
-            description: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been in ImagePullBackOff for more than 15 minutes — check the image reference and registry credentials."
+            description: "Check the image reference and the registry credentials."
         - alert: KubePodNotReady
           expr: kube_pod_status_phase{phase=~"Pending|Unknown"} == 1
           for: 15m
@@ -51,7 +51,7 @@ spec:
             component: workload
           annotations:
             summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is stuck {{ $labels.phase }}"
-            description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has been in phase {{ $labels.phase }} for more than 15 minutes — likely a scheduling or volume-attach failure."
+            description: "Usually scheduling or a volume attach. Check the events: `kubectl describe pod`"
         - alert: KubeJobFailed
           # kube_job_status_failed is a raw failed-pod-attempt counter that never
           # resets, even after a later retry succeeds — without the `unless` guard
@@ -64,4 +64,22 @@ spec:
             component: workload
           annotations:
             summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
-            description: "Job {{ $labels.namespace }}/{{ $labels.job_name }} has at least one failed pod, never succeeded, and has not recovered for more than 5 minutes."
+            description: "It has a failed pod and never succeeded. Read its logs, then delete the Job to clear this."
+        - alert: KubeStatefulSetReplicasMismatch
+          expr: (kube_statefulset_replicas - kube_statefulset_status_replicas_ready) > 0
+          for: 15m
+          labels:
+            severity: warning
+            component: workload
+          annotations:
+            summary: "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} has {{ $value }} replica(s) not ready"
+            description: "Fewer replicas than wanted for 15 minutes. Check the events: `kubectl describe`"
+        - alert: KubeDaemonSetUnavailable
+          expr: kube_daemonset_status_number_unavailable > 0
+          for: 15m
+          labels:
+            severity: warning
+            component: workload
+          annotations:
+            summary: "DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} is unavailable on {{ $value }} node(s)"
+            description: "Some node misses this agent. Check: `kubectl get pods -o wide` in its namespace."

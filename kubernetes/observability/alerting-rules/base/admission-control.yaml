@@ -15,4 +15,4 @@ spec:
             component: admission-control
           annotations:
             summary: "Kyverno admission-controller has no available replicas"
-            description: "kyverno-admission-controller has had 0 available replicas for more than 5 minutes. Depending on failurePolicy, this can block resource creation cluster-wide."
+            description: "Resource creation can be blocked cluster-wide, depending on failurePolicy. Check: `kubectl -n kyverno get pods`"
