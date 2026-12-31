@@ -3,7 +3,7 @@
 # <model>-<quant>-<engine>, lowercase; litellm_params.model is the id the
 # engine itself knows. A model added to an engine (radiance config, a Strata
 # family) needs an entry here too. Speech to text (/v1/audio/transcriptions)
-# goes to Whisper ASR the same way.
+# and text to speech (/v1/audio/speech) go to chocobo the same way.
 #
 # Only one R9700 engine runs at a time; a request for a parked engine's model
 # fails at once (connection refused, no retry) until that engine is scaled up.
@@ -82,17 +82,37 @@ model_list:
     model_info:
       max_input_tokens: 65536
 
-  # --- Whisper ASR (namespace whisper, apps layer; CPU, not an R9700 engine):
-  #     its OpenAI-style /v1/audio/transcriptions and /v1/audio/translations.
-  #     It answers "whisper-1" with whatever ASR_MODEL it runs: keep the name
-  #     in step with ASR_MODEL (base).
-  - model_name: whisper-base-faster-whisper
+  # Its speech models take the text model's place on the GPU while they work. Speech to text: /v1/audio/transcriptions.
+  - model_name: qwen3-asr-0.6b-q8_0-chocobo
     litellm_params:
-      model: openai/whisper-1
-      api_base: http://whisper.whisper.svc.cluster.local:9000/v1
+      model: openai/Qwen3-ASR-0.6B-Q8_0
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
       api_key: none
     model_info:
       mode: audio_transcription
+  - model_name: qwen3-asr-1.7b-q8_0-chocobo
+    litellm_params:
+      model: openai/Qwen3-ASR-1.7B-Q8_0
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: audio_transcription
+  # Text to speech: pcm (streamed) or wav, never mp3. VoiceDesign speaks as the request's "instructions" describe and needs an empty "voice"; Base
+  # speaks as a voice of the models' volume ("maya").
+  - model_name: qwen3-tts-1.7b-voicedesign-q8_0-chocobo
+    litellm_params:
+      model: openai/qwen-talker-1.7b-voicedesign-Q8_0
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: audio_speech
+  - model_name: qwen3-tts-0.6b-base-q8_0-chocobo
+    litellm_params:
+      model: openai/qwen-talker-0.6b-base-Q8_0
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: audio_speech
 
   # llama.cpp (namespace llama-cpp, apps layer; CPU): small chat models that are
   # always on, whichever R9700 engine runs.
@@ -116,102 +136,6 @@ model_list:
       api_key: none
     model_info:
       max_input_tokens: 16384
-
-  # transcribe.cpp (namespace transcribe-cpp, apps layer; CPU): speech-to-text
-  # models to compare with Whisper ASR above, one port each. The first request
-  # after five idle minutes also loads the model.
-  - model_name: cohere-transcribe-2.0-nano-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/cohere-transcribe-2.0-nano
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8001/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: cohere-transcribe-2.0-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/cohere-transcribe-2.0
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8002/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: parakeet-ultra-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/parakeet-ultra
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8003/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: parakeet-unified-en-0.6b-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/parakeet-unified-en-0.6b
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8004/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: qwen3-asr-0.6b-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/qwen3-asr-0.6b
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8005/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: qwen3-asr-1.7b-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/qwen3-asr-1.7b
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8006/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: whisper-base-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/whisper-base
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8007/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-  - model_name: whisper-large-v3-turbo-q8_0-transcribe-cpp
-    litellm_params:
-      model: openai/whisper-large-v3-turbo
-      api_base: http://transcribe-cpp.transcribe-cpp.svc.cluster.local:8008/v1
-      api_key: none
-    model_info:
-      mode: audio_transcription
-
-  # Kokoro runs on CPU in the apps layer and serves English and Italian voices.
-  - model_name: kokoro-82m-kokoro-fastapi
-    litellm_params:
-      model: openai/tts-1
-      api_base: http://kokoro.kokoro.svc.cluster.local:8880/v1
-      api_key: none
-    model_info:
-      mode: audio_speech
-
-  # Qwen3-TTS (namespace qwen3-tts, apps layer; CPU). VoiceDesign speaks as the
-  # request's "instructions" describe and needs an empty "voice"; Base speaks as
-  # a registered clip ("maya") and is parked until that clip exists. Both answer
-  # in pcm (streamed when the request sends "stream": true) or wav, never mp3.
-  - model_name: qwen3-tts-1.7b-voicedesign-q8_0-qwentts
-    litellm_params:
-      model: openai/qwen3-tts-design
-      api_base: http://design.qwen3-tts.svc.cluster.local:8080/v1
-      api_key: none
-    model_info:
-      mode: audio_speech
-  - model_name: qwen3-tts-0.6b-base-q8_0-qwentts
-    litellm_params:
-      model: openai/qwen3-tts-clone
-      api_base: http://clone.qwen3-tts.svc.cluster.local:8080/v1
-      api_key: none
-    model_info:
-      mode: audio_speech
-  # The same model on bahamut's Radeon 780M, to compare with the CPU above.
-  - model_name: qwen3-tts-0.6b-base-q8_0-qwentts-vulkan
-    litellm_params:
-      model: openai/qwen3-tts-gpu
-      api_base: http://gpu.qwen3-tts.svc.cluster.local:8080/v1
-      api_key: none
-    model_info:
-      mode: audio_speech
 
 # MCP gateway: clients connect to /mcp (streamable HTTP) with the master key and
 # see each server's tools prefixed with its name (grafana-query_prometheus).
@@ -271,7 +195,7 @@ router_settings:
       model: qwen4-35b-a3b-iq6r-s-v4-radiance
       hidden: true
     whisper-1:
-      model: whisper-base-faster-whisper
+      model: qwen3-asr-0.6b-q8_0-chocobo
       hidden: true
   # One deployment per name and engines that come and go: fail fast instead
   # of retrying a parked engine, and never put a name in cooldown, so it

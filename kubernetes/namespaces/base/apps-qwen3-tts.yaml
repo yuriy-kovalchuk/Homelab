@@ -1,6 +1,0 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: qwen3-tts
-  labels:
-    beyla.grafana.com/instrument: "true"

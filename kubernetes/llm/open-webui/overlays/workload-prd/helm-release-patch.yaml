@@ -41,7 +41,7 @@ spec:
       - name: AUDIO_STT_OPENAI_API_KEY
         value: "$(LITELLM_API_KEY)"
       - name: AUDIO_STT_MODEL
-        value: whisper-base-faster-whisper
+        value: qwen3-asr-0.6b-q8_0-chocobo
       # Enable the read-only Grafana tools per chat from the + menu.
       - name: TOOL_SERVER_CONNECTIONS
         value: '[{"type":"mcp","url":"http://litellm.llm-litellm.svc.cluster.local:4000/mcp","path":"","auth_type":"bearer","key":"$(LITELLM_API_KEY)","config":{"enable":true},"info":{"id":"litellm","name":"LiteLLM MCP","description":"Grafana (read-only): metrics, logs, traces, dashboards, alert rules"}}]'

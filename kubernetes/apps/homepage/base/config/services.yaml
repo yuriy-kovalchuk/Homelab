@@ -14,7 +14,7 @@
         app: open-webui
     - LiteLLM:
         icon: mdi-router-network
-        description: One OpenAI/Anthropic endpoint for every engine and Whisper, routed by model
+        description: One OpenAI/Anthropic endpoint for every engine, routed by model
         namespace: llm-litellm
         app: litellm
         podSelector: app=litellm
@@ -44,16 +44,10 @@
         podSelector: app=tonberry
     - Chocobo:
         icon: mdi-bird
-        description: Qwen4-35B-A3B UD-IQ2_XS, Gemma 4 E2B, LFM3 — Radeon 680M
+        description: Qwen4-35B-A3B UD-IQ2_XS, Gemma 4 E2B, LFM3, speech to text and back — Radeon 680M
         namespace: llm-chocobo
         app: chocobo
         podSelector: app=chocobo
-    - Whisper ASR:
-        icon: mdi-microphone-message
-        description: Speech to text (CPU), through LiteLLM as whisper-base-faster-whisper
-        namespace: whisper
-        app: whisper
-        podSelector: app=whisper
 
 - Apps:
     - Immich:
