@@ -28,10 +28,10 @@ spec:
           effect: NoSchedule
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: tonberry-r9700
+          resourceClaimTemplateName: tonberry-0x7551      # made by the chart
       containers:
         - name: selftest
-          image: harbor.yuriykovalchuk.dev/homelab/tonberry:02f367b
+          image: harbor.yuriykovalchuk.dev/homelab/tonberry:78ae141
           command:
             - /opt/tonberry/tonberry-engine
             - selftest

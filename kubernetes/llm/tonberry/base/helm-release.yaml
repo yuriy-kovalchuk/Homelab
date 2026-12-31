@@ -1,0 +1,45 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tonberry
+  namespace: llm-tonberry
+spec:
+  interval: 30m
+  releaseName: tonberry
+  chartRef:
+    kind: OCIRepository
+    name: tonberry
+    namespace: llm-tonberry
+  timeout: 5m
+  install:
+    createNamespace: false
+    remediation:
+      retries: -1
+  upgrade:
+    remediation:
+      retries: 3
+      remediateLastFailure: true
+  values:
+    # 1 runs it, 0 parks it. The R9700 is exclusive: strata and radiance have to be
+    # at 0 first. A `kubectl scale` holds only until the next upgrade.
+    replicas: 0
+    # lets LiteLLM in (network-policies/base/llm-tonberry.yaml), and the homepage finds it
+    podLabels:
+      app: tonberry
+    tolerations:
+      - {key: workload, operator: Equal, value: gpu, effect: NoSchedule}
+    models:
+      existingClaim: tonberry-models
+    settings:
+      # Loaded at the start. A request that names another one of the list loads that one in its place.
+      load: qwen4-35b-a3b-ud-q4_k_xl
+      # by the names clients (and LiteLLM's config) use; files as in model-download/models.txt
+      models:
+        qwen4-35b-a3b-ud-q4_k_xl:
+          file: qwen4-35b-a3b-v3.5/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+          context: 65536
+          drafts: 7
+        # keeps about 28 GiB of the node's memory while it is loaded
+        nemochonk-nano-95b-a7b-preview-ud-q4_k_xl:
+          file: nemochonk-nano-95b-a7b/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+          context: 204800

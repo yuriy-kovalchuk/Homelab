@@ -57,10 +57,3 @@ spec:
         kind: Deployment
         name: strata
         namespace: llm-strata
-    # The same for tonberry (kubernetes/llm/tonberry/README.md): the model file.
-    - paths:
-        - /spec/template/spec/containers/0/env/0/value
-      target:
-        kind: Deployment
-        name: tonberry
-        namespace: llm-tonberry
