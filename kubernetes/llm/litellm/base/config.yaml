@@ -114,6 +114,14 @@ model_list:
       api_key: none
     model_info:
       mode: audio_speech
+  # Pictures: /v1/images/generations, and /v1/images/edits to change 1 to 4 of your own.
+  - model_name: qwen-image-2.1-turbo-q4_k_m-chocobo
+    litellm_params:
+      model: openai/qwen-image-2.1-turbo-Q4_K_M
+      api_base: http://chocobo.llm-chocobo.svc.cluster.local:8080/v1
+      api_key: none
+    model_info:
+      mode: image_generation
 
 # MCP gateway: clients connect to /mcp (streamable HTTP) with the master key and
 # see each server's tools prefixed with its name (grafana-query_prometheus).
