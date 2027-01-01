@@ -22,7 +22,7 @@ spec:
   values:
     # 1 runs it, 0 parks it. The R9700 is exclusive: strata and radiance have to be
     # at 0 first. A `kubectl scale` holds only until the next upgrade.
-    replicas: 0
+    replicas: 1
     # lets LiteLLM in (network-policies/base/llm-tonberry.yaml), and the homepage finds it
     podLabels:
       app: tonberry
