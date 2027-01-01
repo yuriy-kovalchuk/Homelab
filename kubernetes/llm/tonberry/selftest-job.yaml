@@ -31,7 +31,7 @@ spec:
           resourceClaimTemplateName: tonberry-0x7551      # made by the chart
       containers:
         - name: selftest
-          image: harbor.yuriykovalchuk.dev/homelab/tonberry:c64172d
+          image: harbor.yuriykovalchuk.dev/homelab/tonberry:267e35b
           command:
             - /opt/tonberry/tonberry-engine
             - selftest
