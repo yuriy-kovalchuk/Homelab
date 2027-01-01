@@ -314,9 +314,8 @@ installs them as routes to the node holding each service.
   internal DNS record. Reachable from trusted, from k8s-workload, and from
   tailnet devices through the Tailscale VM.
 - **Non-HTTP services** get their own LoadBalancer IP from the pool instead of
-  the Gateway, plus a CiliumNetworkPolicy limiting the clients. Today: SSH and game streaming
-  (Sunshine, Steam Remote Play) to the `steamos` VM on `10.0.4.52` (`externalTrafficPolicy:
-  Local`, so only bahamut advertises it), from trusted and the Tailscale VM only.
+  the Gateway, plus a CiliumNetworkPolicy limiting the clients. None today (the SteamOS
+  VM's streaming service on `10.0.4.52` went with the VM on 1 January 2027).
 - **Public:** `cloudflared` runs a Cloudflare Tunnel from the cluster. Nothing
   needs to be port-forwarded for it.
 

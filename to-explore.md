@@ -23,7 +23,7 @@ Checked against the live cluster, the repo and the TrueNAS apps on 2026-12-19.
 | Readeck | No | |
 | Miniflux | No | |
 | Gotify | No | |
-| Games on Whales (Fenrir) | No | A SteamOS VM runs under KubeVirt |
+| Games on Whales (Fenrir) | No | The SteamOS VM under KubeVirt was removed on 1 January 2027 |
 | Minecraft | No | |
 | Android emulator | No | |
 | Bambu Studio | No | |

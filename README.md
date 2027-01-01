@@ -91,8 +91,7 @@ namespaces
                 ├── observability
                 │   └── alerting-rules
                 ├── apps                (also after policies)
-                ├── llm                 (also after policies)
-                └── vm-steamos          (also after hypervisor)
+                └── llm                 (also after policies)
         hypervisor                      (after policies and secrets; workers only)
 ```
 
@@ -125,7 +124,7 @@ In the tree but not deployed: `core/local-path-provisioner`.
 |---|---|---|
 | `longhorn` (default) | 3 replicas on `system` nodes | General data |
 | `longhorn-1r` | 1 replica on `system` nodes | Data the app replicates itself (Mimir, Loki, Alertmanager); tests |
-| `longhorn-gpu` | 1 replica, strict-local on bahamut | Strata, forgejo-runner-talos, SteamOS |
+| `longhorn-gpu` | 1 replica, strict-local on bahamut | Strata, Tonberry, forgejo-runner-talos |
 | `longhorn-static` | Longhorn | Pre-created volumes |
 | `truenas-csi-iscsi` | TrueNAS iSCSI (official driver) | Block data on the NAS: app data, CNPG, model files |
 | `truenas-csi-nfs` | TrueNAS NFS (official driver) | Shared (RWX) data: Immich, NetBox media |

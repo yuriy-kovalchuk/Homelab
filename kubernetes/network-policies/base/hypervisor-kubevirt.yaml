@@ -24,11 +24,8 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
-    # VM workload namespaces only (virt-launcher pods); extend this list
-    # when a new VM namespace is created.
-    - toEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: kubevirt-steamos
+    # No VM namespace exists (the SteamOS VM went on 1 January 2027): add a rule
+    # `- toEndpoints` with the namespace here when one is created.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy

@@ -14,4 +14,3 @@ resources:
   - alerting-rules.yaml
   - apps.yaml
   - llm.yaml
-  - vms.yaml

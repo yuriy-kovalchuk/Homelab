@@ -13,7 +13,7 @@ by default (an Intel node would need `intel_iommu=on`).
 | HDMI/DP audio | `0000:03:00.1` | `1002:ab40` | 17 | none | `amd.com/r9700-audio` |
 | USB controller (8BitDo receiver, MT7925 Bluetooth) | `0000:c7:00.3` | `1022:15b9` | 24 | `xhci_hcd` | `amd.com/bahamut-xhci` |
 | USB controller (hub with Razer keyboard and mouse) | `0000:c9:00.3` | `1022:15c0` | 29 | `xhci_hcd` | `amd.com/bahamut-xhci-input` |
-| MT7925 Wi-Fi (SteamOS setup needs Wi-Fi) | `0000:05:00.0` | `14c3:7925` | 19 | none | `mediatek.com/bahamut-wifi` |
+| MT7925 Wi-Fi (a Deck-style guest setup needs Wi-Fi) | `0000:05:00.0` | `14c3:7925` | 19 | none | `mediatek.com/bahamut-wifi` |
 
 The PCIe switch ports above the card (`01:00.0`, `02:00.0`, `1002:1478/1479`) stay on
 `pcieport`, and the 780M (`c7:00.0`) is not touched.
@@ -56,7 +56,7 @@ amd.com/r9700`). That is harmless; switch modes and it schedules.
 
 ## A VM on bahamut
 
-The SteamOS VM ([`vms/steamos`](../../vms/steamos/README.md)) is the worked example.
+The SteamOS VM was the worked example until it was removed on 1 January 2027; its manifests are in git before that day (`kubernetes/hypervisor/vms/steamos`).
 
 KubeVirt already runs on bahamut (virt-handler is on both workers). A VM needs the node, the
 taint toleration and the two devices. Use `longhorn-gpu` for its disk (one replica, strict-local
@@ -90,7 +90,7 @@ spec:
 In the guest, `lspci -nn -d 1002:` shows `1002:7551` and `1002:ab40`; a Linux guest needs a
 kernel with gfx1201 support (6.14 or newer, or the ROCm/amdgpu-dkms packages).
 
-Keep the PCI slot note in `vms/steamos/vm.yaml` in mind: KubeVirt places `gpus` and
+Keep the PCI slot note of that VM's `vm.yaml` in mind: KubeVirt places `gpus` and
 `hostDevices` in list order, so adding a device later moves the others.
 
 ## Caveats (not tried yet)

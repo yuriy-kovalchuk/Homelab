@@ -113,7 +113,6 @@ DHCP pool.
 | 10.0.4.11 | ixion | 78:55:36:03:b1:e0 | Worker. Static IP in its Talos config as well |
 | 10.0.4.12 | bahamut | 38:05:25:32:8e:dc | Worker; not always powered on. Static IP in its Talos config as well |
 | 10.0.4.50 | `internal` Gateway | — | Cilium Gateway for every HTTPS hostname |
-| 10.0.4.52 | `steamos-streaming` | — | SSH (TCP 22) and game streaming to the SteamOS VM on bahamut: Sunshine (TCP 47984/47989/47990/48010, UDP 47998–48000) and Steam Remote Play (TCP 27036–27037, UDP 27031–27036); trusted VLAN and Tailscale only |
 | 10.0.4.50–99 | Cilium LB pool | | Advertised over BGP (ASN 65002) |
 | 10.0.4.100–200 | DHCP pool | | |
 

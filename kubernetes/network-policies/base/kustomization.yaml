@@ -53,4 +53,3 @@ resources:
   - platform-vpa.yaml
   - platform-tetragon-ui.yaml
   - platform-yk-dns-manager.yaml
-  - vms-steamos.yaml

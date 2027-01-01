@@ -55,7 +55,7 @@ spec:
           resourceName: "amd.com/bahamut-xhci"
           externalResourceProvider: false
         # bahamut's MT7925 Wi-Fi (05:00.0, alone in IOMMU group 19, no host
-        # driver: bahamut is wired). For the SteamOS VM, whose Deck-style setup
+        # driver: bahamut is wired). For a guest like the SteamOS VM (gone since 1 January 2027), whose Deck-style setup
         # insists on Wi-Fi. Moved to vfio-pci with the R9700 by gpu-mode.sh.
         # bahamut's xHCI c9:00.3 (alone in IOMMU group 29): the USB hub with the
         # Razer keyboard (1532:021e) and mouse (1532:005c). Moved to vfio-pci with
