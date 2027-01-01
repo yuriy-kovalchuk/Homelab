@@ -39,9 +39,10 @@ spec:
           - {name: models, mountPath: /served/qwen-tokenizer-12hz-Q8_0.gguf, subPath: speech/qwen-tokenizer-12hz-Q8_0.gguf, readOnly: true}
           - {name: models, mountPath: /served/cohere-transcribe-2.0-nano-Q8_0.gguf, subPath: speech-other/cohere-transcribe-2.0-nano-Q8_0.gguf, readOnly: true}
           - {name: models, mountPath: /served/cohere-transcribe-2.0-Q8_0.gguf, subPath: speech-other/cohere-transcribe-2.0-Q8_0.gguf, readOnly: true}
-          # pictures: the model, what reads its prompts, and what makes the pixels
+          # pictures: the model, what reads its prompts, that one's eyes (to change pictures), and what makes the pixels
           - {name: models, mountPath: /served/qwen-image-2.1-turbo-Q4_K_M.gguf, subPath: pictures/qwen-image-2.1-turbo-Q4_K_M.gguf, readOnly: true}
           - {name: models, mountPath: /served/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf, subPath: pictures/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf, readOnly: true}
+          - {name: models, mountPath: /served/Qwen3-VL-8B-Instruct-mmproj-F16.gguf, subPath: pictures/Qwen3-VL-8B-Instruct-mmproj-F16.gguf, readOnly: true}
           - {name: models, mountPath: /served/qwen_image_2.1_vae_bf16.safetensors, subPath: pictures/qwen_image_2.1_vae_bf16.safetensors, readOnly: true}
         settings:
           server:
