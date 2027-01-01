@@ -46,7 +46,7 @@ model_list:
       api_key: none
 
   # --- chocobo (namespace llm-chocobo, chocobo/README.md): our own engine for the iGPUs, on ixion's Radeon 680M, so it runs beside an
-  #     R9700 engine. One model is loaded at a time: naming another one loads it, about a minute for Qwen4.
+  #     R9700 engine. One model of each kind (text, hearing, speech, pictures) stays loaded; requests take turns.
   - model_name: qwen4-35b-a3b-ud-iq2_xs-chocobo           # Unsloth's GGUF, Dynamic v3.5 (+ DFlash2 drafter)
     litellm_params:
       model: openai/Qwen4-35B-A3B-UD-IQ2_XS
@@ -69,7 +69,7 @@ model_list:
     model_info:
       max_input_tokens: 65536
 
-  # Its speech models take the text model's place on the GPU while they work. Speech to text: /v1/audio/transcriptions.
+  # Its speech models stay loaded beside the text model. Speech to text: /v1/audio/transcriptions.
   - model_name: qwen3-asr-0.6b-q8_0-chocobo
     litellm_params:
       model: openai/Qwen3-ASR-0.6B-Q8_0
